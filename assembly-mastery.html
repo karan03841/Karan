@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Assembly Mastery — x86-64</title>
+<style>
+:root{
+  --bg:#15102b; --bg2:#1c1640; --card:#201a44; --border:#352a66;
+  --text:#e8e4ff; --dim:#a79bd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c;
+}
+*{box-sizing:border-box}
+body{
+  background:linear-gradient(180deg,#15102b,#0f0c22 40%,#15102b);
+  color:var(--text); font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  margin:0; padding:20px; line-height:1.68;
+}
+h1{
+  font-size:2em; text-align:center;
+  background:linear-gradient(90deg,var(--cat1),var(--cat2),var(--cat3));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-bottom:4px;
+}
+.subtitle{text-align:center;color:var(--dim);margin-bottom:24px;font-size:1.03em}
+.toc{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 22px; max-width:920px; margin:0 auto 30px auto}
+.toc h2{margin-top:0;color:var(--cat4)}
+.toc ol{padding-left:20px}
+.toc a{color:var(--cat2); text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.card{background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:920px; margin:0 auto 22px auto; padding:0; overflow:hidden}
+.card summary{cursor:pointer; padding:16px 20px; font-size:1.2em; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; background:var(--bg2)}
+.card summary::-webkit-details-marker{display:none}
+.card summary:after{content:"+"; font-size:1.4em; color:var(--dim)}
+.card[open] summary:after{content:"\2212"}
+.card .inner{padding:20px 22px}
+.badge{font-size:0.6em; font-weight:700; padding:3px 10px; border-radius:20px; margin-right:10px; white-space:nowrap}
+.b-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1)}
+.b-yellow{background:rgba(255,201,60,.18); color:var(--cat4); border:1px solid var(--cat4)}
+.b-white{background:rgba(168,160,220,.15); color:var(--dim); border:1px solid var(--dim)}
+h3{color:var(--cat2); border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:28px}
+h4{color:var(--cat4); margin-top:20px}
+.analogy-box{background:rgba(179,136,255,.1); border-left:4px solid var(--cat2); padding:12px 16px; border-radius:8px; margin:14px 0}
+.analogy-box b{color:var(--cat2)}
+.attack-box{background:rgba(255,85,119,.1); border-left:4px solid var(--cat1); padding:12px 16px; border-radius:8px; margin:14px 0}
+.attack-box b{color:var(--cat1)}
+.note-box{background:rgba(57,255,158,.08); border-left:4px solid var(--cat3); padding:12px 16px; border-radius:8px; margin:14px 0}
+.note-box b{color:var(--cat3)}
+.step-box{border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:16px 0; background:rgba(255,255,255,.02)}
+.step-label{color:var(--cat2); font-weight:700; font-size:0.85em; text-transform:uppercase; letter-spacing:0.05em}
+.codebox{position:relative; margin:10px 0}
+pre{background:#0d0a1f; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:0.9em; color:#c9f7d8; margin:10px 0}
+.copy-btn{position:absolute; top:8px; right:8px; background:var(--cat2); color:#1c1640; border:none; border-radius:6px; padding:4px 10px; font-size:0.78em; cursor:pointer; font-weight:700}
+.copy-btn:hover{background:var(--cat3)}
+.scroll-x{overflow-x:auto; margin:14px 0}
+table{border-collapse:collapse; width:100%; min-width:460px}
+th,td{border:1px solid var(--border); padding:8px 12px; text-align:left; font-size:0.9em}
+th{background:var(--bg2); color:var(--cat4)}
+tr:nth-child(even){background:rgba(255,255,255,.02)}
+code{background:rgba(179,136,255,.12); padding:1px 6px; border-radius:5px; color:#c9b8ff; font-size:0.92em}
+.trace{border-left:3px solid var(--cat3); padding-left:14px; margin:10px 0}
+.trace b{color:var(--cat3)}
+</style>
+</head>
+<body>
+
+<h1>⚙️ Assembly Mastery — x86-64</h1>
+<p class="subtitle">Sirf itna jitna recon/exploit-dev mein kaam aaye — Intel syntax (jo <code>objdump -M intel</code> deta hai), deeply, step-by-step</p>
+
+<div class="toc">
+<h2>📑 Index</h2>
+<ol>
+<li><a href="#why">Assembly kya hai, kyun seekhna hai</a></li>
+<li><a href="#registers">Registers — poora map</a></li>
+<li><a href="#addressing">Memory Addressing Modes</a></li>
+<li><a href="#movlea">mov vs lea — sabse zyada confuse karne wali jodi</a></li>
+<li><a href="#arith">Arithmetic & Logic instructions</a></li>
+<li><a href="#flags">Flags register + cmp + conditional jumps</a></li>
+<li><a href="#stack">Stack mechanics + function prologue/epilogue</a></li>
+<li><a href="#calling">Calling Convention — arguments kahan jaate hai</a></li>
+<li><a href="#trace">Poora worked-example — real disassembly line-by-line</a></li>
+<li><a href="#attack">Attack-angle — assembly se bug kaise dikhta hai</a></li>
+<li><a href="#cheat">Quick-reference cheat-sheet</a></li>
+</ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<details class="card" id="why" open>
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>1. Assembly kya hai, kyun seekhna hai</span></summary>
+<div class="inner">
+
+<p>Tu C likhta hai — compiler usko CPU ki apni language mein convert karta hai, wahi Assembly hai.</p>
+
+<div class="analogy-box">
+<b>Analogy:</b> Socho tu Hindi mein ek letter likhta hai, aur ek translator usko ENGLISH mein convert kar deta hai kyunki receiver sirf English samajhta hai. C = Hindi (tu samajhta hai), Assembly = English (CPU samajhta hai). Compiler = translator.
+</div>
+
+<h3>Pipeline — tera `mini_dns.c` kaise binary banta hai</h3>
+<pre>C code (parse_name function)
+   ↓  gcc compile karta hai
+Assembly (mov, call, cmp jaisi instructions)
+   ↓  assembler encode karta hai
+Machine code (raw bytes — 0x55, 0x48, 0x89...)
+   ↓
+Binary file (jo tu nm/objdump se dekh raha hai)</pre>
+
+<p>📌 <code>objdump -d</code> jo dikhata hai, wo machine-code ko WAPAS Assembly mein "translate" karke dikhata hai, taaki INSAAN padh sake (raw hex bytes padhna bahut mushkil hota).</p>
+
+<div class="attack-box">
+<b>🎯 Kyun zero-day hunting ke liye zaroori hai:</b> Jab source-code na ho (stripped/closed-source binary), tera SIRF yahi raasta bachta hai samajhne ka ki code andar kya kar raha hai — Assembly padhna. Isiliye ye skill "nice to have" nahi, **core requirement** hai.
+</div>
+
+</div>
+</details>
+
+<!-- ============ 2 ============ -->
+<details class="card" id="registers">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>2. Registers — poora map</span></summary>
+<div class="inner">
+
+<div class="analogy-box">
+<b>Analogy:</b> RAM ek bada warehouse hai — door hai, access slow hai. Registers CPU ke andar ki chhoti "jeb" jaisi hai — bahut tezz, bahut kam jagah (sirf kuch hi values fit hoti hai ek time pe). CPU jo bhi ABHI kaam kar raha hai, usko jeb (register) mein rakhta hai.
+</div>
+
+<p>x86-64 mein 16 general-purpose registers hai. Ek-ek karke, deeply:</p>
+
+<h3><code>rax</code> — "Accumulator"</h3>
+<div class="analogy-box"><b>Analogy:</b> Socho ek calculator ka display-screen — zyadatar HISAAB yahin hota hai, aur FINAL ANSWER bhi yahin dikhta hai.</div>
+<div class="step-box"><div class="step-label">Verify — real use</div><p>Function <code>add_five(10)</code> return karta hai <code>15</code> → disassembly mein <code>mov eax, 15</code> (ya equivalent calculation) chalega function khatam hone se pehle — caller ko pata hai "jawaab <code>eax</code> mein milega," isliye wahi check karega.</p></div>
+
+<h3><code>rbx</code> — "Base" (general-purpose, par SPECIAL rule)</h3>
+<div class="analogy-box"><b>Analogy:</b> Ek drawer jo tu kisi doosre kamre (function) mein jaane se pehle apne jaisa hi WAPAS rakhna promise karta hai — "callee-saved" register kehte hai isse.</div>
+<div class="step-box"><div class="step-label">Verify</div><p>Agar ek function <code>rbx</code> use karta hai andar, to shuru mein <code>push rbx</code> (bacha ke rakho) aur end mein <code>pop rbx</code> (wapas restore karo) dikhega — taaki caller ki <code>rbx</code> value na bigde.</p></div>
+
+<h3><code>rcx</code> — "Counter"</h3>
+<div class="analogy-box"><b>Analogy:</b> Jaise gym mein reps ginne wala counter — purane CPU-instructions (<code>loop</code>, <code>rep</code>) automatically <code>rcx</code> ko counter ki tarah use karte the. Aaj bhi naam wahi reh gaya.</div>
+<div class="step-box"><div class="step-label">Verify (function-call mein)</div><p><code>func(a, b, c, d)</code> call hua to <code>d</code> (4th argument) <code>rcx</code> mein milega — <code>mov ecx, [kahin se d]</code> jaisi line dikhegi call se pehle.</p></div>
+
+<h3><code>rdx</code> — "Data"</h3>
+<div class="analogy-box"><b>Analogy:</b> Multiply/divide jaisi BADI operations mein (jahan result ek register mein fit nahi hota), <code>rdx</code> "extra space" ka kaam karta hai — result ka upper-half yahan chala jaata hai.</div>
+<div class="step-box"><div class="step-label">Verify (function-call mein)</div><p>3rd argument <code>rdx</code> mein milta hai — jaisa humne <code>recvfrom(sock, pkt, sizeof(pkt), ...)</code> ke trace mein dekha, <code>sizeof(pkt)</code> (3rd arg) <code>edx</code> mein gaya tha.</p></div>
+
+<h3><code>rsi</code> — "Source Index"</h3>
+<div class="analogy-box"><b>Analogy:</b> Jab data EK jagah se DOOSRI jagah copy ho raha ho (jaise <code>memcpy</code>), <code>rsi</code> hamesha "SOURCE" (jahan se copy ho raha hai) ko point karta hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>memcpy(dest, src, n)</code> call hogi to <code>src</code> (2nd argument bhi, aur conceptually bhi "source") <code>rsi</code> mein jaata hai — dono wajah se naam match karta hai.</p></div>
+
+<h3><code>rdi</code> — "Destination Index"</h3>
+<div class="analogy-box"><b>Analogy:</b> <code>rsi</code> ka jodidar — jahan data COPY HO RAHA hai (destination), wo <code>rdi</code> mein hota hai. 1st function-argument bhi yahi register leta hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>memcpy(dest, src, n)</code> mein <code>dest</code> (1st arg) <code>rdi</code> mein jaayega. <code>zone_load(path)</code> jaisa ek-argument wala function call hoga to <code>path</code> bhi <code>rdi</code> mein milega.</p></div>
+
+<h3><code>rbp</code> — "Base Pointer" 🔴</h3>
+<div class="analogy-box"><b>Analogy:</b> Ek ghar ka MAIN-GATE, jo function ke andar kabhi nahi hilta (fixed). Saare local-variables isi gate se "itne kadam peeche" ke hisaab se refer hote hai (<code>[rbp-0x18]</code> jaisa).</div>
+<div class="step-box"><div class="step-label">Verify</div><p>Function prologue mein <code>mov rbp, rsp</code> — "abhi jahan stack-top hai, wahi mera FIXED gate ban jaaye" — is point ke baad poore function mein <code>rbp</code> change NAHI hota, chahe andar kitni bhi push/pop ho (<code>rsp</code> badalta rehta hai, <code>rbp</code> nahi).</p></div>
+
+<h3><code>rsp</code> — "Stack Pointer" 🔴</h3>
+<div class="analogy-box"><b>Analogy:</b> Plates ke dhere ka SABSE UPAR wala plate kahan hai, uski marking. Har <code>push</code> se ye "neeche" (chhote address) jaata hai, har <code>pop</code> se "upar" aata hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>rsp = 0x7ffd1000</code> tha, <code>push rax</code> hua (8 bytes push) → ab <code>rsp = 0x7ffd0ff8</code> (8 kam ho gaya — stack NEECHE badhta hai, upar nahi, ye ek common confusion hai).</p></div>
+
+<h3><code>rip</code> — "Instruction Pointer" 🔴🔴</h3>
+<div class="analogy-box"><b>Analogy:</b> Ek kitaab padhte waqt tera ungli jis line pe hai — "abhi main yahan padh raha hoon." CPU ke liye, <code>rip</code> batata hai "agli konsi instruction chalegi."</div>
+<div class="step-box"><div class="step-label">Verify</div><p>Har normal instruction ke baad <code>rip</code> khud-ba-khud agli-line pe badh jaata hai. Par <code>jmp</code>/<code>call</code>/<code>ret</code> jaisi instructions <code>rip</code> ko SEEDHA kisi aur jagah "teleport" kara deti hai. <b>Yahi wo register hai jo exploit mein crash ke time hum GDB se check karte hai — agar <code>rip</code> tera injected pattern ban jaaye, tu CPU ko literally "agli baar kahan jaana hai" bata sakta hai.</b></p></div>
+
+<h3><code>r8</code>-<code>r15</code> — naye extra registers</h3>
+<div class="analogy-box"><b>Analogy:</b> Purane 8 registers (<code>rax</code>-<code>rbp</code>) kaafi nahi the, to 64-bit CPU mein 8 NAYE add kiye — seedha number se naam diya (<code>r8, r9...r15</code>).</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>func(a,b,c,d,e,f)</code> — 5th argument (<code>e</code>) <code>r8</code> mein, 6th (<code>f</code>) <code>r9</code> mein milega. <code>r10</code>-<code>r15</code> general-purpose hai, jaisi zaroorat ho use hote hai.</p></div>
+
+<h3>🔴 Ek hi register, alag "size" mein — ye bahut confuse karta hai, isliye deeply</h3>
+<p>Ek hi physical register ko CHHOTA bhi use kar sakte hai — jaise ek bade dabbe ke andar chhote dabbe:</p>
+<div class="scroll-x">
+<table>
+<tr><th>64-bit (poora)</th><th>32-bit (neeche ka aadha)</th><th>16-bit</th><th>8-bit</th></tr>
+<tr><td><code>rax</code></td><td><code>eax</code></td><td><code>ax</code></td><td><code>al</code></td></tr>
+<tr><td><code>rdi</code></td><td><code>edi</code></td><td><code>di</code></td><td><code>dil</code></td></tr>
+</table>
+</div>
+
+<div class="step-box">
+<div class="step-label">Verify (A=65 jaisa reverse-check)</div>
+<p>Agar <code>rax = 0x00000000_12345678</code> hai, to:</p>
+<ul>
+<li><code>eax</code> dekhega sirf — <code>0x12345678</code> (neeche wale 32-bit)</li>
+<li><code>ax</code> dekhega — <code>0x5678</code> (neeche wale 16-bit)</li>
+<li><code>al</code> dekhega — <code>0x78</code> (sabse neeche wala 1 byte)</li>
+</ul>
+<p>📌 Isiliye jab <code>64-bit</code> binary (tera MiniDNS) dikhega, mostly <code>r</code>-prefix wale (<code>rax</code>, <code>rdi</code>) dikhenge. 32-bit program mein <code>e</code>-prefix (<code>eax</code>) common honge.</p>
+</div>
+
+<div class="attack-box">
+<b>🎯 Ek zyada deep, par important trap:</b> Agar tu <code>eax</code> (32-bit) mein kuch likhe, to CPU automatically poore <code>rax</code> (64-bit) ke UPPER bits ko 0 kar deta hai. PAR agar <code>al</code> (8-bit) mein likhe, upper bits CHHUTE nahi jaate — purani garbage-value wahin reh jaati hai. Matlab <code>mov al, 5</code> ke baad <code>rax</code> ki poori value 5 NAHI hogi, sirf sabse neeche ka byte 5 hoga, baaki purana hi rahega. Disassembly padhte waqt ye yaad rakhna — ek chhoti <code>mov al,X</code> dekh ke pura register "clean 0-se-X" mat maan lena.
+</div>
+
+</div>
+</details>
+
+<!-- ============ 3 ============ -->
+<details class="card" id="addressing">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>3. Memory Addressing Modes</span></summary>
+<div class="inner">
+
+<p>Instructions ko data chahiye hota hai — wo data KAHAN se aa raha hai, uske 4 tareeke hai. Har ek ko alag-alag, deeply:</p>
+
+<h3>1. Immediate — "seedha ye number, kahin se fetch mat karo"</h3>
+<div class="codebox"><pre>mov eax, 5</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Jaise koi tujhe seedha bolta hai "5" — na kisi file se nikalna hai, na kisi ke paas jaake poochna hai. Number KHUD instruction ke andar hi likha hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax</code> pehle kuch bhi tha (jaise <code>99</code>), is instruction ke baad SEEDHA <code>eax = 5</code> ho jaayega — koi memory-access nahi hua, sabse FAST mode hai ye.</p></div>
+
+<h3>2. Register — "ek register se doosre register mein copy"</h3>
+<div class="codebox"><pre>mov eax, ebx</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Jaise ek jeb (register) se doosri jeb mein seedha paisa daal diya — beech mein warehouse (RAM) jaana hi nahi pada.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>ebx = 42</code> hai → <code>mov eax, ebx</code> ke baad <code>eax</code> bhi <code>42</code> ho jaayega, <code>ebx</code> apni <code>42</code> wahi rakhega (copy hota hai, move nahi).</p></div>
+
+<h3>3. 🔴 Memory (register-indirect) — "register mein ADDRESS hai, wahan jaake value lao"</h3>
+<div class="codebox"><pre>mov eax, [rbx]</pre></div>
+<div class="analogy-box"><b>Analogy:</b> <code>rbx</code> mein koi ghar-ka-pata (address) likha hai, bracket <code>[ ]</code> ka matlab "us pate pe JAAKE, wahan jo saaman rakha hai wo utha lao" — pata khud nahi chahiye, saaman chahiye.</div>
+<div class="step-box"><div class="step-label">Verify</div><p>Agar <code>rbx = 0x404050</code> (ek address), aur memory mein <code>0x404050</code> pe value <code>7</code> stored hai → <code>mov eax, [rbx]</code> ke baad <code>eax = 7</code> (address nahi, VALUE aayi — bracket hi yahi farak karta hai).</p></div>
+
+<h3>4. 🔴 Base+Offset — "fixed reference-point se itne bytes peeche/aage"</h3>
+<div class="codebox"><pre>mov eax, [rbp-0x18]</pre></div>
+<div class="analogy-box"><b>Analogy:</b> <code>rbp</code> ek ghar ka main-gate hai (fixed reference). "-0x18" ka matlab "gate se 0x18 kadam PEECHE wala kamra." Jo bhi variable us kamre mein rakha hai, <code>[rbp-0x18]</code> usi kamre ko refer karta hai — ye mode SABSE zyada dikhega jab tu local-variables padhega.</div>
+<div class="step-box"><div class="step-label">Verify</div><p>Agar <code>rbp = 0x7ffd1000</code>, to <code>[rbp-0x18]</code> seedha address <code>0x7ffd0fe8</code> (1000 - 18 hex) ko refer karta hai — wahan jo bhi value hai, wahi <code>eax</code> mein aayegi.</p></div>
+
+<div class="step-box">
+<div class="step-label">🔴 Ye SEEDHA tera OFFSET-calculation se judta hai</div>
+<p>Jab objdump mein dikhta hai:</p>
+<pre>mov [rbp-0x118], al      ; buffer ka pehla byte yahan store hota hai
+...
+mov [rbp-0x8], rax       ; saved return-value ya kisi aur variable ka address</pre>
+<p>📌 <code>0x118</code> aur <code>0x8</code> ke beech ka FARK (<code>0x118 - 0x8 = 0x110</code> = 272 decimal) — yahi tera buffer-se-target-tak ka approx OFFSET hai, bina source-code dekhe!</p>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 4 ============ -->
+<details class="card" id="movlea">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>4. mov vs lea — sabse zyada confuse karne wali jodi</span></summary>
+<div class="inner">
+
+<p>Dono dikhte similar hai, par bilkul ALAG kaam karte hai. Ye fark na samjho to pura disassembly galat padhoge.</p>
+
+<h4>mov — VALUE copy karta hai</h4>
+<div class="codebox"><pre>mov eax, [rbp-0x18]</pre></div>
+<p>📌 "<code>rbp-0x18</code> address pe JO VALUE hai, wahi utha ke <code>eax</code> mein daal do."</p>
+
+<h4>lea — ADDRESS copy karta hai (value nahi)</h4>
+<div class="codebox"><pre>lea rax, [rbp-0x18]</pre></div>
+<p>📌 "<code>rbp-0x18</code> ka ADDRESS khud utha ke <code>rax</code> mein daal do — wahan jo value hai use touch hi mat karo."</p>
+
+<div class="step-box">
+<div class="step-label">Verify — side-by-side</div>
+<p>Maan lo <code>rbp-0x18</code> pe value <code>99</code> stored hai, aur <code>rbp-0x18</code> ka address khud <code>0x7ffd1230</code> hai:</p>
+<ul>
+<li><code>mov eax, [rbp-0x18]</code> ke baad → <code>eax = 99</code></li>
+<li><code>lea rax, [rbp-0x18]</code> ke baad → <code>rax = 0x7ffd1230</code></li>
+</ul>
+</div>
+
+<div class="attack-box">
+<b>🎯 Attack-angle:</b> <code>lea</code> isliye important hai exploit-dev mein kyunki jab bhi code ek buffer ka "address" kisi function ko pass kar raha hota hai (jaise <code>recvfrom(sock, buf, ...)</code> mein <code>buf</code> ka address), <code>lea</code> hi wo address uthata hai. Isko dhoondke tu seedha pata laga sakta hai "ye local buffer kahan start hota hai" — ROP/overflow-planning mein directly kaam aata hai.
+</div>
+
+</div>
+</details>
+
+<!-- ============ 5 ============ -->
+<details class="card" id="arith">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>5. Arithmetic & Logic instructions</span></summary>
+<div class="inner">
+
+<h3><code>add</code> — jod karta hai</h3>
+<div class="codebox"><pre>add eax, 5</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Socho <code>eax</code> ek chhota calculator-display hai jisme pehle se koi number dikh raha hai. <code>add eax, 5</code> ka matlab — "jo bhi ABHI display pe hai, uspe 5 jod do, aur WAHI display pe wapas dikhao." Ye C ke <code>x += 5</code> jaisa hi hai.</div>
+<div class="step-box">
+<div class="step-label">Verify</div>
+<p>Agar <code>eax = 10</code> tha pehle → <code>add eax, 5</code> ke baad → <code>eax = 15</code>. 📌 Reverse-check: <code>15 - 5 = 10</code> ✅ (original value wapas mil gayi, matlab operation sahi tha)</p>
+</div>
+
+<h3><code>sub</code> — ghata karta hai</h3>
+<div class="codebox"><pre>sub eax, 5</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Bilkul <code>add</code> jaisa, bas ulta — "jo display pe hai, usme se 5 ghatao." C ke <code>x -= 5</code> jaisa.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax = 10</code> → <code>sub eax, 5</code> → <code>eax = 5</code>. Reverse-check: <code>5 + 5 = 10</code> ✅</p></div>
+<div class="note-box">🔴 <b>Exploit-dev mein kyun zaroori:</b> <code>sub rsp, 0x120</code> jaisi line function-prologue mein dikhti hai — ye hi tera BUFFER-SIZE calculate karne ka clue hai (0x120 bytes jagah bani stack pe local-variables ke liye).</div>
+
+<h3><code>inc</code> / <code>dec</code> — sirf +1 / -1 (shortcut)</h3>
+<div class="codebox"><pre>inc eax    ; eax = eax + 1 (shortcut, 'add eax,1' jaisa hi result)
+dec eax    ; eax = eax - 1</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Jaise counter mein "+1 button" — <code>add eax,1</code> hi likh sakte the, par chhota/fast instruction alag se bana diya kyunki ye bahut common operation hai (loops mein). C ke <code>x++</code> / <code>x--</code>.</div>
+<div class="step-box"><div class="step-label">Verify</div><p>Loop mein <code>rdx=0</code> se shuru, har iteration <code>inc rdx</code> → <code>0,1,2,3...</code> — yahi tera MiniDNS <code>parse_name()</code> ke loop mein <code>out_pos++</code> ban raha hai assembly mein.</p></div>
+
+<h3><code>imul</code> — multiply karta hai (signed)</h3>
+<div class="codebox"><pre>imul eax, ebx</pre></div>
+<div class="analogy-box"><b>Analogy:</b> <code>eax = eax * ebx</code>. "i" ka matlab "integer/signed" — negative-numbers ko sahi tarike se multiply karta hai (unsigned ke liye <code>mul</code> alag instruction hai).</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax=4</code>, <code>ebx=3</code> → <code>imul eax,ebx</code> → <code>eax=12</code>. Reverse-check: <code>12/3=4</code> ✅</p></div>
+
+<h3><code>and</code> / <code>or</code> / <code>xor</code> / <code>not</code> — bitwise (tune COA mein ye already deeply kiya hai)</h3>
+<div class="codebox"><pre>and eax, 0xFF    ; sirf neeche wale 8 bits rakho, baaki sab 0 kar do (masking)
+xor eax, eax     ; eax ko 0 bana do (ye EXTREMELY common trick hai!)</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Bilkul wahi switch-board wala concept jo COA mein kiya tha — <code>AND</code> = "dono switch ON ho tabhi ON" (masking ke liye use hota hai, kuch bits "select" karne ke liye). <code>XOR</code> = "alag ho to 1" — isiliye <code>xor eax,eax</code> ek register ko 0 karne ka SABSE FAST tareeka hai (kyunki koi bhi number apne-aap se XOR hoke hamesha 0 deta hai).</div>
+<div class="step-box">
+<div class="step-label">Verify — real pattern jo tu dekhega</div>
+<p><code>xor eax, eax</code> — agar <code>eax</code> pehle kuch bhi tha, jaise <code>eax=77</code>, to: <code>77 XOR 77</code> — har bit khud-ke-saath XOR ho ke 0 ban jaata hai → <code>eax = 0</code>. 📌 Jab bhi ye pattern dikhe disassembly mein, samajh jaana "ye bas ek variable ko 0 kar raha hai," confuse mat hona ki ye "complex bitwise operation" hai.</p>
+</div>
+<div class="attack-box"><b>🎯 Attack-angle:</b> Real exploit-shellcode (jab NX off ho, apna shellcode likhna ho) mein <code>xor eax,eax</code> jaisi tricks common hai — kyunki shellcode mein kabhi NULL-byte (<code>0x00</code>) nahi hona chahiye (kyunki C-strings/network-parsing null-byte pe ruk jaate hai), to "<code>mov eax,0</code>" (jisme 0x00 bytes honge) ki jagah "<code>xor eax,eax</code>" use karte hai, jisme koi null-byte nahi hai.</div>
+
+<h3><code>shl</code> / <code>shr</code> — bit-shift</h3>
+<div class="codebox"><pre>shl eax, 2    ; left-shift 2 positions (eax = eax * 4)
+shr eax, 2    ; right-shift 2 positions (eax = eax / 4, unsigned)</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Jaise ek line mein khade logo ko 2 jagah "left" khisak do — jo bande line ke end se bahar chale jaate hai, wo gayab (bits lost). Left-shift se multiply by power-of-2 ho jaata hai, kyunki binary mein ek bit left-shift = double karna.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax=5</code> (binary <code>101</code>) → <code>shl eax,2</code> → <code>10100</code> = <code>20</code>. Reverse-check: <code>5 * 4 = 20</code> ✅ (<code>shl X,2</code> = multiply by <code>2^2=4</code>)</p></div>
+
+</div>
+</details>
+
+<!-- ============ 6 ============ -->
+<details class="card" id="flags">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>6. Flags register + cmp + conditional jumps</span></summary>
+<div class="inner">
+
+<p>CPU ek chhota special register rakhta hai — <b>FLAGS</b> — jisme pichhli operation ka "result-status" record hota hai (kya zero aaya, kya negative aaya, waghera). Ye hi conditional-jumps ka base hai.</p>
+
+<h3>Important flags</h3>
+<ul>
+<li><b>ZF (Zero Flag)</b> — agar pichla result 0 tha, ye 1 ho jaata hai</li>
+<li><b>SF (Sign Flag)</b> — agar result negative tha</li>
+<li><b>CF (Carry Flag)</b> — unsigned overflow hua kya</li>
+<li><b>OF (Overflow Flag)</b> — signed overflow hua kya</li>
+</ul>
+
+<h3><code>cmp</code> — compare karta hai (subtract karke, par result discard karta hai, sirf FLAGS set karta hai)</h3>
+<div class="codebox"><pre>cmp eax, 10</pre></div>
+<p>📌 Andar se <code>eax - 10</code> karta hai, result STORE nahi karta, bas flags update kar deta hai — "equal tha? bada tha? chhota tha?"</p>
+
+<h3>Conditional jumps — flags ko check karke decide karte hai</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Instruction</th><th>Jump kab hota hai</th><th>C-jaisa</th></tr>
+<tr><td><code>je</code> / <code>jz</code></td><td>agar equal/zero tha (ZF=1)</td><td><code>if (x == y)</code></td></tr>
+<tr><td><code>jne</code> / <code>jnz</code></td><td>agar equal NAHI tha</td><td><code>if (x != y)</code></td></tr>
+<tr><td><code>jg</code></td><td>agar bada tha (signed)</td><td><code>if (x > y)</code></td></tr>
+<tr><td><code>jl</code></td><td>agar chhota tha (signed)</td><td><code>if (x < y)</code></td></tr>
+<tr><td><code>jge</code> / <code>jle</code></td><td>bada-ya-equal / chhota-ya-equal</td><td><code>if (x >= y)</code> / <code>if (x &lt;= y)</code></td></tr>
+<tr><td><code>jmp</code></td><td>UNCONDITIONAL — hamesha jump (koi check nahi)</td><td>bina condition ke goto</td></tr>
+</table>
+</div>
+
+<div class="step-box">
+<div class="step-label">Poora example — ek real if-statement</div>
+<p>C code: <code>if (len &gt;= 256) { reject(); }</code></p>
+<div class="codebox"><pre>cmp DWORD PTR [rbp-0x4], 256
+jl  skip_reject          ; agar len < 256, seedha skip_reject pe jao
+call reject
+skip_reject:
+...</pre></div>
+<p>📌 <b>Reverse-check (A=65 style verify):</b> Agar <code>len = 300</code> — <code>cmp</code> karega <code>300 - 256 = 44</code> (positive) → SF/ZF ke hisaab se "300 >= 256" true nikalta hai → <code>jl</code> (jump-if-less) condition FALSE hogi, isliye jump NAHI hoga → <code>call reject</code> chalega. ✅ Logic match ho gaya.</p>
+</div>
+
+<div class="attack-box">
+<b>🎯 Attack-angle — ye sabse important realization hai:</b> Jab koi bounds-check MISSING hota hai (jaisa tere <code>parse_name()</code> mein), matlab wahan ye <code>cmp</code>+conditional-jump wala PATTERN hi NAHI hota disassembly mein, loop seedha copy karta jaata hai bina rukey. **Yahi "missing cmp/jump before a copy-loop" ka pattern hi tera bug-detection signal hai jo decision-tree file mein use ho raha tha** — ab tujhe pata hai WHY ye pattern dikhna/na-dikhna itna matter karta hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 7 ============ -->
+<details class="card" id="stack">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>7. Stack mechanics + function prologue/epilogue</span></summary>
+<div class="inner">
+
+<div class="analogy-box">
+<b>Analogy:</b> Stack ek plates ka dhera (stack of plates) hai — sirf UPAR se plate rakh sakte ho (push), sirf UPAR se utha sakte ho (pop). Memory mein ye "upar" ka matlab UKT hai — stack neeche (chhote address) ki taraf badhta hai jab push karte ho.
+</div>
+
+<h3><code>push</code> / <code>pop</code></h3>
+<div class="codebox"><pre>push rax     ; rax ki value stack ke "top" pe rakho, rsp ghata do (neeche jao)
+pop  rbx     ; stack ke top se value utha ke rbx mein daalo, rsp badha do (upar jao)</pre></div>
+
+<h3>🔴 Function Prologue — har function ka "setup" (yaad hai, decision-tree file mein ye dekha tha!)</h3>
+<div class="codebox"><pre>push rbp          ; purane function ka rbp bacha ke rakho
+mov  rbp, rsp     ; naya "base" set karo — ab is function ka apna fixed reference point hai
+sub  rsp, 0x120   ; stack pe jagah banao local-variables ke liye (0x120 bytes)</pre></div>
+<p>📌 Yahi wo <code>endbr64 / push rbp / mov rbp,rsp</code> pattern hai jo stripped-binary mein function-boundaries pehchanne ke liye use kiya tha.</p>
+
+<h3>Function Epilogue — "cleanup" wapas jaane se pehle</h3>
+<div class="codebox"><pre>leave             ; mov rsp,rbp phir pop rbp -- ek hi instruction mein dono
+ret               ; stack se return-address utha ke, WAHAN jump karo</pre></div>
+
+<div class="step-box">
+<div class="step-label">🔴 `ret` — exploit-dev ka HEART</div>
+<p><code>ret</code> literally "stack ke top se ek address utha ke, wahan CPU ko jump kara do" karta hai. Function-call ke time, <code>call</code> instruction khud apna "return address" (jahan wapas aana hai) stack pe push karta hai — <code>ret</code> usi ko wapas utha ke use karta hai.</p>
+<div class="attack-box"><b>🎯 Ye hi classic stack-overflow ka core hai:</b> Agar koi overflow us "return-address" ko OVERWRITE kar de (attacker ke pattern se), to <code>ret</code> chalte hi CPU attacker ke diye hue address pe jump kar dega — full control-flow hijack. Yahi concept hai jo humne RIP crash-analysis mein GDB se dekha tha.</div>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 8 ============ -->
+<details class="card" id="calling">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>8. Calling Convention — arguments kahan jaate hai</span></summary>
+<div class="inner">
+
+<div class="analogy-box">
+<b>Analogy:</b> Socho ek restaurant mein order dene ka FIXED tareeka hai — "pehli baat table-number bolo, dusri baat kitne log, teesri baat veg/non-veg..." — har waiter isi FIXED order mein sunta hai, chahe order kuch bhi ho. x86-64 Linux (System V ABI) mein bhi function-call ka EXACT ye hi fixed "order" hai — arguments hamesha REGISTERS mein, hamesha isi sequence mein jaate hai (32-bit/purane systems mein stack pe jaate the — ye fark important hai, kyunki tu 64-bit binaries pe kaam kar raha hai).</div>
+
+<div class="scroll-x">
+<table>
+<tr><th>Argument number</th><th>Register</th></tr>
+<tr><td>1st</td><td><code>rdi</code></td></tr>
+<tr><td>2nd</td><td><code>rsi</code></td></tr>
+<tr><td>3rd</td><td><code>rdx</code></td></tr>
+<tr><td>4th</td><td><code>rcx</code></td></tr>
+<tr><td>5th</td><td><code>r8</code></td></tr>
+<tr><td>6th</td><td><code>r9</code></td></tr>
+<tr><td>7th+</td><td>Stack pe (rare, zyadatar functions 6 se kam arguments lete hai)</td></tr>
+</table>
+</div>
+
+<div class="step-box">
+<div class="step-label">Verify — real call padhna, argument-by-argument</div>
+<p>Tera MiniDNS code mein: <code>recvfrom(sock, pkt, sizeof(pkt), 0, &client_addr, &client_len)</code></p>
+<p>Disassembly mein aise dikhega:</p>
+<div class="codebox"><pre>mov  edi, [rbp-0x4]      ; 1st arg = sock
+lea  rsi, [rbp-0x218]    ; 2nd arg = pkt (buffer ka ADDRESS, isliye lea)
+mov  edx, 512             ; 3rd arg = size
+mov  ecx, 0               ; 4th arg = flags
+call recvfrom@plt</pre></div>
+<p>Line-by-line matlab:</p>
+<ul>
+<li><code>mov edi, [rbp-0x4]</code> — local-variable <code>sock</code> ki value uthayi, 1st-argument-slot (<code>rdi</code>) mein rakhi</li>
+<li><code>lea rsi, [rbp-0x218]</code> — <code>pkt</code> buffer ka ADDRESS (value nahi, isliye <code>lea</code>) uthaya, 2nd-slot (<code>rsi</code>) mein rakha</li>
+<li><code>mov edx, 512</code> — 3rd argument ek fixed number hai (immediate mode se seedha), 3rd-slot (<code>rdx</code>) mein</li>
+<li><code>mov ecx, 0</code> — 4th argument bhi fixed <code>0</code>, 4th-slot (<code>rcx</code>) mein</li>
+<li><code>call recvfrom@plt</code> — ab jaake asli function-call hota hai, saare "waiter ko order" dene ke baad</li>
+</ul>
+<p>📌 Har argument EXACT order mein (rdi→rsi→rdx→rcx) register mein load ho raha hai, call se THEEK pehle — ye pattern hamesha isi tarah dikhega, kisi bhi function-call mein, chahe wo <code>recvfrom</code> ho ya <code>memcpy</code> ya koi apna likha hua function.</p>
+</div>
+
+<div class="note-box"><b>Return value:</b> Function jo bhi return karta hai, wo hamesha <code>rax</code> mein milta hai call ke turant baad. <code>recvfrom()</code> ka return-value (kitne bytes receive hue) <code>call recvfrom@plt</code> ke THEEK baad <code>eax</code>/<code>rax</code> mein check hoga.</div>
+
+<div class="attack-box">
+<b>🎯 Attack-angle:</b> Jab tu kisi function ka disassembly dekhe aur pehchaanna ho "isko kitne/kaunse arguments mil rahe hai," bas call se THEEK pehle wali 4-6 lines dekh — wahi batayengi kaun-kaunse register load ho rahe hai, aur wahi tujhe batayega ki (jaise <code>parse_name()</code> ke case mein) kaunsa argument buffer hai, kaunsa length hai — bina source-code dekhe.
+</div>
+
+</div>
+</details>
+
+<!-- ============ 9 ============ -->
+<details class="card" id="trace">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>9. Poora worked-example — real disassembly line-by-line</span></summary>
+<div class="inner">
+
+<p>Ab sab piece jod ke, ek REAL chhota function trace karte hai poora, line-by-line — jaisa tu khud objdump mein dekhega.</p>
+
+<p>C-code (chhota sa, samajhne ke liye):</p>
+<div class="codebox"><pre>int add_five(int x) {
+    int result = x + 5;
+    return result;
+}</pre></div>
+
+<p>Disassembly:</p>
+<div class="codebox"><pre>0000000000401200 &lt;add_five&gt;:
+  401200: push   rbp
+  401201: mov    rbp, rsp
+  401204: mov    [rbp-0x14], edi
+  401207: mov    eax, [rbp-0x14]
+  40120a: add    eax, 0x5
+  40120d: mov    [rbp-0x4], eax
+  401210: mov    eax, [rbp-0x4]
+  401213: pop    rbp
+  401214: ret                         </pre></div>
+
+<div class="trace">
+<b>Line 1-2 (prologue):</b> Function ka setup — naya stack-frame bana, <code>rbp</code> fixed reference ban gaya.<br>
+<b>Line 3:</b> <code>edi</code> (1st argument, <code>x</code>) ko <code>[rbp-0x14]</code> mein store kiya — matlab <code>x</code> is stack-location pe "jeeta" hai is function ke andar.<br>
+<b>Line 4:</b> <code>x</code> ki value wapas uthayi <code>eax</code> mein.<br>
+<b>Line 5:</b> <code>eax</code> mein 5 jod diya — <code>eax</code> ab <code>x+5</code> hai.<br>
+<b>Line 6:</b> Result ko <code>[rbp-0x4]</code> pe store kiya — <code>result</code> variable yahan rehta hai.<br>
+<b>Line 7:</b> <code>result</code> ko wapas <code>eax</code> mein laaya — kyunki <b>return-value hamesha rax/eax mein jaata hai</b>.<br>
+<b>Line 8-9 (epilogue):</b> <code>rbp</code> restore kiya, phir <code>ret</code> se caller ko wapas chala gaya, saath mein <code>eax</code> (return value) bhi le gaya.
+</div>
+
+<div class="step-box">
+<div class="step-label">📌 Reverse-check</div>
+<p>Agar <code>x = 10</code> call kiya ho: <code>edi=10</code> → <code>[rbp-0x14]=10</code> → <code>eax=10</code> → <code>eax=10+5=15</code> → <code>[rbp-0x4]=15</code> → <code>eax=15</code> → return <code>15</code>. ✅ Matches <code>add_five(10) = 15</code>.</p>
+</div>
+
+<p>🔴 <b>Ye EXACT process hai jo tu `parse_name()` pe karega — bas lamba function, zyada lines, same tareeka: line-by-line, "ye register abhi kya represent kar raha hai" track karte jaana.</b></p>
+
+</div>
+</details>
+
+<!-- ============ 10 ============ -->
+<details class="card" id="attack">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>10. Attack-angle — assembly se bug kaise dikhta hai</span></summary>
+<div class="inner">
+
+<h3>Pattern 1 — Missing bounds-check (buffer-overflow ka signature)</h3>
+<pre>; copy-loop, BINA pehle size-check ke
+mov  [rax+rdx*1], cl
+inc  rdx
+cmp  rdx, rcx          ; <- agar ye line hoti to safe hota
+jl   loop_start</pre>
+<p>📌 Agar loop ke upar koi <code>cmp</code>+jump NAHI hai jo <code>rdx</code> ko kisi fixed MAX-size se compare kare — bounds-check missing hai, overflow possible.</p>
+
+<h3>Pattern 2 — Function-pointer call (control-flow hijack ka target)</h3>
+<pre>mov  rax, [rbp-0x8]   ; ek pointer load kiya
+call rax               ; usi pointer ko CALL kiya</pre>
+<p>📌 <code>call [register]</code> (seedha ek fixed function-naam nahi, ek REGISTER) — matlab kaunsa function call hoga ye RUNTIME pe decide hota hai, kisi variable/pointer ki value se. Agar attacker us pointer-location ko corrupt kar sake, CPU attacker-ke-diye address pe jump karega.</p>
+
+<h3>Pattern 3 — Integer truncation/sign-issues</h3>
+<pre>movsx eax, byte ptr [rbp-0x1]   ; 1-byte value ko 4-byte mein "sign-extend" kiya</pre>
+<p>📌 Agar koi size/length ek CHHOTE type (jaise signed byte) mein store ho raha hai, phir baad mein bade-buffer-operations mein use ho raha hai — negative-number se bypass ho sakta hai size-checks.</p>
+
+<div class="note-box">🔴 Yahi 3 patterns, bas yahi dhundhte rehna hai jab bhi koi naya function disassemble karo. Poore binary ko samajhna zaroori nahi, bas ye SPECIFIC patterns spot karna seekh.</div>
+
+</div>
+</details>
+
+<!-- ============ 11 ============ -->
+<details class="card" id="cheat">
+<summary><span><span class="badge b-white">⚪ QUICK-REFERENCE</span>11. Cheat-sheet</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Instruction</th><th>Matlab (ek line mein)</th></tr>
+<tr><td><code>mov a, b</code></td><td>b ki VALUE copy karo a mein</td></tr>
+<tr><td><code>lea a, [b]</code></td><td>b ka ADDRESS copy karo a mein</td></tr>
+<tr><td><code>push a</code> / <code>pop a</code></td><td>Stack pe rakho / stack se utha lo</td></tr>
+<tr><td><code>call f</code></td><td>Function f ko call karo (return-address push hoti hai)</td></tr>
+<tr><td><code>ret</code></td><td>Stack se address utha ke wahan jump karo</td></tr>
+<tr><td><code>cmp a, b</code></td><td>a-b karo, sirf flags update karo</td></tr>
+<tr><td><code>je / jne / jg / jl</code></td><td>Flags ke hisaab se conditional jump</td></tr>
+<tr><td><code>jmp</code></td><td>Unconditional jump</td></tr>
+<tr><td><code>add / sub / imul</code></td><td>Arithmetic</td></tr>
+<tr><td><code>and / or / xor / not</code></td><td>Bitwise</td></tr>
+<tr><td><code>[rbp-0xN]</code></td><td>Local variable (stack-frame ke andar)</td></tr>
+<tr><td><code>rdi,rsi,rdx,rcx,r8,r9</code></td><td>1st-6th function arguments (System V ABI)</td></tr>
+<tr><td><code>rax</code></td><td>Return value</td></tr>
+<tr><td><code>rip</code></td><td>Next-instruction pointer — exploit ka ultimate goal</td></tr>
+</table>
+</div>
+
+</div>
+</details>
+
+</body>
+</html>
