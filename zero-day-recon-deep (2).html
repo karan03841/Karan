@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Zero-Day Recon — Decision-Tree Master</title>
+<style>
+:root{
+  --bg:#15102b; --bg2:#1c1640; --card:#201a44; --border:#352a66;
+  --text:#e8e4ff; --dim:#a79bd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c;
+}
+*{box-sizing:border-box}
+body{
+  background:linear-gradient(180deg,#15102b,#0f0c22 40%,#15102b);
+  color:var(--text); font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  margin:0; padding:20px; line-height:1.68;
+}
+h1{
+  font-size:2em; text-align:center;
+  background:linear-gradient(90deg,var(--cat1),var(--cat2),var(--cat3));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-bottom:4px;
+}
+.subtitle{text-align:center;color:var(--dim);margin-bottom:24px;font-size:1.03em}
+.toc{
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:18px 22px; max-width:920px; margin:0 auto 30px auto;
+}
+.toc h2{margin-top:0;color:var(--cat4)}
+.toc ol{padding-left:20px}
+.toc a{color:var(--cat2); text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  max-width:920px; margin:0 auto 22px auto; padding:0; overflow:hidden;
+}
+.card summary{
+  cursor:pointer; padding:16px 20px; font-size:1.2em; font-weight:600;
+  list-style:none; display:flex; justify-content:space-between; align-items:center;
+  background:var(--bg2);
+}
+.card summary::-webkit-details-marker{display:none}
+.card summary:after{content:"+"; font-size:1.4em; color:var(--dim)}
+.card[open] summary:after{content:"\2212"}
+.card .inner{padding:20px 22px}
+.badge{font-size:0.6em; font-weight:700; padding:3px 10px; border-radius:20px; margin-right:10px; white-space:nowrap}
+.b-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1)}
+.b-green{background:rgba(57,255,158,.15); color:var(--cat3); border:1px solid var(--cat3)}
+h3{color:var(--cat2); border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:30px}
+h4{color:var(--cat4); margin-top:22px}
+.step-box{
+  border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:18px 0;
+  background:rgba(255,255,255,.02);
+}
+.step-label{color:var(--cat2); font-weight:700; font-size:0.85em; text-transform:uppercase; letter-spacing:0.05em}
+.read-box{
+  background:rgba(179,136,255,.08); border-left:4px solid var(--cat2);
+  padding:12px 16px; border-radius:8px; margin:12px 0;
+}
+.read-box b{color:var(--cat2)}
+.decision-box{
+  background:rgba(255,201,60,.1); border:2px dashed var(--cat4);
+  padding:14px 16px; border-radius:10px; margin:12px 0;
+}
+.decision-box b{color:var(--cat4)}
+.attack-box{
+  background:rgba(255,85,119,.1); border-left:4px solid var(--cat1);
+  padding:12px 16px; border-radius:8px; margin:14px 0;
+}
+.attack-box b{color:var(--cat1)}
+pre{
+  background:#0d0a1f; border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; overflow-x:auto; font-size:0.9em; color:#c9f7d8; margin:10px 0;
+}
+.codebox{position:relative; margin:10px 0}
+.copy-btn{
+  position:absolute; top:8px; right:8px; background:var(--cat2); color:#1c1640;
+  border:none; border-radius:6px; padding:4px 10px; font-size:0.78em; cursor:pointer; font-weight:700;
+}
+.copy-btn:hover{background:var(--cat3)}
+.scroll-x{overflow-x:auto; margin:14px 0}
+table{border-collapse:collapse; width:100%; min-width:480px}
+th,td{border:1px solid var(--border); padding:8px 12px; text-align:left; font-size:0.92em}
+th{background:var(--bg2); color:var(--cat4)}
+tr:nth-child(even){background:rgba(255,255,255,.02)}
+code{background:rgba(179,136,255,.12); padding:1px 6px; border-radius:5px; color:#c9b8ff; font-size:0.92em}
+.branch{margin:8px 0 8px 14px; padding-left:14px; border-left:3px solid var(--cat4)}
+.branch b{color:var(--cat4)}
+</style>
+</head>
+<body>
+
+<h1>🧭 Zero-Day Recon — Decision-Tree Master</h1>
+<p class="subtitle">Sirf tera goal (binary + DNS-protocol zero-day). Har command: output → har part ka matlab → "agar ye dikhe to ye karo"</p>
+
+<div class="toc">
+<h2>📑 Index</h2>
+<ol>
+<li><a href="#why">Recon = decision-tree hai, list nahi (ye samajhna zaroori hai)</a></li>
+<li><a href="#static">Static Binary Recon — decision-tree</a></li>
+<li><a href="#dynamic">Dynamic Binary Recon — decision-tree</a></li>
+<li><a href="#windows">Windows Binary Recon — SAME logic, Windows tools</a></li>
+<li><a href="#dns">DNS-Protocol Recon — decision-tree</a></li>
+<li><a href="#flow">Poora flow — ek hi diagram mein</a></li>
+</ol>
+</div>
+
+<!-- ================= WHY ================= -->
+<details class="card" id="why" open>
+<summary><span><span class="badge b-red">🔴 PEHLE YE SAMAJH</span>Recon = decision-tree hai, list nahi</span></summary>
+<div class="inner">
+
+<p>Pehli file mein maine galti ki — commands ki list di, bina ye bataye ki **output dekhne ke BAAD kya karna hai**. Yahi tera asli problem tha: "bug mil gaya to exploit kaise likhu" — kyunki beech ka decision-making step kabhi explain hi nahi hua.</p>
+
+<div class="decision-box">
+<b>Is file ka rule:</b> Har command ke liye 4 cheezein hongi, hamesha isi order mein:
+<ol>
+<li><b>COMMAND</b> — kya chalana hai</li>
+<li><b>OUTPUT</b> — real output kaisa dikhega</li>
+<li><b>READING</b> — output ka HAR part ka matlab</li>
+<li><b>DECISION</b> — "agar output mein ye dikha, to agla kadam YE hai; agar wo dikha, to agla kadam WO hai"</li>
+</ol>
+Step 4 hi sabse important hai — yahi hai jo "mujhe pata nahi kya karu" wali problem solve karega.
+</div>
+
+<div class="read-box">
+<b>🔴 Kya REAL researchers yahi follow karte hai?</b> Haan — core logic (pehle static, phir dynamic, har output ke baad decision) har serious researcher ka tareeka hai. Experienced log kabhi-kabhi steps jaldi/dimag-mein kar lete hai, pattern-recognition se — par agar unse pucho "kyun ye step liya", jawaab yahi decision-tree hi niklega. Fark sirf speed ka hai, logic ka nahi.
+</div>
+
+</div>
+</details>
+
+<!-- ================= STATIC ================= -->
+<details class="card" id="static">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>Static Binary Recon — decision-tree</span></summary>
+<div class="inner">
+
+<div class="step-box">
+<div class="step-label">Step 1</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>file mini_dns_stripped</pre></div>
+<h4>OUTPUT</h4>
+<pre>mini_dns_stripped: ELF 64-bit LSB executable, x86-64, dynamically linked, not stripped</pre>
+
+<div class="read-box">
+<b>Reading, har word:</b>
+<ul>
+<li><code>64-bit</code> — registers 8-byte honge (rax, rdi...), addresses bhi 8-byte (pwntools mein <code>p64()</code> use karna hoga, <code>p32()</code> nahi)</li>
+<li><code>dynamically linked</code> — kuch functions (jaise <code>system()</code>) is binary ke andar nahi, bahar libc library mein hai</li>
+<li><code>not stripped</code> — function-names abhi bhi binary ke andar maujood hai</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION:</b>
+<div class="branch"><b>Agar "not stripped" dikha</b> → seedha Step 2 (<code>nm</code>) pe jao, function-list fast milegi</div>
+<div class="branch"><b>Agar "stripped" dikha</b> → <code>nm</code> skip karo (khaali milega), seedha Step 4 (<code>objdump</code> poora binary) pe jao — zyada time lagega, mentally prepare raho</div>
+<div class="branch"><b>Agar "dynamically linked" dikha</b> → yaad rakho: libc-functions (<code>system</code>, <code>strcpy</code> jaisi) ke REAL runtime-addresses is binary mein fixed nahi honge — ya to ASLR-leak chahiye hoga, ya phir binary ke APNE (static) functions pe target rakho</div>
+<div class="branch"><b>Agar "32-bit" dikha hota</b> (humare case mein nahi hua) → saare addresses 4-byte honge, <code>p32()</code> use karna</div>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 2</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>strings mini_dns_notstripped | less</pre></div>
+<h4>OUTPUT (sample)</h4>
+<pre>[mini_dns] listening UDP+TCP on port %d ...
+[QUERY] name=%s type=%u class=%u
+example.zone
+zone_load: fopen</pre>
+
+<div class="read-box">
+<b>Reading:</b>
+<ul>
+<li><code>%d</code>/<code>%s</code>/<code>%u</code> wale strings — format-strings hai, kisi <code>printf</code>-family call mein use ho rahe hai</li>
+<li><code>example.zone</code> jaisa hardcoded filename — batata hai program kaunsi file padhta hai</li>
+<li><code>zone_load: fopen</code> jaisa error-message — batata hai konse function ke andar ye error hai (function-naam seedha mil gaya, bina disassembly padhe)</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION:</b>
+<div class="branch"><b>Agar koi format-string dikhe jahan sirf ek hi <code>%s</code> ho AUR wo seedha kisi error-print mein attacker-ke-input ke saath use ho raha ho (source se confirm karna padega)</b> → ise "format-string bug candidate" mark karo, Step 4 mein us function ko priority do</div>
+<div class="branch"><b>Agar version-number ya library-naam dikhe</b> (jaise <code>OpenSSL 1.1.1</code>) → pehle <code>searchsploit</code>/CVE-database check karo — shayad already-known N-day mil jaaye, fresh research se pehle ye cheaper hai</div>
+<div class="branch"><b>Agar kuch khaas na dikhe</b> → normal hai, seedha Step 3 pe jao</div>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 3</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>nm mini_dns_notstripped | grep -E " T | t "</pre></div>
+<h4>OUTPUT</h4>
+<pre>0000000000401484 t log_query
+0000000000401416 t lookup_ip
+00000000004014c9 T main
+00000000004012d6 t parse_name
+0000000000402a96 T build_record</pre>
+
+<div class="read-box">
+<b>Reading:</b>
+<ul>
+<li><code>T</code> (capital) — globally visible function, is file ke bahar se bhi call ho sakta hai</li>
+<li><code>t</code> (lowercase) — "static" function, sirf is file ke andar visible — par phir bhi call toh ho hi raha hai andar se</li>
+<li>Pehla column — is function ka <b>exact memory-address</b> (agar PIE off hai — ye Step 5 mein confirm hoga)</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION — har function-naam ko is filter se guzaro:</b>
+<div class="branch"><b>Naam mein "parse"/"decode"/"copy"/"read" ho</b> (jaise <code>parse_name</code>) → ye attacker-data ko PROCESS karta hai — Step 6 (objdump) mein ISE sabse pehle disassemble karo</div>
+<div class="branch"><b>Naam mein "exec"/"system"/"shell"/"debug"/"admin" ho</b> → ye tera GOAL-TARGET function ho sakta hai (jahan control le jaana hai exploit se) — address abhi hi note kar lo</div>
+<div class="branch"><b>Naam "free"/"alloc"/"malloc" se juda ho</b> → heap-management hai, UAF/double-free jaisa bug yahan ho sakta hai — priority list mein rakho</div>
+<div class="branch"><b>Normal/boring naam ho</b> (jaise <code>log_query</code>, sirf print karta hai) → abhi ignore karo, baad mein zaroorat pade to wapas aao</div>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 3B — 🔴 STRIPPED BINARY (jab nm khaali de — asli real-world case)</div>
+<p>Yahan <code>nm</code> ne kuch nahi diya. Par function-boundaries ab bhi binary ke andar PHYSICALLY maujood hai — sirf naam nahi hai. 3 tareeke, order mein try karo:</p>
+
+<h4>(a) main() ko dhundo — entry-point se follow karke</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>objdump -d --disassemble=_start mini_dns_stripped</pre></div>
+<pre>lea    rdi, [rip+0x...]      ; ye address hi main() hai
+call   __libc_start_main@plt</pre>
+<div class="read-box"><b>Reading:</b> <code>_start</code> hamesha binary ka asli entry-point hota hai (stripped ho ya na ho, ye kabhi strip nahi hota, kyunki OS ko chahiye hota hai). Wahan se <code>__libc_start_main</code> ko call hota hai, aur uska ek argument <b>main() ka address</b> hota hai — <code>lea</code> instruction mein wahi address dikhega.</div>
+<div class="decision-box"><b>DECISION:</b> Jo address <code>lea</code> mein mila, wahi tera naya "<code>main</code>" hai — ab wahan se <code>objdump --start-address=&lt;wo address&gt;</code> se disassembly shuru karo.</div>
+
+<h4>(b) Function-boundaries pehchano (prologue-pattern se)</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>objdump -d mini_dns_stripped | less</pre></div>
+<pre>0000000000401756 &lt;FUN_401756&gt;:
+  401756: endbr64
+  40175a: push   rbp
+  40175b: mov    rbp,rsp</pre>
+<div class="read-box"><b>Reading:</b> <code>endbr64</code> + <code>push rbp; mov rbp,rsp</code> — ye COMBINATION almost hamesha "naya function yahan se shuru hota hai" ka signature hai (ise "function prologue" kehte hai). Naam nahi hoga (objdump khud <code>FUN_&lt;address&gt;</code> jaisa label de dega), par boundary clear hai.</div>
+<div class="decision-box"><b>DECISION:</b> Har aisi prologue-pattern dikhte hi, ek naya function maan ke us address ko apni list mein likh lo (jaise <code>FUN_401756</code>, <code>FUN_4019a0</code>...) — isi tarah PURE binary ke saare functions "discover" ho jaate hai, bina ek bhi naam jaane.</div>
+
+<h4>(c) Strings se wapas function tak pahunchna (cross-reference)</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>strings -t x mini_dns_stripped | grep "QUERY"</pre></div>
+<pre>  2048   [QUERY] name=%s type=%u class=%u</pre>
+<div class="read-box"><b>Reading:</b> <code>-t x</code> flag string ka hex-OFFSET bhi dikhata hai file ke andar. Ab us offset ko binary ke "data section" ke address mein convert karke (Ghidra ye khud kar deta hai, "x" dabao string pe), dekho KAUNSA function is address ko <code>lea</code> karta hai — wahi function hai jo ye print karta hai.</div>
+<div class="decision-box"><b>DECISION:</b> Ye tareeka tab use karo jab tujhe pata ho "mujhe wo function chahiye jo QUERY print karta hai" par naam nahi pata — strings se "peeche se" us function tak pahunch sakte ho.</div>
+
+<div class="attack-box">
+<b>🎯 Best real-world tareeka — Ghidra:</b> Upar ke 3 manual tareeke CONCEPT samajhne ke liye hai. Real researchers stripped binary pe seedha <b>Ghidra</b> kholte hai — Ghidra auto-analysis isi (a)/(b)/(c) logic ko khud chala ke saare functions dhundh leta hai aur unhe <code>FUN_401756</code> jaisa naam de deta hai. Tu phir har function ko padh ke khud naam deta hai (right-click → Rename Function) — jaise humne <code>parse_name</code> wapas se "discover" karke naam diya hota agar stripped hota.
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 4</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>readelf -h mini_dns_notstripped | grep Type
+objdump -d mini_dns_notstripped --disassemble=main | grep stack_chk
+readelf -d mini_dns_notstripped | grep -i bind_now</pre></div>
+<h4>OUTPUT</h4>
+<pre>Type: EXEC (Executable file)
+(koi stack_chk nahi mila)
+(koi bind_now nahi mila)</pre>
+
+<div class="read-box">
+<b>Reading:</b>
+<ul>
+<li><code>EXEC</code> = PIE OFF (fixed address har run mein same). <code>DYN</code> hota to PIE ON hota (address har run random)</li>
+<li><code>stack_chk</code> na milna = Canary OFF</li>
+<li><code>bind_now</code> na milna = Full RELRO nahi hai (GOT overwrite-able ho sakta hai)</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION — ye TERA exploit-style decide karta hai:</b>
+<div class="branch"><b>PIE OFF</b> (humara case) → <code>nm</code>/<code>objdump</code> se mile addresses hi REAL runtime-addresses hai, seedha payload mein daal sakte ho, info-leak ki zaroorat nahi</div>
+<div class="branch"><b>PIE ON hota</b> → pehle ek info-leak chahiye hota (koi function jo address wapas bhejta ho), tabhi real address calculate ho paata; practice ke liye tab tak <code>echo 0</code> se PIE/ASLR temporarily disable kar sakte ho local testing mein (real target pe ye option nahi hoga)</div>
+<div class="branch"><b>Canary OFF</b> (humara case) → stack-buffer-overflow seedha return-address/function-pointer tak likh sakte ho, bina kisi canary-leak ke</div>
+<div class="branch"><b>Canary ON hota</b> → pehle canary-value leak karni padti (ek alag bug se), ya phir aise target dhundo jo stack cross kiye bina directly corrupt ho (jaisa humara heap-wala function-pointer, MiniDNS mein)</div>
+<div class="branch"><b>NX check bhi isi tarah karo</b> (<code>readelf -l | grep GNU_STACK</code>, agar RWE flags dikhe to NX OFF): NX OFF → shellcode seedha stack/heap pe likh ke wahi jump kar sakte ho; NX ON → shellcode nahi chalega, existing function (jaisa <code>debug_shell</code>) ko CALL karna padega ya ROP banana padega</div>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 5</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>objdump -d --disassemble=parse_name -M intel mini_dns_notstripped</pre></div>
+<h4>OUTPUT (sample lines)</h4>
+<pre>mov    [rbp-0x118], al     ; label-byte ek local-buffer mein store ho raha hai
+call   0x4011a0 &lt;recvfrom@plt&gt;
+mov    BYTE PTR [rax+rdx*1], cl
+inc    rdx</pre>
+
+<div class="read-box">
+<b>Reading:</b>
+<ul>
+<li><code>[rbp-0x118]</code> jaisa pattern — ye batata hai function ke andar ek LOCAL BUFFER hai, stack-pointer se <code>0x118</code> bytes "neeche" — yahi tera OFFSET-calculation ka starting point hai (bina source ke bhi)</li>
+<li><code>call recvfrom</code> ya <code>call recv</code> — confirm karta hai yahan NETWORK se attacker-data andar aa raha hai</li>
+<li><code>mov [rax+rdx*1], cl</code> aur uske baad <code>inc rdx</code> — ye ek LOOP hai jo byte-by-byte kuch copy kar raha hai, bina kisi upar "cmp"/"jge" (bounds-check) instruction ke pehle</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION:</b>
+<div class="branch"><b>Agar copy-loop se PEHLE koi <code>cmp</code> instruction dikhe jo size ko kisi limit se compare kare, phir <code>jge</code>/<code>jl</code> jump ho</b> → bounds-check MAUJOOD hai, ye function safe hai (ya attacker uss check ko bypass kaise kare, wo alag angle hai)</div>
+<div class="branch"><b>Agar copy-loop se PEHLE koi bounds-check comparison NAHI dikhe</b> (jaisa humare <code>parse_name</code> mein) → ✅ CONFIRMED vulnerable write-primitive mil gaya. Ab exact OFFSET nikalo: <code>[rbp-0x118]</code> se function ke return-address tak kitni dooree hai, wahi calculate karo (ya <code>cyclic()</code> se practically nikalo)</div>
+<div class="branch"><b>Agar function bahut complex/lamba ho, line-by-line disassembly slow lage</b> → Ghidra khol ke decompile karo, C-jaisi pseudocode mein yahi pattern (bina-check wala loop) dhundhna aasaan hoga</div>
+<div class="branch"><b>🔴 STRIPPED case mein:</b> <code>--disassemble=parse_name</code> kaam nahi karega (naam hi nahi hai). Step 3B se mile address-range se disassemble karo: <code>objdump -d --start-address=0x4012d6 --stop-address=0x401416 mini_dns_stripped</code> — baaki poora reading/decision EXACTLY same rahega, bas function ko naam se nahi address se pehchana</div>
+</div>
+</div>
+
+</div>
+</details>
+
+<!-- ================= DYNAMIC ================= -->
+<details class="card" id="dynamic">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>Dynamic Binary Recon — decision-tree</span></summary>
+<div class="inner">
+
+<div class="step-box">
+<div class="step-label">Step 1</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>strace -f ./mini_dns_notstripped example.zone</pre></div>
+<h4>OUTPUT (ek query aane ke baad)</h4>
+<pre>socket(AF_INET, SOCK_DGRAM, 0)   = 3
+bind(3, {AF_INET, ...port=5353}, 16) = 0
+recvfrom(3, "\xfa\xa8\x01\x00\x00\x01...", 512, 0, ...) = 35</pre>
+
+<div class="read-box">
+<b>Reading:</b>
+<ul>
+<li><code>socket()</code>/<code>bind()</code> — confirm karta hai konse port pe, kaunse protocol (UDP/TCP) pe sun raha hai</li>
+<li><code>recvfrom(..., 35) = 35</code> — ye EXACT wo jagah hai jahan attacker ka data andar aata hai. <code>35</code> = kitne bytes aaye</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION:</b>
+<div class="branch"><b>Jo bhi syscall data RECEIVE karta hai</b> (<code>recvfrom</code>/<code>read</code>/<code>recv</code>) → yahi tera "entry point" hai. Saara fuzzing/malformed-payload isi function ke baad wale data-flow pe focus karna hai, baaki code se waste time mat karo</div>
+<div class="branch"><b>Agar <code>recvfrom</code> ka size-argument (<code>512</code>) binary ke internal-buffer-size (<code>[rbp-0x118]</code> = 0x118 = 280) se BADA hai</b> → confirm hota hai ki network se tu buffer-size se zyada data bhej sakta hai — overflow practically possible hai, sirf theoretical nahi</div>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 2</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>ltrace -f ./mini_dns_notstripped example.zone</pre></div>
+<h4>OUTPUT (sample)</h4>
+<pre>strcasecmp("www.example.local", "www.example.local") = 0
+memcpy(0x7ffd1234, "AAAAAAAA...AAAA", 300) = 0x7ffd1234</pre>
+
+<div class="read-box">
+<b>Reading:</b>
+<ul>
+<li>Function ka naam + uske arguments EXACT dikhte hai, real values ke saath</li>
+<li>Agar <code>memcpy</code>/<code>strcpy</code> mein tera bheja hua injected pattern (<code>AAAA...</code>) seedha argument mein dikh raha hai, aur length (<code>300</code>) bada hai — ye LIVE confirmation hai ki tera data us dangerous function tak bina rukawat pahunch raha hai</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION:</b>
+<div class="branch"><b>Agar tera pattern dangerous-function-call mein dikh gaya</b> → bug CONFIRMED live, ab GDB (Step 3) pe jao exact crash-point dekhne</div>
+<div class="branch"><b>Agar tera pattern kahin nahi dikha</b> (matlab shayad kisi validation mein reject ho gaya) → wapas static-recon (objdump) pe jao, dekho beech mein koi check tha jo maine miss kiya</div>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 3</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>gdb ./mini_dns_notstripped
+(gdb) run example.zone
+# phir attacker-script se ek bada/crafted packet bhejo</pre></div>
+<h4>OUTPUT (crash hone pe)</h4>
+<pre>Program received signal SIGSEGV, Segmentation fault.
+0x0000004141414141 in ?? ()
+(gdb) info registers rip
+rip            0x4141414141414141</pre>
+
+<div class="read-box"><b>🔴 STRIPPED case mein GDB:</b> <code>break parse_name</code> kaam nahi karega (naam nahi hai). Step 3B se mile address se breakpoint lagao: <code>break *0x4012d6</code> — poora GDB-workflow bilkul same chalega, sirf naam ki jagah address use hoga. <b>ltrace/strace pe koi fark nahi padta</b> — wo libc ke function-calls dikhate hai (jaise <code>memcpy</code>, <code>recvfrom</code>), aur libc khud stripped nahi hoti (uske symbols dynamic-linker ko chahiye hote hai) — isliye stripped TARGET-binary pe bhi ltrace/strace normal kaam karte hai.</div>
+
+<div class="read-box">
+<b>Reading, STEP BY STEP (ye sabse important output hai poore recon mein):</b>
+<ul>
+<li><code>SIGSEGV</code> — program ne ek invalid memory-address access karne ki koshish ki, OS ne usko turant rok diya</li>
+<li><code>rip</code> = "Instruction Pointer" — CPU "next konsi instruction chalau" yahi register dekhta hai</li>
+<li><code>rip = 0x4141414141414141</code> — <code>0x41</code> = ASCII <code>'A'</code>. Matlab jo <code>'A'*N</code> payload tune bheja tha, uska ek hissa SEEDHA RIP register mein chala gaya</li>
+</ul>
+</div>
+
+<div class="decision-box">
+<b>DECISION — ye sabse bada decision-point hai:</b>
+<div class="branch"><b>Agar RIP = tera injected byte-pattern</b> (jaisa yahan hua) → 🏆 <b>FULL CONTROL-FLOW HIJACK confirmed</b> — tu literally bata sakta hai CPU ko agla kaunsa address execute karna hai. Ab sirf EXACT offset nikalna baaki hai (<code>cyclic()</code> se, ya is RIP-crash ke time stack dekh ke manually count karke) — fir Static-Recon Step 4 ke decision-tree (PIE/NX/Canary) ke hisaab se target decide karo (shellcode vs existing-function-call vs ROP)</div>
+<div class="branch"><b>Agar crash hua par RIP kuch garbage/unrelated address hai</b> (tera pattern nahi) → tu kisi AUR pointer ko corrupt kar raha hai (jaise ek data-pointer, function-pointer-struct), RIP seedha nahi. Decision: dekho crashing instruction kya kar rahi thi (<code>x/i $rip</code>), reverse-engineer karo kahan se wo galat address aaya</div>
+<div class="branch"><b>Agar koi crash hi nahi hua, program normal chal raha hai</b> → ya to payload chhota tha (size badhao), ya ye specific function safe hai (wapas Static-Recon se doosra candidate-function chuno)</div>
+<div class="branch"><b>Agar program "hang" ho gaya (crash nahi, response bhi nahi)</b> → infinite-loop ka shak karo (jaisa DNS compression-pointer agar loop-detection na ho) — <code>Ctrl+C</code> se GDB mein rokke <code>bt</code> (backtrace) dekho kahan atka hai</div>
+</div>
+</div>
+
+</div>
+</details>
+
+<!-- ================= WINDOWS ================= -->
+<details class="card" id="windows">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>Windows Binary Recon — SAME logic, Windows tools</span></summary>
+<div class="inner">
+
+<div class="read-box">
+<b>Important samajh:</b> Decision-tree bilkul WAHI hai jo upar Linux ke liye tha (static → dynamic → crash → decision). Sirf tool-names aur file-format badalte hai — PE (Portable Executable, Windows ka "ELF") vs ELF (Linux). Isiliye ye section chhota hai — bas mapping + jahan logic thoda alag hai wahi deeply samjhaya hai.
+</div>
+
+<h3>Tool mapping — Linux → Windows</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Linux (jo seekha)</th><th>Windows equivalent</th><th>Kaam wahi hai</th></tr>
+<tr><td><code>file</code></td><td><code>file</code> (Kali se bhi PE pe chalta hai!) ya <code>dumpbin /headers</code> (Windows pe)</td><td>File-type, architecture identify karna</td></tr>
+<tr><td><code>strings</code></td><td><code>strings</code> (same tool, cross-platform) ya Sysinternals <code>strings.exe</code></td><td>Readable text nikalna</td></tr>
+<tr><td><code>nm</code></td><td>Exports/Imports table — <code>objdump -p</code>, <code>rabin2 -i/-E</code>, ya <code>dumpbin /exports /imports</code></td><td>Function-list (neeche concept alag hai, dhyan se padh)</td></tr>
+<tr><td>checksec (readelf/objdump)</td><td><code>rabin2 -I binary.exe</code> (cross-platform!) ya PEstudio ya <code>dumpbin /headers</code></td><td>DEP/ASLR/Canary/CFG check</td></tr>
+<tr><td>objdump -d / Ghidra</td><td><b>Ghidra khud kaam karta hai</b> (PE format natively support karta hai) ya IDA Pro</td><td>Disassembly/decompile</td></tr>
+<tr><td>strace</td><td><b>Process Monitor</b> (Sysinternals/ProcMon)</td><td>File/registry/network activity dekhna</td></tr>
+<tr><td>ltrace</td><td><b>API Monitor</b></td><td>Library/API-call-level tracing, arguments ke saath</td></tr>
+<tr><td>GDB</td><td><b>WinDbg</b> (tera already-planned agla debugger) ya x64dbg</td><td>Live debugging, crash-analysis</td></tr>
+</table>
+</div>
+
+<div class="attack-box">
+<b>🎯 Practical tip tere liye:</b> <code>file</code>, <code>strings</code>, <code>objdump</code>, <code>rabin2</code>, aur <b>Ghidra</b> — ye SAB tools Kali (Linux) pe bhi Windows <code>.exe</code>/<code>.dll</code> files ko padh sakte hai! Matlab <b>poora STATIC recon tu Kali se hi kar sakta hai</b>, Windows machine ki zaroorat nahi padti. Sirf DYNAMIC recon (binary ko actually CHALANA, WinDbg se live debug karna) ke liye real Windows (ya Windows VM) chahiye hoga.
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 1 — File-type identify</div>
+<h4>COMMAND (Kali se bhi chalega)</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>file target.exe</pre></div>
+<h4>OUTPUT</h4>
+<pre>target.exe: PE32+ executable (console) x86-64, for MS Windows</pre>
+<div class="read-box"><b>Reading:</b> <code>PE32+</code> = 64-bit Windows executable (<code>PE32</code> hota to 32-bit). <code>console</code> = terminal-app hai (GUI nahi). Bas itna hi — concept bilkul ELF-wale <code>file</code> jaisa hai.</div>
+<div class="decision-box"><b>DECISION:</b> 64-bit dikha to <code>p64()</code>-jaisi 8-byte addressing (pwntools mein Windows ke liye bhi same concept chalta hai, bas process-interaction alag hota hai). 32-bit hota to 4-byte.</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 2 — Exports/Imports (nm ka Windows-version, par CONCEPT alag hai — dhyan se)</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>rabin2 -i target.exe   # Imports -- ye binary KISKO call karta hai
+rabin2 -E target.exe   # Exports -- ye binary KYA bahar offer karta hai (DLLs mein common)</pre></div>
+<h4>OUTPUT (sample)</h4>
+<pre>Imports: strcpy, VirtualAlloc, CreateFileA, recv, WSAStartup
+Exports: (khaali agar ye .exe hai, DLL hota to functions dikhte)</pre>
+<div class="read-box">
+<b>🔴 Reading — IMPORTANT fark Linux se:</b>
+<ul>
+<li><b>Linux <code>nm</code></b> binary ke APNE internal functions dikhata hai (<code>T</code>/<code>t</code>) — jo tune khud likha code hai</li>
+<li><b>Windows Imports</b> ULTA kaam dikhata hai — ye batata hai binary KONSI Windows-API functions use kar raha hai (jaise <code>nm</code> ke <code>U</code> — undefined, bahar se aane wale)</li>
+<li>Binary ka APNA khud-likha logic (jaisa <code>parse_name</code> apna tha) — stripped PE mein usko naam se pehchanna almost NAHI hota, kyunki Windows mein by-default hi "symbols" nahi hote (ye alag se ek <code>.pdb</code> file mein rakhe jaate hai, jo attacker ko normally nahi milti)</li>
+</ul>
+</div>
+<div class="decision-box">
+<b>DECISION:</b>
+<div class="branch"><b>Imports mein <code>strcpy</code>/<code>sprintf</code>/<code>memcpy</code> dikhe</b> → wahi dangerous-function-candidates, jaise Linux mein the. Ghidra mein jaake dekho ye kahan-kahan call ho rahe hai (cross-references/xrefs se)</div>
+<div class="branch"><b>Imports mein <code>recv</code>/<code>WSARecv</code>/<code>ReadFile</code> dikhe</b> → ye tera data-entry-point hai (jaisa Linux mein <code>recvfrom</code> tha)</div>
+<div class="branch"><b>Imports mein <code>VirtualAlloc</code>/<code>VirtualProtect</code> dikhe</b> → memory-permission change karne wale calls hai, exploit-mitigation-bypass (jaise DEP bypass) analysis mein important honge baad mein</div>
+<div class="branch"><b>Koi <code>.pdb</code> file mil jaye (kabhi developer galti se ship kar deta hai)</b> → ✅ jackpot, ye bilkul Linux ke "not-stripped" jaisa hai — saare APNE function-naam, variable-naam seedha mil jaate hai</div>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 3 — Protections check (checksec ka Windows-version)</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>rabin2 -I target.exe</pre></div>
+<h4>OUTPUT</h4>
+<pre>canary   false
+nx       true
+pic      true
+...</pre>
+<div class="scroll-x">
+<table>
+<tr><th>Windows naam</th><th>Linux-wala equivalent</th><th>Matlab</th></tr>
+<tr><td>Stack Cookie (<code>/GS</code> flag)</td><td>Stack Canary</td><td>Overflow detect karne ke liye random value</td></tr>
+<tr><td>DEP (Data Execution Prevention)</td><td>NX</td><td>Stack/heap pe code execute nahi hone deta</td></tr>
+<tr><td>ASLR</td><td>ASLR (same naam)</td><td>Addresses random har run mein</td></tr>
+<tr><td>SafeSEH / SEHOP</td><td>(Linux mein iska seedha equivalent nahi)</td><td>Exception-handler table ko corrupt hone se bachata hai — Windows-specific protection</td></tr>
+<tr><td>CFG (Control Flow Guard)</td><td>CFI (Control Flow Integrity) jaisa concept</td><td>Indirect-calls/jumps ko validate karta hai — modern, strong protection</td></tr>
+</table>
+</div>
+<div class="decision-box">
+<b>DECISION:</b> Bilkul Linux jaisa hi — <b>sab OFF</b> ho to simple function-pointer/return overwrite; <b>DEP ON</b> ho to shellcode nahi, existing-function-call/ROP; <b>CFG ON</b> ho to indirect-calls bahut restrict ho jaate hai — control-flow-hijack bahut harder ho jaata hai (ye 🟡 abhi ke liye, modern/advanced target pe milega, tere practice-binaries mein nahi hoga).</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 4 — Dynamic recon (Windows machine/VM chahiye hoga)</div>
+<ul class="checklist">
+<li><b>Process Monitor</b> chalao, binary run karo — file/registry/network activity ki poori list milegi (strace jaisa)</li>
+<li><b>API Monitor</b> se library-calls dekho, arguments ke saath (ltrace jaisa)</li>
+<li><b>WinDbg</b> attach karo, crash karwao, <code>r</code> command se registers dekho — <code>EIP</code>/<code>RIP</code> = tera injected pattern dikhe to bilkul wahi "full control-flow hijack" wala decision-point hai jo Linux/GDB mein dekha</li>
+</ul>
+<div class="note-box">🔴 Ye sab WinDbg wala hissa, jab tu apne standing order (ELF → GDB → WinDbg → LLDB) mein wahan pahunchega, tab deeply, isi decision-tree style mein cover hoga — abhi sirf mapping samajhna kaafi hai.</div>
+</div>
+
+</div>
+</details>
+
+<!-- ================= DNS ================= -->
+<details class="card" id="dns">
+<summary><span><span class="badge b-red">🔴 CRITICAL — tera protocol</span>DNS-Protocol Recon — decision-tree</span></summary>
+<div class="inner">
+
+<p>Ye wahi upar ka process hai, bas DNS-specific angle se — tere MiniDNS pe directly apply hota hai.</p>
+
+<div class="step-box">
+<div class="step-label">Test</div>
+<h4>COMMAND</h4>
+<div class="codebox"><button class="copy-btn" onclick="copyCode(this)">📋 Copy</button><pre>python3 ask.py "A"*300 A udp</pre></div>
+<h4>4 POSSIBLE OUTPUTS — har ek ka alag matlab aur decision</h4>
+
+<div class="read-box"><b>Outcome 1:</b> Server turant crash ho gaya, koi reply nahi aaya, process khatam</div>
+<div class="decision-box"><b>DECISION:</b> Direct memory-corruption confirmed. GDB attach karke isi payload ko dubara bhejo, RIP/crash-register dekho (upar wala Dynamic-Recon Step 3 follow karo).</div>
+
+<div class="read-box"><b>Outcome 2:</b> Server crash nahi hua, par reply mein GARBAGE/unexpected data aaya (jaisa random bytes jo tune bheje nahi the)</div>
+<div class="decision-box"><b>DECISION:</b> Ye <b>info-leak</b> ka pattern hai — kahin heap/stack ka purana data bina initialize kiye response mein chala gaya. Response ke RDATA field ko hex mein dekho — agar wahan koi address-jaisa pattern dikhe (jaise <code>0x00007f...</code> — libc/stack address ka pattern), ye ASLR-bypass ke liye GOLD hai.</div>
+
+<div class="read-box"><b>Outcome 3:</b> Server ne normal "NXDOMAIN/no answer" diya, bilkul theek se handle kar diya</div>
+<div class="decision-box"><b>DECISION:</b> Is specific function mein shayad check maujood hai. Wapas jao, size/pattern thoda badlo (bahut lamba naam ki jagah, galat type-number, ya compression-pointer wala crafted packet try karo) — ek hi tarah ka input baar-baar try mat karo.</div>
+
+<div class="read-box"><b>Outcome 4:</b> Koi reply hi nahi aaya, par server process abhi bhi zinda hai (<code>ps</code> se check karo)</div>
+<div class="decision-box"><b>DECISION:</b> Hang/infinite-loop ka shak — khaaskar DNS compression-pointer wale packets ke saath (jaisa humne <code>parse_name()</code> mein dekha, jumps pe koi limit nahi hai). GDB se process attach karo (<code>gdb -p &lt;pid&gt;</code>), <code>Ctrl+C</code> dabao, <code>bt</code> se dekho kahan atka hai — agar <code>parse_name</code> ke andar hi baar-baar same jagah dikhe, infinite-loop confirmed (ye DoS-class bug hai, memory-corruption nahi, par real CVE-worthy phir bhi).</div>
+
+</div>
+
+</div>
+</details>
+
+<!-- ================= FLOW ================= -->
+<details class="card" id="flow">
+<summary><span><span class="badge b-green">✅ POORA FLOW</span>Ek hi diagram mein</span></summary>
+<div class="inner">
+
+<pre>
+file → "stripped?"
+  ├─ NO  → nm (function list) → suspicious-naam filter
+  └─ YES → seedha objdump/Ghidra (poora binary)
+
+strings → format-strings/version dikhe?
+  ├─ version mila → pehle searchsploit check karo
+  └─ kuch nahi    → aage badho
+
+checksec (PIE/Canary/NX/RELRO) → ye decide karta hai EXPLOIT-STYLE
+  ├─ sab OFF        → seedha function/return-address overwrite
+  ├─ Canary ON      → canary-leak chahiye pehle
+  ├─ PIE ON         → info-leak chahiye address ke liye
+  └─ NX ON          → shellcode nahi, existing-function-call ya ROP
+
+objdump suspicious-function → bounds-check hai copy-loop se pehle?
+  ├─ HAI    → safe hai (ya bypass-angle dhundo)
+  └─ NAHI   → ✅ confirmed write-primitive, offset nikalo
+
+strace/ltrace → data entry-point confirm, dangerous-call mein pattern dikha?
+  ├─ HAAN → GDB pe jao, crash karo
+  └─ NAHI → wapas static-recon, doosra function try karo
+
+GDB crash → RIP = tera pattern?
+  ├─ HAAN → 🏆 full control-flow hijack, offset nikalo, exploit banao
+  ├─ garbage address → doosra pointer corrupt ho raha hai, reverse-engineer karo
+  ├─ koi crash nahi → payload size badhao / doosra function try karo
+  └─ hang ho gaya → infinite-loop, backtrace se jagah dhundo
+</pre>
+
+<div class="attack-box"><b>🎯 Yahi hai tera "mujhe pata nahi kya karu" ka jawaab:</b> har output ke baad sirf ek hi sawaal poochna hai — "is specific output se mera agla EXACT action kya hai" — aur upar diye gaye branches mein se answer hamesha milega. Jaise-jaise practice karoge, ye decisions automatic lagne lagenge.</div>
+
+</div>
+</details>
+
+<script>
+function copyCode(btn){
+  const code = btn.parentElement.querySelector('pre').innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(()=>{
+      const old = btn.innerText; btn.innerText = "✅ Copied";
+      setTimeout(()=>{btn.innerText = old;}, 1200);
+    }).catch(()=>{fallbackCopy(code, btn);});
+  } else {
+    fallbackCopy(code, btn);
+  }
+}
+function fallbackCopy(text, btn){
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+  const old = btn.innerText; btn.innerText = "✅ Copied";
+  setTimeout(()=>{btn.innerText = old;}, 1200);
+}
+</script>
+
+</body>
+</html>
