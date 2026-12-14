@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weakness Hunting Playbook</title>
+<style>
+:root{
+  --bg:#15102b; --bg2:#1d1640; --panel:#1e1840; --panel2:#241a52;
+  --border:#352a66; --text:#e9e4ff; --muted:#a79fd1;
+  --neon:#39ff9e; --blue:#4fc3ff; --purple:#b388ff; --pink:#ff5577;
+  --orange:#ffc93c; --danger:#ff5577; --warn:#ffc93c;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:0 0 80px 0; font-family:'Segoe UI',system-ui,sans-serif;
+  background:radial-gradient(circle at 10% 0%, #241a52 0%, var(--bg) 45%), var(--bg);
+  color:var(--text); line-height:1.55;
+}
+.wrap{max-width:980px; margin:0 auto; padding:0 20px;}
+header.hero{
+  padding:46px 20px 30px; text-align:center;
+  background:linear-gradient(180deg, #241a52, transparent);
+  border-bottom:1px solid var(--border);
+}
+header.hero h1{
+  font-size:2.1em; margin:0 0 8px;
+  background:linear-gradient(90deg, var(--neon), var(--blue), var(--purple));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+header.hero p{color:var(--muted); max-width:700px; margin:0 auto; font-size:1.02em;}
+.promise{
+  margin:22px auto 0; max-width:700px; background:var(--panel);
+  border:1px solid var(--neon); border-radius:10px; padding:14px 18px;
+  color:var(--neon); font-size:.95em;
+}
+nav.toc{
+  background:var(--panel); border:1px solid var(--border); border-radius:12px;
+  margin:30px 0; padding:18px 22px;
+}
+nav.toc h2{margin-top:0; color:var(--blue); font-size:1.1em;}
+nav.toc ul{columns:2; gap:24px; margin:0; padding-left:18px;}
+nav.toc a{color:var(--text); text-decoration:none; font-size:.92em;}
+nav.toc a:hover{color:var(--neon);}
+.section-head{
+  margin:50px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--cat1);
+  display:flex; align-items:center; gap:12px;
+}
+.section-head h2{margin:0; font-size:1.5em; color:var(--cat1);}
+.group-label{
+  margin:34px 0 14px; font-size:1.05em; color:var(--purple);
+  border-left:4px solid var(--purple); padding-left:10px;
+}
+details.card{
+  background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--border);
+  border-radius:10px; margin:14px 0; padding:0; overflow:hidden;
+}
+details.card[open]{border-left-color:var(--neon);}
+details.card summary{
+  cursor:pointer; padding:14px 18px; list-style:none; display:flex;
+  align-items:center; gap:10px; flex-wrap:wrap; font-weight:600; font-size:1.05em;
+}
+details.card summary::-webkit-details-marker{display:none;}
+details.card summary::before{content:"▸ "; color:var(--muted);}
+details.card[open] summary::before{content:"▾ "; color:var(--neon);}
+code.fname{
+  font-family:'Consolas','Courier New',monospace; color:var(--blue);
+  background:#100c26; padding:2px 8px; border-radius:6px;
+}
+.badge{font-size:.68em; padding:3px 9px; border-radius:10px; border:1px solid; font-weight:700; letter-spacing:.3px;}
+.badge-red{border-color:var(--danger); color:var(--danger); background:rgba(255,85,119,.12);}
+.badge-yellow{border-color:var(--warn); color:var(--warn); background:rgba(255,201,60,.12);}
+.badge-white{border-color:#888; color:#aaa; background:rgba(255,255,255,.05);}
+.card-body{padding:4px 20px 20px;}
+.card-body h4{
+  color:var(--purple); margin:16px 0 8px; font-size:.95em; text-transform:uppercase;
+  letter-spacing:.5px; border-bottom:1px dashed var(--border); padding-bottom:4px;
+}
+.card-body h4:first-child{margin-top:4px;}
+.card-body ul{margin:6px 0; padding-left:22px;}
+.card-body li{margin:5px 0;}
+pre{
+  background:#100c26; color:var(--blue); padding:12px 14px; border-radius:8px;
+  overflow-x:auto; font-size:.85em; border:1px solid var(--border); white-space:pre-wrap;
+  -webkit-overflow-scrolling:touch;
+}
+.inline-code{
+  font-family:'Consolas','Courier New',monospace; background:#100c26; color:var(--orange);
+  padding:1px 6px; border-radius:5px; font-size:.92em;
+}
+.attack-box{
+  background:rgba(255,85,119,.08); border:1px solid var(--danger); border-radius:8px;
+  padding:10px 14px; margin-top:10px;
+}
+.attack-box h4{color:var(--danger); border:none; margin:0 0 6px;}
+.scroll-x{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; border:1px solid var(--border); border-radius:8px;}
+table.fieldtable{width:100%; min-width:640px; border-collapse:collapse; margin:0; font-size:.88em;}
+table.fieldtable th{background:var(--panel2); color:var(--blue); text-align:left; padding:8px 10px; border:1px solid var(--border); white-space:nowrap;}
+table.fieldtable td{padding:7px 10px; border:1px solid var(--border); vertical-align:top;}
+table.fieldtable code{color:var(--orange); font-family:monospace;}
+.step-num{
+  display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
+  border-radius:50%; background:linear-gradient(135deg, var(--neon), var(--blue)); color:#0c1424;
+  font-weight:800; margin-right:8px; flex-shrink:0;
+}
+footer.end{text-align:center; margin-top:60px; padding:24px; color:var(--muted); border-top:1px solid var(--border);}
+footer.end .neon{color:var(--neon); font-weight:700;}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>🎯 Weakness Hunting Playbook</h1>
+  <p>Kisi bhi binary ko haath mein lete hi, isi file ka process follow karna — recon se leke crash-confirm tak. Advanced level: pattern-signatures for all 9 memory-corruption attacks, dynamic testing, aur fuzzing ka intro bhi.</p>
+  <div class="promise">🔴 = must master · 🟡 = basic awareness · ⚪ = skip for now &nbsp;|&nbsp; Real examples session_mgr / session_vault / ticket_desk se liye gaye</div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>📑 Index</h2>
+  <ul>
+    <li><a href="#workflow">🗺️ Master Workflow (6 Steps)</a></li>
+    <li><a href="#danger-funcs">⚠️ Dangerous Function Signal Table</a></li>
+    <li><a href="#patterns">🧬 9-Attack Pattern Signatures</a></li>
+    <li><a href="#dynamic">🧪 Dynamic Testing (GDB + Fuzzing)</a></li>
+    <li><a href="#crossref">🔍 Static vs Dynamic Cross-Reference</a></li>
+    <li><a href="#checklist">✅ Full Printable Checklist</a></li>
+  </ul>
+</nav>
+
+<!-- ============ MASTER WORKFLOW ============ -->
+<div class="section-head"><h2>🗺️ Master Workflow — 6 Steps</h2></div>
+
+<details class="card" id="workflow" open>
+<summary>Kisi bhi naye binary ke liye, ISI ORDER mein chalo</summary>
+<div class="card-body">
+
+<h4><span class="step-num">1</span>Dangerous Function Scan</h4>
+<pre>nm binary | grep -E "strcpy|gets|sprintf|strcat|memcpy|malloc|free|read|scanf|system|atoi|strtol"</pre>
+<ul><li>Fastest signal — jo bhi 🔴-tagged dangerous function (Arsenal file dekho) dikhe, wahi tera starting point hai. Jitna zyada strcpy/gets/sprintf, utna stack-overflow chance. Jitna zyada malloc/free pairs, utna heap-bug chance.</li></ul>
+
+<h4><span class="step-num">2</span>Feature Mapping (program khud chalao)</h4>
+<ul>
+<li>Har menu option manually try karo — dekho kaunsa feature kya INPUT leta hai (name? number? file path?).</li>
+<li><span class="inline-code">nm</span> se mile function-names ko in features se match karo.</li>
+</ul>
+
+<h4><span class="step-num">3</span>Hidden/Unused Function Discovery</h4>
+<pre>nm binary | grep ' T '
+objdump -d binary | grep "call.*&lt;FUNC_NAME&gt;"</pre>
+<ul><li>Jo function <span class="inline-code">nm</span> mein dikhe par <span class="inline-code">call</span> kahi se bhi na mile → HIDDEN hai, hijack-target candidate.</li></ul>
+
+<h4><span class="step-num">4</span>Call-Site Disassembly (size/buffer mismatch dhundo)</h4>
+<pre>objdump -d --disassemble=FUNCTION_NAME -M intel binary</pre>
+<ul>
+<li>Dangerous function call se PEHLE ki 2-3 lines dekho (<span class="inline-code">mov edi,X</span> / <span class="inline-code">mov esi,Y</span> / <span class="inline-code">mov edx,Z</span>) — size/buffer-pointer pata chalega.</li>
+<li>Compare: buffer ka declared/stack-frame size vs jo size function ko diya ja raha hai — MISMATCH = bug.</li>
+</ul>
+
+<h4><span class="step-num">5</span>Pointer Lifecycle Tracking (heap-bugs ke liye)</h4>
+<pre>nm binary | grep -E " B | b "
+objdump -d binary | grep -B3 "call.*free"</pre>
+<ul><li>Global pointers dhundo, dekho <span class="inline-code">free()</span> ke turant baad unhe NULL kiya gaya ya nahi — agar nahi, UAF candidate.</li></ul>
+
+<h4><span class="step-num">6</span>Dynamic Crash Confirmation</h4>
+<pre>gdb -q ./binary
+run
+(malformed/bada input bhejo)
+info registers rip</pre>
+<ul><li>Crash ho jaye to GDB turant batata hai KAHA crash hua — ye confirm karta hai suspicion sahi tha, ya nahi.</li></ul>
+
+<div class="attack-box">
+<h4>⚔️ One-line summary</h4>
+<p style="margin:0;">Dangerous functions dhundo → unka input-source pata karo → size/null-check missing hai ya nahi dekho → khud crash karke confirm karo.</p>
+</div>
+</div>
+</details>
+
+<!-- ============ DANGEROUS FUNCTIONS ============ -->
+<div class="section-head"><h2>⚠️ Dangerous Function Signal Table</h2></div>
+<p style="color:var(--muted); margin-top:-10px;">Jaise hi <span class="inline-code">nm</span> output mein ye dikhe, turant is table se match karo — kaunsa attack-class possible hai.</p>
+
+<details class="card" id="danger-funcs" open>
+<summary>Function → Signal mapping</summary>
+<div class="card-body">
+<div class="scroll-x">
+<table class="fieldtable">
+<tr><th>Function dikhi</th><th>Signal kya deta hai</th><th>Konsa attack-class</th><th>P</th></tr>
+<tr><td><code>gets</code>, <code>strcpy</code>, <code>sprintf</code></td><td>NO bounds-check functions</td><td>Stack Buffer Overflow (#3)</td><td>🔴</td></tr>
+<tr><td><code>read(fd, buf, N)</code> jahan N &gt; buffer size</td><td>Size-mismatch read</td><td>Stack/Heap Buffer Overflow (#2,#3)</td><td>🔴</td></tr>
+<tr><td><code>malloc</code> + <code>free</code> dono paired</td><td>Dynamic memory lifecycle exists</td><td>UAF (#1), Double Free (#4)</td><td>🔴</td></tr>
+<tr><td><code>free(ptr)</code> ke baad <code>ptr=NULL</code> MISSING</td><td>Dangling pointer confirmed</td><td>UAF (#1)</td><td>🔴</td></tr>
+<tr><td>Same pointer pe <code>free()</code> do baar reachable</td><td>No "already freed" tracking</td><td>Double Free (#4)</td><td>🔴</td></tr>
+<tr><td>Array-index jo directly user-input se aata hai (bounds-check missing)</td><td>Unchecked index</td><td>Out-of-Bounds Read/Write (#5)</td><td>🔴</td></tr>
+<tr><td><code>void*</code> cast + struct-pointer reinterpret / union</td><td>Type confusion ka setup</td><td>Type Confusion (#6)</td><td>🟡</td></tr>
+<tr><td><code>atoi/strtol</code> output directly <code>malloc()</code>/array-size mein</td><td>Unchecked size calculation</td><td>Integer Overflow/Underflow (#7)</td><td>🔴</td></tr>
+<tr><td><code>access()</code>/<code>stat()</code> ke baad GAP, phir <code>open()</code></td><td>Check-then-use time window</td><td>Race Condition/TOCTOU (#8)</td><td>🔴</td></tr>
+<tr><td><code>malloc()</code> ke baad <code>memset(0)</code> MISSING, turant data use</td><td>Garbage memory trust</td><td>Uninitialized Memory (#9)</td><td>🔴</td></tr>
+<tr><td><code>fork()</code>/<code>pthread_create()</code> + shared global, bina mutex/lock</td><td>Unsynchronized shared state</td><td>Race Conditions (#8)</td><td>🟡</td></tr>
+</table>
+</div>
+</div>
+</details>
+
+<!-- ============ 9-ATTACK PATTERNS ============ -->
+<div class="section-head"><h2>🧬 9-Attack Pattern Signatures</h2></div>
+<p style="color:var(--muted); margin-top:-10px;">Tera poora roadmap — har attack ka "disassembly/source mein ye dikhte hi pehchano" signature.</p>
+
+<details class="card" id="patterns" open>
+<summary>1. Use-After-Free (UAF) <span class="badge badge-red">🔴 (current focus)</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li><span class="inline-code">free(ptr)</span> ke baad <span class="inline-code">ptr</span> dobara kahi use ho raha hai, bina NULL-check ke.</li></ul>
+<h4>Real example (session_mgr.c)</h4>
+<pre>void logout(void) {
+    current->on_logout(current);
+    free(current);
+    // BUG: current = NULL; MISSING
+}</pre>
+</div>
+</details>
+
+<details class="card" id="heap-ovf">
+<summary>2. Heap Buffer Overflow <span class="badge badge-yellow">🟡 (next)</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li>Heap pe allocated buffer (<span class="inline-code">malloc</span>) mein, <span class="inline-code">strcpy</span>/<span class="inline-code">memcpy</span>/<span class="inline-code">read</span> se allocated size SE ZYADA data likha ja raha hai.</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li><span class="inline-code">malloc(N)</span> ka N nikalo (disassembly se, <span class="inline-code">mov edi,N</span>), fir uske baad use hone wale write-function ka size-argument check karo — agar write-size &gt; N, bug confirm.</li></ul>
+</div>
+</details>
+
+<details class="card" id="stack-ovf">
+<summary>3. Stack Buffer Overflow <span class="badge badge-yellow">🟡</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li>Stack pe local array (<span class="inline-code">char buf[N]</span>) mein <span class="inline-code">gets</span>/<span class="inline-code">strcpy</span>/<span class="inline-code">scanf("%s")</span> se unbounded write.</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li>Function prologue mein <span class="inline-code">sub rsp, N</span> dekho (stack-frame size), fir us buffer mein likhne wala call dhundo — agar bounds-check missing, return-address tak pahunch sakta hai.</li></ul>
+</div>
+</details>
+
+<details class="card" id="double-free">
+<summary>4. Double Free <span class="badge badge-yellow">🟡</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li>Same pointer pe <span class="inline-code">free()</span> DO BAAR call ho sakta hai (jaise error-handling path aur normal path dono mein free, ya ek hi command dobara trigger karne se).</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li>Har <span class="inline-code">free(ptr)</span> call ke baad check karo — kya koi aur code-path isi <span class="inline-code">ptr</span> ko dobara free kar sakta hai? Glibc modern versions mein ye detect hota hai (<span class="inline-code">abort()</span> trigger hota hai) jab tak "safe-linking"/tcache-key bypass na ho.</li></ul>
+</div>
+</details>
+
+<details class="card" id="oob">
+<summary>5. Out-of-Bounds Read/Write <span class="badge badge-yellow">🟡</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li>Array-index directly user-input se aata hai, bina <span class="inline-code">if (index &lt; size)</span> jaisa check ke.</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li>Disassembly mein array-access pattern <span class="inline-code">mov eax, [rbx + rdx*4]</span> jaisa dikhega — check karo <span class="inline-code">rdx</span> (index) ka koi upper-bound <span class="inline-code">cmp</span>/<span class="inline-code">jae</span> check hai ya nahi usse pehle.</li></ul>
+</div>
+</details>
+
+<details class="card" id="typeconf">
+<summary>6. Type Confusion <span class="badge badge-yellow">🟡</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li>Ek <span class="inline-code">void*</span> ya generic pointer ko DO ALAG struct-types ki tarah treat kiya jata hai alag jagah par (jaise ek chhota object allocate hua, par bada struct maan ke uske fields access kiye ja rahe hai).</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li>Union/polymorphism jaisa code dhundo — jahan same memory address ko do alag "lens" se dekha ja raha ho. C++ mein vtable-confusion isi ka advanced version hai.</li></ul>
+</div>
+</details>
+
+<details class="card" id="intovf">
+<summary>7. Integer Overflow/Underflow <span class="badge badge-yellow">🟡</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li>User-input se liya gaya number (<span class="inline-code">atoi</span>/<span class="inline-code">strtol</span>) directly size-calculation (<span class="inline-code">malloc(len+N)</span>) mein use ho raha hai, bina range-check ke.</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li>GDB mein <span class="inline-code">info registers eflags</span> se <span class="inline-code">OF</span>/<span class="inline-code">CF</span> flag check karo arithmetic operation ke baad — agar set hai, overflow confirm ho gaya.</li></ul>
+</div>
+</details>
+
+<details class="card" id="race">
+<summary>8. Race Conditions / TOCTOU <span class="badge badge-yellow">🟡</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li><span class="inline-code">access()</span>/<span class="inline-code">stat()</span> (CHECK) ke kuch instructions baad <span class="inline-code">open()</span> (USE) — beech mein time-window.</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li>Check aur use ke beech ka GAP jitna bada, utna exploitable — attacker us window mein file/resource switch kar sakta hai (symlink attack).</li></ul>
+</div>
+</details>
+
+<details class="card" id="uninit">
+<summary>9. Uninitialized Memory <span class="badge badge-yellow">🟡</span></summary>
+<div class="card-body">
+<h4>Signature</h4>
+<ul><li><span class="inline-code">malloc()</span> ke baad <span class="inline-code">memset(0)</span>/field-initialization MISSING, aur struct ka koi field turant read/print ho raha hai.</li></ul>
+<h4>Dhundne ka tarika</h4>
+<ul><li>Compare karo: humare labs mein hamesha <span class="inline-code">memset(ptr, 0, size)</span> malloc ke turant baad tha — agar ye MISSING mile kisi naye binary mein, wahi struct ka pehla "garbage read" trigger-point hoga.</li></ul>
+</div>
+</details>
+
+<!-- ============ DYNAMIC TESTING ============ -->
+<div class="section-head"><h2>🧪 Dynamic Testing (Advanced)</h2></div>
+
+<details class="card" id="dynamic" open>
+<summary>GDB manual testing + AddressSanitizer + Fuzzing intro</summary>
+<div class="card-body">
+<h4>GDB manual crash-testing</h4>
+<pre>gdb -q ./binary
+(gdb) run
+(gdb) &lt;malformed input bhejo&gt;
+(gdb) info registers rip     ; crash address dekho
+(gdb) bt                      ; backtrace -- kaunse functions se hoke crash tak pahuncha
+(gdb) x/20gx $rsp             ; stack dump -- payload bytes dikhenge agar overflow hai</pre>
+<ul><li>🔴 Ye tera DAILY manual testing tool hai — jo abhi tak session_mgr/session_vault pe use kiya.</li></ul>
+
+<h4>AddressSanitizer (ASan) — agar source code available hai</h4>
+<pre>gcc -g -fsanitize=address -fno-omit-frame-pointer source.c -o binary_asan
+./binary_asan</pre>
+<ul>
+<li>🟡 Ye compile-time tool hai jo UAF/overflow/double-free ko IMMEDIATELY, EXACT line-number ke saath, bina manual-hunting ke pakad leta hai.</li>
+<li>Real-world mein developers khud apne code ko ship karne se pehle ASan se test karte hai — agar tujhe source milta hai (jaise open-source project), ye pehla step hona chahiye.</li>
+</ul>
+
+<h4>Fuzzing (AFL++ / libFuzzer) — jab manual testing khatam ho jaye</h4>
+<ul>
+<li>🟡 Fuzzing = automated random/mutated input generation — binary ko LAKHO baar random/malformed inputs se chalaya jata hai, jo bhi crash kare usko record kiya jata hai.</li>
+<li>Real-world zero-day research mein ye SABSE COMMON discovery-method hai (manual se zyada bugs fuzzing khud dhundh leta hai) — abhi ke liye sirf AWARENESS rakho, tool-level practice baad mein (Phase 17 ke baad, jab Python/pwntools pakka ho jaye).</li>
+<li>Tools: <span class="inline-code">AFL++</span> (sabse popular), <span class="inline-code">libFuzzer</span> (Clang ke saath built-in).</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ CROSS REFERENCE ============ -->
+<div class="section-head"><h2>🔍 Static vs Dynamic Cross-Reference</h2></div>
+
+<details class="card" id="crossref">
+<summary>Jab binary STRIPPED ho (koi symbol names nahi)</summary>
+<div class="card-body">
+<h4>Problem</h4>
+<ul><li><span class="inline-code">nm</span> khali aata hai, function names nahi dikhte (jaise <span class="inline-code">ticket_desk_stripped</span> mein).</li></ul>
+<h4>Solution — ye tools use karo</h4>
+<ul>
+<li>🔴 <b>Ghidra</b> — GUI reverse-engineering tool, auto-analysis karke functions ko <span class="inline-code">FUN_00401234</span> jaisa naam deta hai, aur tu manually inspect karke RENAME kar sakta hai (jaise "ye function system() call kar raha hai, isko 'admin_shell' naam de deta hu").</li>
+<li>🟡 <b>objdump -d (poora binary)</b> — bina Ghidra ke bhi, saari functions addresses se identify ho sakti hai, bas manual effort zyada lagta hai.</li>
+<li>🟡 <b>String-matching</b> — <span class="inline-code">strings binary</span> chala ke dekho kya "hidden"/interesting text hai (jaise "ADMIN PANEL", "backdoor") — ye tujhe disassembly mein us area ko dhundne ka clue deta hai (<span class="inline-code">objdump -d | grep -B20 "lea.*STRING_ADDRESS"</span>).</li>
+</ul>
+<h4>Cross-reference habit (hamesha karo)</h4>
+<ul><li>Jo bhi ek tool se result mile (jaise <span class="inline-code">readelf</span> se), dusre tool se (jaise <span class="inline-code">objdump</span>) double-check karo — galti pakadne ka best tarika.</li></ul>
+</div>
+</details>
+
+<!-- ============ CHECKLIST ============ -->
+<div class="section-head"><h2>✅ Full Printable Checklist</h2></div>
+
+<details class="card" id="checklist" open>
+<summary>Naya binary milte hi, ye order follow karo</summary>
+<div class="card-body">
+<ul>
+<li>☐ <span class="inline-code">file</span> — stripped/not-stripped, architecture</li>
+<li>☐ <span class="inline-code">readelf -h</span> — PIE ON/OFF</li>
+<li>☐ <span class="inline-code">readelf -l | grep GNU_STACK</span> — NX check</li>
+<li>☐ <span class="inline-code">nm | grep stack_chk</span> — Canary check</li>
+<li>☐ <span class="inline-code">nm | grep ' T '</span> — saari functions list</li>
+<li>☐ Program khud chalao, features map karo</li>
+<li>☐ Dangerous-function grep (gets/strcpy/malloc/free/etc.)</li>
+<li>☐ Hidden-function check (<span class="inline-code">call</span> se kahi reach nahi hoti)</li>
+<li>☐ Har dangerous call ka size/buffer disassembly se verify karo</li>
+<li>☐ <span class="inline-code">free()</span> ke baad NULL-check missing dhundo</li>
+<li>☐ GDB mein crash-test karo, <span class="inline-code">rip</span>/<span class="inline-code">bt</span> check karo</li>
+<li>☐ (Agar source mile) ASan se compile karke verify karo</li>
+</ul>
+</div>
+</details>
+
+</div><!-- /wrap -->
+
+<footer class="end">
+  <p>Ye playbook tera "pehla kadam" hai har naye binary ke liye — pehle ye chalao, phir specific attack-technique pe jump karo.</p>
+  <p class="neon">Ab ticket_desk pe Step 1 se try kar — bata kya milta hai. 🔴</p>
+</footer>
+
+</body>
+</html>

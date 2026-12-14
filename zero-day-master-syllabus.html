@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zero-Day Master Syllabus — Self-Study Roadmap</title>
+<style>
+:root{
+  --bg:#15102b; --bg2:#1c1640; --fg:#eae6ff; --muted:#a79cd8;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c;
+  --card:#201a44; --border:#352a66;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.55;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));}
+h1{font-size:1.5rem;color:var(--cat2);margin-bottom:4px}
+.sub{color:var(--muted);margin-top:0;margin-bottom:20px;font-size:.95rem}
+details.card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:1.05rem;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--cat2);transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.inner{padding:4px 16px 18px}
+.badge{font-size:.68rem;padding:2px 8px;border-radius:20px;font-weight:700;white-space:nowrap}
+.b-red{background:#ff557733;color:var(--cat1);border:1px solid var(--cat1)}
+.b-yellow{background:#ffc93c33;color:var(--cat4);border:1px solid var(--cat4)}
+.b-white{background:#ffffff22;color:#ddd;border:1px solid #999}
+.b-green{background:#39ff9e22;color:var(--cat3);border:1px solid var(--cat3)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#2a2158;color:var(--cat2)}
+code{background:#000a;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;color:#ffd27f;font-size:.88em}
+a{color:var(--cat3)}
+ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+.topic-row{display:flex;align-items:flex-start;gap:8px;margin:8px 0;padding:8px 10px;background:#171235;border-radius:8px;border-left:3px solid var(--border)}
+.topic-row.red{border-left-color:var(--cat1)}
+.topic-row.yellow{border-left-color:var(--cat4)}
+.topic-row.white{border-left-color:#888}
+.topic-row input[type=checkbox]{margin-top:4px;width:16px;height:16px;flex-shrink:0;accent-color:var(--cat3)}
+.topic-row label{flex:1}
+.res{margin-top:10px;background:#111033;border:1px dashed var(--border);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.res b{color:var(--cat4)}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.toc a{display:block;padding:3px 0;color:var(--fg);text-decoration:none;font-size:.92rem}
+.toc a:hover{color:var(--cat2)}
+.stage-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--cat2);color:#15102b;font-weight:800;font-size:.85rem;flex-shrink:0}
+.note{background:#2a1d1d;border:1px solid var(--cat1);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:.9rem}
+</style>
+</head>
+<body>
+
+<h1>🎯 Zero-Day Master Syllabus</h1>
+<p class="sub">Har topic jo tujhe chahiye — foundations se Pwn2Own-level tak. Self-study checklist, bina kisi AI-dependency ke follow karne ke liye.</p>
+
+<div class="note">
+<b>🔴 Kaise use karna hai ye file:</b>
+<ul>
+<li>Har stage SEQUENTIAL hai — agli stage shuru mat karna jab tak pichhli ke 🔴 items check na ho jaaye</li>
+<li>🔴 = must-master (core, goal ke liye zaroori) · 🟡 = basic awareness (exist karta hai jaanna kaafi) · ⚪ = skip/later (abhi zaroorat nahi)</li>
+<li>Har topic ke "Resources" box mein bina-AI self-study ka tareeka diya hai — book/channel/platform/docs</li>
+<li>Checkbox-progress browser mein hi save hota hai (localStorage) — same browser/device pe wapas aane pe yaad rahega</li>
+</ul>
+</div>
+
+<div class="toc">
+<b>📑 Stages (sequential order):</b>
+<a href="#s0">0. Prerequisite Mindset + Setup</a>
+<a href="#s1">1. C Programming — complete</a>
+<a href="#s2">2. Computer Organization &amp; Architecture (COA)</a>
+<a href="#s3">3. Assembly (x86-64)</a>
+<a href="#s4">4. OS &amp; Kernel Internals</a>
+<a href="#s5">5. Binary Exploitation Core (Stack, Protections, GDB)</a>
+<a href="#s6">6. Memory-Corruption Attack Classes (9 attacks)</a>
+<a href="#s7">7. Exploit Development (pwntools, ROP, bypasses)</a>
+<a href="#s8">8. Reverse Engineering</a>
+<a href="#s9">9. Fuzzing</a>
+<a href="#s10">10. Protocol / Network-Level Vulnerability Research</a>
+<a href="#s11">11. C++ (modern codebases)</a>
+<a href="#s12">12. Windows Exploitation (parallel OS track)</a>
+<a href="#s13">13. macOS / iOS Exploitation + ARM64 (your named career target)</a>
+<a href="#s14">14. Advanced / Kernel / Browser / Zero-Click</a>
+<a href="#s15">15. Research Craft (CVE writeups, disclosure, reading real research)</a>
+<a href="#s16">16. Practice Platforms (lifetime practice grounds)</a>
+</div>
+
+<!-- STAGE 0 -->
+<details class="card" id="s0" open>
+<summary><span class="stage-num">0</span>&nbsp;Prerequisite Mindset + Setup <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Linux command-line comfort — file system, permissions, piping, bash scripting basics</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Git/GitHub — clone, read other people's C/C++ projects, track your own practice repos</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Decision-making habit: for ANY new binary, always ask yourself "what do I try first, and why" BEFORE looking up an answer</label></div>
+<div class="res"><b>Resources:</b> OverTheWire "Bandit" wargame (linux basics, free, no AI needed) — <a href="https://overthewire.org/wargames/bandit/">overthewire.org/wargames/bandit</a></div>
+</div>
+</details>
+
+<!-- STAGE 1 -->
+<details class="card" id="s1">
+<summary><span class="stage-num">1</span>&nbsp;C Programming — complete <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Variables, data types, operators, control flow (if/loops/switch)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Functions — parameters, return, scope, recursion</label></div>
+<div class="topic-row red"><input type="checkbox"><label><b>Pointers</b> — deeply: pointer arithmetic, pointer-to-pointer, function pointers (core for exploit-dev)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Arrays and strings — how they're stored in memory, null-termination, buffer sizing</label></div>
+<div class="topic-row red"><input type="checkbox"><label><b>Manual memory management</b> — malloc/calloc/realloc/free, memory leaks, dangling pointers</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Structs and unions — padding/alignment (relevant to offset-calculation)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Bit manipulation — &amp;, |, ^, ~, &lt;&lt;, &gt;&gt; (used everywhere in exploit-dev)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Preprocessor, multi-file compilation, Makefiles</label></div>
+<div class="topic-row red"><input type="checkbox"><label>File I/O and command-line arguments (argv/argc)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Common C mistakes/bug patterns — off-by-one, missing bounds-check, unchecked return values, format-string misuse</label></div>
+<div class="res"><b>Resources:</b> "C Programming: A Modern Approach" (K.N. King) or "The C Programming Language" (K&amp;R) · practice: write 10 small programs yourself, deliberately introduce each bug-pattern and observe it</div>
+</div>
+</details>
+
+<!-- STAGE 2 -->
+<details class="card" id="s2">
+<summary><span class="stage-num">2</span>&nbsp;Computer Organization &amp; Architecture (COA) <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Number systems — binary/hex/octal conversions, two's complement</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Data representation — how int/float/char are stored in memory, endianness (little vs big)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Boolean algebra, logic gates basics</label></div>
+<div class="topic-row red"><input type="checkbox"><label>CPU architecture — registers, ALU, control unit, instruction cycle (fetch-decode-execute)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Memory hierarchy — RAM, cache, virtual memory basics</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Bus architecture, I/O systems (basic awareness only)</label></div>
+<div class="res"><b>Resources:</b> "Computer Organization and Design" (Patterson &amp; Hennessy) · Nand2Tetris course (free, builds a computer from scratch) — <a href="https://www.nand2tetris.org/">nand2tetris.org</a></div>
+</div>
+</details>
+
+<!-- STAGE 3 -->
+<details class="card" id="s3">
+<summary><span class="stage-num">3</span>&nbsp;Assembly (x86-64) <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Registers — general purpose (rax/rbx/rcx/rdx/rsi/rdi/rbp/rsp), special (rip)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Memory addressing modes — <code>[rbp-0x18]</code> style syntax, Intel vs AT&amp;T syntax</label></div>
+<div class="topic-row red"><input type="checkbox"><label><code>mov</code> vs <code>lea</code> — the classic confusing pair</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Arithmetic/logic instructions — add/sub/imul/and/or/xor/shl/shr</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Flags register + <code>cmp</code> + conditional jumps (je/jne/jg/jl etc.) — how if/else compiles</label></div>
+<div class="topic-row red"><input type="checkbox"><label><b>Stack mechanics</b> — function prologue/epilogue, <code>push</code>/<code>pop</code>, <code>call</code>/<code>ret</code> (the heart of exploit-dev)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Calling convention — System V ABI (rdi/rsi/rdx/rcx/r8/r9 for arguments on Linux x86-64)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>SIMD/floating-point registers (xmm) — basic awareness only</label></div>
+<div class="res"><b>Resources:</b> "Guide to x86-64 Assembly" (any university PDF, many free online) · practice: compile tiny C programs with <code>-S</code> flag and read the generated assembly yourself, line by line</div>
+</div>
+</details>
+
+<!-- STAGE 4 -->
+<details class="card" id="s4">
+<summary><span class="stage-num">4</span>&nbsp;OS &amp; Kernel Internals <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Processes vs threads, process memory layout (text/data/bss/heap/stack segments)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Virtual memory, paging, page tables (conceptual understanding, not kernel-driver level yet)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>System calls — what they are, how a program asks the kernel for something (syscall table, strace)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>ELF file format — headers, sections (.text/.data/.bss/.got/.plt), dynamic vs static linking</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Dynamic linking/loading — how <code>ld.so</code> resolves functions at runtime, PLT/GOT mechanism</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Signals (SIGSEGV, SIGABRT etc.) — what they mean, how a crash becomes a signal</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Basic kernel-module/driver concept (awareness only, deep version in Stage 13)</label></div>
+<div class="res"><b>Resources:</b> "Operating Systems: Three Easy Pieces" (free online, ostep.org) · <code>man 2 syscalls</code>, <code>man elf</code> on your own Kali</div>
+</div>
+</details>
+
+<!-- STAGE 5 -->
+<details class="card" id="s5">
+<summary><span class="stage-num">5</span>&nbsp;Binary Exploitation Core — Stack, Protections, GDB <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Stack frame anatomy — local variables, saved RBP, return address (practiced live already)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Static recon — <code>file</code>, <code>strings</code>, <code>nm</code>, <code>objdump</code>, <code>readelf</code>, Ghidra decompile</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Dynamic recon — GDB basics: breakpoints, stepping, register/memory inspection (<code>x/</code> command family)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>GDB plugins — pwndbg / GEF / peda (visualize stack/heap, make raw GDB much faster to read)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label><b>LLDB</b> — macOS/iOS's native debugger, equivalent role to GDB (needed for Stage 13)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Protections deeply — Stack Canary, NX/DEP, PIE/ASLR, RELRO (mechanism + detect + bypass-angle)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Offset-finding — manual counting, <code>cyclic()</code>/<code>cyclic_find()</code> (pwntools)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>checksec and equivalent tools, stripped vs non-stripped binary analysis</label></div>
+<div class="res"><b>Resources:</b> <a href="https://ropemporium.com/">ropemporium.com</a> (free, exact-this-skill challenges, binary+writeup after solve) · <a href="https://exploit.education/">exploit.education</a> (phoenix/nebula wargames)</div>
+</div>
+</details>
+
+<!-- STAGE 6 -->
+<details class="card" id="s6">
+<summary><span class="stage-num">6</span>&nbsp;Memory-Corruption Attack Classes (9 attacks) <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>1. Stack Buffer Overflow (classic, already practiced live)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>2. Heap Buffer Overflow</label></div>
+<div class="topic-row red"><input type="checkbox"><label>3. Use-After-Free (UAF)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>4. Double Free + 5. Tcache Poisoning (modern glibc double-free successor)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>6. Out-of-Bounds Read/Write</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>7. Type Confusion</label></div>
+<div class="topic-row red"><input type="checkbox"><label>8. Integer Overflow/Underflow</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>9. Race Conditions / TOCTOU</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>10. Uninitialized Memory usage</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Advanced heap patterns — House of Force, House of Spirit, House of Orange (study after tcache poisoning is solid)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Format-string vulnerabilities (separate class, but extremely powerful — can leak + write)</label></div>
+<div class="res"><b>Resources:</b> <a href="https://github.com/shellphish/how2heap">github.com/shellphish/how2heap</a> (the standard self-study heap-exploitation repo, every technique with runnable PoC code) · pwn.college's memory-errors &amp; heap-exploitation modules</div>
+</div>
+</details>
+
+<!-- STAGE 7 -->
+<details class="card" id="s7">
+<summary><span class="stage-num">7</span>&nbsp;Exploit Development <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Payload construction — junk+address formula, why each byte matters (already practiced)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>pwntools — process()/remote(), send/recv family, p64/u64, ELF() object, cyclic()</label></div>
+<div class="topic-row red"><input type="checkbox"><label>ret2win — simplest control-flow hijack (all protections off)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>ret2libc — calling existing libc functions (system/execve) when NX is on</label></div>
+<div class="topic-row red"><input type="checkbox"><label>ROP chains — gadget-finding (ropper/ROPgadget), chaining multiple gadgets, pwntools ROP() object</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>SROP (Sigreturn-Oriented Programming), JOP (Jump-Oriented Programming)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Info-leak techniques — defeating ASLR/PIE/Canary via leaked addresses</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>ret2dlresolve, one_gadget, FSOP (File Stream Oriented Programming)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Shellcoding basics — writing/encoding small shellcode when no protections block it</label></div>
+<div class="res"><b>Resources:</b> "The Shellcoder's Handbook" · pwntools official docs (<a href="https://docs.pwntools.com/">docs.pwntools.com</a>) · LiveOverflow YouTube channel (binary exploitation playlist, free, English but very visual)</div>
+</div>
+</details>
+
+<!-- STAGE 8 -->
+<details class="card" id="s8">
+<summary><span class="stage-num">8</span>&nbsp;Reverse Engineering <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Static analysis workflow — stripped vs non-stripped, entry-point-to-main tracing</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Ghidra — decompiler, cross-references, renaming/annotating functions and variables</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>IDA Free / radare2+Cutter as alternatives</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Dynamic analysis — strace/ltrace, runtime behavior observation</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Anti-debugging/anti-RE tricks and how to bypass them (packing, obfuscation basics)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Patch-diffing / N-day hunting — comparing old vs patched binary/source to find the fixed bug</label></div>
+<div class="res"><b>Resources:</b> crackmes.one (free RE practice site) · "Practical Reverse Engineering" (Dang, Gazet, Bachaalany)</div>
+</div>
+</details>
+
+<!-- STAGE 9 -->
+<details class="card" id="s9">
+<summary><span class="stage-num">9</span>&nbsp;Fuzzing <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Fuzzing concept — coverage-guided vs random/blind fuzzing</label></div>
+<div class="topic-row red"><input type="checkbox"><label>AFL++ — building a harness, running it, understanding coverage output</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>libFuzzer, honggfuzz (alternatives, same core idea)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Sanitizers — AddressSanitizer (ASAN), UndefinedBehaviorSanitizer (UBSan) — compile-time bug detectors</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Crash triage — deduplicating crashes, deciding which are "interesting" (exploitable) vs noise</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Protocol fuzzing — boofuzz, Scapy-based custom fuzzers (directly useful for your DNS/protocol-CVE goal)</label></div>
+<div class="res"><b>Resources:</b> AFL++ official docs/tutorials (<a href="https://aflplus.plus/">aflplus.plus</a>) · "Fuzzing: Brute Force Vulnerability Discovery" (Sutton, Greene, Amini)</div>
+</div>
+</details>
+
+<!-- STAGE 10 -->
+<details class="card" id="s10">
+<summary><span class="stage-num">10</span>&nbsp;Protocol / Network-Level Vulnerability Research <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Reading an RFC properly — extracting exact wire-format rules a parser must follow</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Packet-parsing bug patterns — fixed buffers with attacker-controlled lengths, missing bounds-checks on length-fields, compression/pointer-loop bugs (relevant to your MiniDNS project)</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Socket-level delivery — building malformed packets with raw Python/Scapy, sending over UDP/TCP</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Differential testing — comparing how two different implementations of the same protocol parse the same malformed input</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Your own MiniDNS project — continue finding+exploiting real bugs in it end-to-end, this is your core practice ground</label></div>
+<div class="res"><b>Resources:</b> actual RFC documents (e.g. RFC 1035 for DNS) · real CVE writeups for BIND/dnsmasq/other DNS servers (search cve.mitre.org + vendor advisories)</div>
+</div>
+</details>
+
+<!-- STAGE 11 -->
+<details class="card" id="s11">
+<summary><span class="stage-num">11</span>&nbsp;C++ (modern codebases) <span class="badge b-yellow">🟡</span></summary>
+<div class="inner">
+<div class="topic-row yellow"><input type="checkbox"><label>Classes/objects, constructors/destructors, virtual functions + vtables (vtable-hijack is a real attack class)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>References, templates basics, STL containers (vector/string internals matter for exploitation)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Smart pointers (unique_ptr/shared_ptr) — how they change (and sometimes don't fully prevent) UAF bugs</label></div>
+<div class="topic-row white"><input type="checkbox"><label>Modern C++ (C++17/20) features — awareness only, not deep mastery needed yet</label></div>
+<div class="res"><b>Resources:</b> "C++ Primer" (Lippman) · study real C++ codebases (browsers, since most browser 0-days are C++)</div>
+</div>
+</details>
+
+<!-- STAGE 12 -->
+<details class="card" id="s12">
+<summary><span class="stage-num">12</span>&nbsp;Windows Exploitation (parallel OS track) <span class="badge b-yellow">🟡</span></summary>
+<div class="inner">
+<div class="topic-row yellow"><input type="checkbox"><label>PE file format (Windows equivalent of ELF)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>WinDbg basics — equivalent of GDB on Windows</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Windows protections — /GS (canary), DEP (NX), ASLR+/DYNAMICBASE (PIE), CFG (extra, no Linux equivalent)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>SEH overwrite exploitation (a Windows-specific classic technique)</label></div>
+<div class="topic-row white"><input type="checkbox"><label>mona.py, Immunity Debugger (tool awareness only, revisit when actually targeting Windows)</label></div>
+<div class="res"><b>Resources:</b> "Windows Exploitation" sections of corelan.be tutorials (classic, free, very detailed)</div>
+</div>
+</details>
+
+<!-- STAGE 13 -->
+<details class="card" id="s13">
+<summary><span class="stage-num">13</span>&nbsp;macOS / iOS Exploitation + ARM64 <span class="badge b-red">🔴 (your named career target)</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label><b>ARM/ARM64 assembly</b> — different register set (x0-x30), calling convention — needed because iOS/most mobile+embedded is ARM, not x86-64</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Mach-O file format — macOS/iOS's equivalent of ELF (load commands, segments)</label></div>
+<div class="topic-row red"><input type="checkbox"><label><b>LLDB</b> deeply — breakpoints, memory/register inspection, Python scripting inside LLDB</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>macOS protections — same core ideas as Linux (stack canary/ASLR/PAC) plus Apple-specific: Pointer Authentication Codes (PAC), hardened runtime</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>iOS sandbox model, entitlements, code-signing — why a bug alone isn't enough on iOS (sandbox-escape is mandatory, unlike many Linux targets)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>SIP (System Integrity Protection) on macOS — awareness only</label></div>
+<div class="topic-row white"><input type="checkbox"><label>Jailbreak-technique history (checkra1n etc.) — read for how real iOS chains worked, not to build one yet</label></div>
+<div class="res"><b>Resources:</b> Apple's own "Mach-O Programming Topics" docs (free, official) · "iOS Hacker's Handbook" (Miller et al.) · Jonathan Levin's "*OS Internals" book series (the standard deep-dive for macOS/iOS internals) · practice on your own Mac/iPhone with LLDB once Stage 5 (GDB) is solid</div>
+</div>
+</details>
+
+<!-- STAGE 14 -->
+<details class="card" id="s14">
+<summary><span class="stage-num">14</span>&nbsp;Advanced / Kernel / Browser / Zero-Click <span class="badge b-yellow">🟡 (long-term)</span></summary>
+<div class="inner">
+<div class="topic-row yellow"><input type="checkbox"><label>Kernel exploitation basics — kernel vs user-space, kernel-land UAF/overflow patterns</label></div>
+<div class="topic-row white"><input type="checkbox"><label>SMEP/SMAP/KASLR bypass (hardware-level kernel protections) — awareness only for now</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Browser exploitation concepts — JS-engine bugs (type confusion in V8/JSC is the dominant modern class)</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Sandbox-escape concept — why a renderer-bug alone isn't full compromise</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Zero-click chain anatomy — info-leak + control-hijack + sandbox-escape + persistence (conceptual map, you already covered this)</label></div>
+<div class="res"><b>Resources:</b> Google Project Zero blog (<a href="https://googleprojectzero.blogspot.com/">googleprojectzero.blogspot.com</a>) — read real zero-day writeups once Stages 1-10 are solid</div>
+</div>
+</details>
+
+<!-- STAGE 15 -->
+<details class="card" id="s15">
+<summary><span class="stage-num">15</span>&nbsp;Research Craft <span class="badge b-red">🔴</span></summary>
+<div class="inner">
+<div class="topic-row red"><input type="checkbox"><label>Writing a proper vulnerability report — root cause, impact, reproduction steps, PoC code</label></div>
+<div class="topic-row red"><input type="checkbox"><label>Responsible disclosure process — how/where to report a real bug, CVE assignment process</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Reading real CTF writeups regularly (even for challenges you didn't solve) — this is how researchers learn new tricks</label></div>
+<div class="topic-row yellow"><input type="checkbox"><label>Following security researchers/blogs for current techniques (awareness, not a course)</label></div>
+<div class="res"><b>Resources:</b> CTFtime.org writeup archives · HackerOne/Bugcrowd public disclosed reports (read real reports for structure)</div>
+</div>
+</details>
+
+<!-- STAGE 16 -->
+<details class="card" id="s16">
+<summary><span class="stage-num">16</span>&nbsp;Practice Platforms (lifetime practice grounds) <span class="badge b-green">ONGOING</span></summary>
+<div class="inner">
+<table>
+<tr><th>Platform</th><th>Best for</th></tr>
+<tr><td><a href="https://pwn.college/">pwn.college</a></td><td>Structured binary-exploitation course, free, exactly matches Stages 5-7</td></tr>
+<tr><td><a href="https://ropemporium.com/">ropemporium.com</a></td><td>ROP-chain specific practice, progressively harder</td></tr>
+<tr><td><a href="https://exploit.education/">exploit.education</a></td><td>Classic phoenix/nebula wargames, beginner-to-intermediate</td></tr>
+<tr><td><a href="https://www.picoctf.org/">picoCTF</a></td><td>Broad beginner-friendly CTF, all categories</td></tr>
+<tr><td><a href="https://app.hackthebox.com/">HackTheBox</a></td><td>Broader machines + dedicated pwn challenges</td></tr>
+<tr><td><a href="https://github.com/shellphish/how2heap">how2heap</a></td><td>Heap-exploitation technique reference with runnable code</td></tr>
+<tr><td>Your own <b>MiniDNS</b> project</td><td>Protocol-level CVE-hunting practice, your unique long-term ground</td></tr>
+</table>
+</div>
+</details>
+
+<script>
+document.querySelectorAll('input[type=checkbox]').forEach((cb,i)=>{
+  const key='zds_'+i;
+  try{ cb.checked = localStorage.getItem(key)==='1'; }catch(e){}
+  cb.addEventListener('change', ()=>{ try{ localStorage.setItem(key, cb.checked?'1':'0'); }catch(e){} });
+});
+</script>
+</body>
+</html>

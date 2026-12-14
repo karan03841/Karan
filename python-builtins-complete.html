@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Built-ins — Complete Lifetime Reference</title>
+<style>
+:root{
+  --bg:#15102b; --panel:#1e1838; --border:#352a5c; --text:#e8e3ff; --muted:#a99fd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c;
+}
+*{box-sizing:border-box;}
+body{background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; margin:0; padding:16px; line-height:1.6;}
+h1{color:var(--cat4); font-size:1.5em; margin-bottom:2px;}
+.sub{color:var(--muted); margin-top:0; margin-bottom:18px;}
+.scroll-x{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; border:1px solid var(--border); border-radius:8px;}
+table.fieldtable{border-collapse:collapse; width:100%; min-width:560px; font-size:.88em;}
+table.fieldtable th, table.fieldtable td{border:1px solid var(--border); padding:7px 10px; text-align:left;}
+table.fieldtable th{background:#241c44; color:var(--cat4); white-space:nowrap;}
+details.card{background:var(--panel); border:1px solid var(--border); border-radius:10px; margin:14px 0; padding:0 14px 14px 14px;}
+summary{cursor:pointer; padding:14px 0; font-weight:600; font-size:1.05em; list-style:none; display:flex; align-items:center; gap:10px;}
+summary::-webkit-details-marker{display:none;}
+summary::before{content:"▸"; color:var(--cat2); transition:transform .15s;}
+details[open] summary::before{transform:rotate(90deg);}
+.badge{font-size:.72em; padding:3px 9px; border-radius:20px; font-weight:700; margin-left:auto; white-space:nowrap;}
+.badge-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1);}
+.badge-yellow{background:rgba(255,201,60,.18); color:var(--cat4); border:1px solid var(--cat4);}
+.badge-white{background:rgba(232,227,255,.1); color:var(--muted); border:1px solid var(--border);}
+h4{color:var(--cat2); margin-bottom:4px; margin-top:18px;}
+h5{color:var(--cat3); margin-bottom:3px; margin-top:12px; font-size:.95em;}
+ul{padding-left:20px;}
+.inline-code{background:#0f0b20; color:var(--cat3); padding:1px 6px; border-radius:4px; font-family:'Fira Code',monospace; font-size:.9em;}
+.codebox{position:relative; background:#0f0b20; border:1px solid var(--border); border-radius:8px; margin:10px 0;}
+.codebox pre{margin:0; padding:14px; overflow-x:auto; font-family:'Fira Code',monospace; font-size:.85em; color:#d8d2ff; white-space:pre;}
+.copybtn{position:absolute; top:8px; right:8px; background:var(--cat2); color:#15102b; border:none; border-radius:6px; padding:5px 11px; font-size:.78em; font-weight:700; cursor:pointer;}
+.copybtn.copied{background:var(--cat3);}
+.attack-box{background:rgba(255,85,119,.08); border-left:3px solid var(--cat1); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.note-box{background:rgba(255,201,60,.08); border-left:3px solid var(--cat4); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.analogy-box{background:rgba(179,136,255,.08); border-left:3px solid var(--cat2); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.toc{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:18px;}
+.toc a{color:var(--cat2); text-decoration:none; display:block; padding:3px 0; font-size:.92em;}
+.toc a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<h1>📚 Python Built-ins — Complete Lifetime Reference</h1>
+<p class="sub">Saare roz-marra wale Python built-in functions/methods — ek baar deeply samjho, phir hamesha ke liye kaam aayega. (subprocess-specific wale <span class="inline-code">python-functions.html</span> mein hai, ye general-purpose wale hai.)</p>
+
+<div class="toc">
+<strong style="color:var(--cat4);">📋 Index</strong>
+<a href="#io">1. print(), input(), f-strings — output/input</a>
+<a href="#convert">2. int(), float(), str(), bool(), bytes() — type conversion</a>
+<a href="#typecheck">3. type(), isinstance() — type check karna</a>
+<a href="#seqbasic">4. len(), range(), enumerate() — sequence basics</a>
+<a href="#seqcombine">5. zip(), sorted(), reversed() — sequences combine/order karna</a>
+<a href="#aggregate">6. min(), max(), sum(), abs() — aggregation</a>
+<a href="#functional">7. map(), filter() — functional tools</a>
+<a href="#strmethods">8. String methods — split(), join(), strip(), replace(), format()</a>
+<a href="#listdict">9. List &amp; Dict methods — append/pop/remove, keys/values/items/get</a>
+<a href="#filehandle">10. File handling — open(), with statement</a>
+<a href="#numconv">11. hex(), oct(), bin(), ord(), chr() — number/char conversions</a>
+</div>
+
+<!-- 1 -->
+<details class="card" id="io" open>
+<summary>1. print(), input(), f-strings <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — print() recap</h4>
+<p>Screen pe kuch dikhana. Tu already use kar raha hai, par iske chhote tricks dekhte hai.</p>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print("Hello", "Karan", 5)       # multiple cheezein, space se separate: Hello Karan 5
+print("Hello", "Karan", sep="-") # sep badal do: Hello-Karan
+print("No newline", end="")      # end="" matlab print ke baad Enter mat dabao</pre>
+</div>
+<ul>
+<li>Default: <span class="inline-code">print()</span> har call ke baad ek newline (<span class="inline-code">\n</span>) daal deta hai — <span class="inline-code">end=""</span> se ye band kar sakte ho</li>
+<li><span class="inline-code">sep</span> = jo bhi cheezein comma se diye, unke BEECH mein kya aaye</li>
+</ul>
+
+<h4>Step 2 — f-strings — variable ko string ke andar daalna</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Socho ek fill-in-the-blank form hai: "Mera naam ___ hai aur main ___ saal ka hoon." f-string isi tarah kaam karta hai — <span class="inline-code">{}</span> ke andar variable daal do, Python apne aap us jagah value bhar deta hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>name = "Karan"
+age = 18
+print(f"Mera naam {name} hai aur main {age} saal ka hoon")
+# Output: Mera naam Karan hai aur main 18 saal ka hoon
+
+offset = 32
+print(f"Offset mila: {offset} bytes")        # number bhi daal sakte ho
+print(f"Offset hex mein: {hex(offset)}")      # andar function bhi call kar sakte ho</pre>
+</div>
+<h5>Trace</h5>
+<p><span class="inline-code">f"..."</span> dekhte hi Python andar <span class="inline-code">{ }</span> dhundhta hai, jo bhi expression andar likha hai (variable ya function-call) usko EVALUATE karke, result ko wahin string mein bitha deta hai.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Debug-print karte waqt address/offset ko f-string se hex mein dikhana bahut common hai: <span class="inline-code">print(f"Leaked addr: {hex(leaked)}")</span></li></ul>
+</div>
+
+<h4>Step 3 — input() — user se kuch poochna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>name = input("Apna naam daalo: ")
+print(f"Namaste {name}")</pre>
+</div>
+<p><span class="inline-code">input()</span> HAMESHA ek string return karta hai, chahe user number hi kyun na type kare — number chahiye to <span class="inline-code">int(input(...))</span> karna padega (Step agla).</p>
+</div>
+</details>
+
+<!-- 2 -->
+<details class="card" id="convert">
+<summary>2. int(), float(), str(), bool(), bytes() — type conversion <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<p>Ye functions ek TYPE ki value ko DOOSRE type mein badalte hai.</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>x = int("42")        # string "42" -> number 42
+y = float("3.14")     # string "3.14" -> decimal number 3.14
+z = str(100)           # number 100 -> string "100"
+w = bool(0)             # number 0 -> False (Truthy/Falsy, logic file mein padha tha)</pre>
+</div>
+
+<h5>Trace — `int("42")` ke andar kya hota hai</h5>
+<ul>
+<li>Python dekhta hai <span class="inline-code">"42"</span> ek valid number jaisi dikhti string hai</li>
+<li>Usko actual integer <span class="inline-code">42</span> mein convert kar deta hai — ab isme math (<span class="inline-code">+</span>, <span class="inline-code">*</span>) kar sakte ho, jo string pe nahi kar sakte the</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Common error</h4>
+<p><span class="inline-code">int("abc")</span> likhoge to <span class="inline-code">ValueError: invalid literal for int()</span> aayega — kyunki "abc" number jaisa hai hi nahi. Hamesha pakka karo ki string mein sirf digits hai before converting.</p>
+</div>
+
+<h4>Step 2 — `bytes()` aur `int.from_bytes()` — number ↔ raw bytes</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>b = bytes([65, 66, 67])             # b'ABC' -> har number ko uska ASCII character bana diya
+n = int.from_bytes(b'\x01\x00', 'little')  # bytes -> number, little-endian order se</pre>
+</div>
+<p>Ye <span class="inline-code">struct.pack/unpack</span> (python-functions.html mein) ka chhota bhai hai — same kaam, thoda alag syntax.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>CLI se offset/address input lete waqt (jaise <span class="inline-code">input()</span> se), hamesha <span class="inline-code">int(x, 16)</span> use karo agar hex input ho (jaise "0x4012e4") — ye base-16 (hexadecimal) samajh ke convert karega</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 3 -->
+<details class="card" id="typecheck">
+<summary>3. type(), isinstance() — type check karna <span class="badge badge-yellow">🟡 BASIC AWARENESS</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `type()` — "ye kis type ka hai"</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(type(5))          # &lt;class 'int'&gt;
+print(type("hello"))     # &lt;class 'str'&gt;
+print(type(b'hello'))    # &lt;class 'bytes'&gt;
+print(type([1,2,3]))      # &lt;class 'list'&gt;</pre>
+</div>
+
+<h4>Step 2 — `isinstance()` — "ye is type ka hai kya?" (True/False deta hai)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>x = b'book karan\n'
+print(isinstance(x, bytes))   # True
+print(isinstance(x, str))      # False</pre>
+</div>
+<p><span class="inline-code">type()</span> batata hai EXACT type, <span class="inline-code">isinstance()</span> sirf ek check (True/False) deta hai — jab <span class="inline-code">if</span> ke andar use karna ho, <span class="inline-code">isinstance()</span> zyada common hai.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Apna <span class="inline-code">send()</span> function safe banane ke liye: <span class="inline-code">assert isinstance(data, bytes), "Bytes hi bhejo, string nahi!"</span> — galti se string bhej dene se pehle hi pakad lega</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 4 -->
+<details class="card" id="seqbasic">
+<summary>4. len(), range(), enumerate() — sequence basics <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `len()` — "kitni cheezein hai"</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(len("hello"))        # 5  -> 5 characters
+print(len(b'book\n'))        # 5  -> 5 bytes
+print(len([1,2,3,4]))         # 4  -> 4 items list mein</pre>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li><span class="inline-code">len(payload)</span> se check karo payload ka SIZE sahi hai kya buffer ke hisaab se — overflow banane ke liye ye pehla check hai</li></ul>
+</div>
+
+<h4>Step 2 — `range()` aur `enumerate()` — (recap, logic file mein detail hai)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>for i in range(3):            # 0, 1, 2
+    print(i)
+
+for i, c in enumerate("abc"):   # i=0,c='a' | i=1,c='b' | i=2,c='c'
+    print(i, c)</pre>
+</div>
+</div>
+</details>
+
+<!-- 5 -->
+<details class="card" id="seqcombine">
+<summary>5. zip(), sorted(), reversed() — sequences combine/order karna <span class="badge badge-yellow">🟡 BASIC AWARENESS</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `zip()` — do lists ko "jod" ke pairs banana</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Socho ek list mein naam hai, doosri mein unki age. <span class="inline-code">zip()</span> dono ko SIDE-BY-SIDE jod deta hai, jaise zip-fastener (chain) ke daane jud'te hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>names = ["karan", "kheyansh"]
+ages = [18, 19]
+
+for name, age in zip(names, ages):
+    print(name, age)
+# Output:
+# karan 18
+# kheyansh 19</pre>
+</div>
+
+<h4>Step 2 — `sorted()` — order mein lagana</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>nums = [5, 1, 9, 3]
+print(sorted(nums))              # [1, 3, 5, 9]  -> chhote se bade
+print(sorted(nums, reverse=True)) # [9, 5, 3, 1]  -> bade se chhote</pre>
+</div>
+
+<h4>Step 3 — `reversed()` — ulta karna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>nums = [1, 2, 3]
+print(list(reversed(nums)))   # [3, 2, 1]</pre>
+</div>
+<p><span class="inline-code">list()</span> ka wrap isliye lagaya kyunki <span class="inline-code">reversed()</span> seedha list nahi deta, ek "special object" deta hai — <span class="inline-code">list()</span> se usko normal list mein convert kiya</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li><span class="inline-code">reversed()</span> ka use: bytes ka order palatna (jaise little-endian ↔ big-endian manually check karna)</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 6 -->
+<details class="card" id="aggregate">
+<summary>6. min(), max(), sum(), abs() — aggregation <span class="badge badge-yellow">🟡 BASIC AWARENESS</span></summary>
+<div class="card-body">
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>nums = [5, 1, 9, 3]
+print(min(nums))    # 1  -> sabse chhota
+print(max(nums))     # 9  -> sabse bada
+print(sum(nums))      # 18 -> sab jod diya
+print(abs(-7))          # 7  -> negative ko positive bana diya (absolute value)</pre>
+</div>
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li><span class="inline-code">max(offsets_tried)</span> jaisa use crash-testing logs mein "abhi tak sabse bada offset kya try kiya" track karne ke liye</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 7 -->
+<details class="card" id="functional">
+<summary>7. map(), filter() — functional tools <span class="badge badge-white">⚪ BASIC AWARENESS ONLY</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `map()` — har item pe EK function apply karna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>nums = [1, 2, 3]
+doubled = list(map(lambda x: x*2, nums))
+print(doubled)   # [2, 4, 6]
+
+# Yahi kaam for-loop se bhi ho sakta hai:
+doubled2 = [x*2 for x in nums]   # ye "list comprehension" hai, same result</pre>
+</div>
+
+<h4>Step 2 — `filter()` — sirf wo items rakhna jo CONDITION pass kare</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>nums = [1, 2, 3, 4, 5, 6]
+evens = list(filter(lambda x: x % 2 == 0, nums))
+print(evens)   # [2, 4, 6]  -> sirf even numbers bache</pre>
+</div>
+
+<div class="note-box">
+<h4 style="margin-top:0;">Priority note</h4>
+<p><span class="inline-code">map()</span>/<span class="inline-code">filter()</span> dikhne mein fancy hai, par normal <span class="inline-code">for</span> loop se wahi kaam ho jaata hai aur padhna aasaan hota hai. Pehchaan lena kaafi hai, khud likhne ki zaroorat jyada nahi.</p>
+</div>
+</div>
+</details>
+
+<!-- 8 -->
+<details class="card" id="strmethods">
+<summary>8. String methods — split(), join(), strip(), replace(), format() <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `.split()` — ek string ko TODKAR list banana</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>line = "book karan 28"
+parts = line.split(" ")           # space ke basis pe todo
+print(parts)   # ['book', 'karan', '28']
+
+cmd, name = line.split(" ", 1)      # maxsplit=1 -> sirf PEHLI jagah se todo
+print(cmd, name)   # book  |  karan 28</pre>
+</div>
+<p>Lab-style binary ke commands parse karne mein ye bahut common hai: <span class="inline-code">cmd, arg = line.split(" ", 1)</span></p>
+
+<h4>Step 2 — `.join()` — list ko wapas EK string mein jodna (split ka ulta)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>parts = ['book', 'karan', '28']
+line = " ".join(parts)
+print(line)   # "book karan 28"</pre>
+</div>
+<p>Padhne ka tareeka: "<span class="inline-code">' '</span> (space) SE jodo in <span class="inline-code">parts</span> ko"</p>
+
+<h4>Step 3 — `.strip()` — aage-peeche ka extra whitespace/newline hatana</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>raw = "  book karan\n"
+clean = raw.strip()
+print(repr(clean))   # 'book karan'  -> aage-peeche ka space/newline gaya</pre>
+</div>
+<p>Jab binary ka output padhoge (jisme aksar <span class="inline-code">\n</span> lage hote hai), print se pehle <span class="inline-code">.strip()</span> karna output ko clean dikhata hai.</p>
+
+<h4>Step 4 — `.replace()` — ek cheez ko doosri se badalna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>text = "Ticket for karan cancelled."
+new_text = text.replace("karan", "attacker")
+print(new_text)   # Ticket for attacker cancelled.</pre>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Binary ka raw output parse karke usme se specific values (jaise leaked address) nikalne mein <span class="inline-code">split()</span>/<span class="inline-code">strip()</span> hi sabse common tareeka hai</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 9 -->
+<details class="card" id="listdict">
+<summary>9. List &amp; Dict methods — append/pop/remove, keys/values/items/get <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — List methods</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>commands = []
+commands.append(b'book karan\n')     # list ke END mein ek item jodo
+commands.append(b'status\n')
+print(commands)   # [b'book karan\n', b'status\n']
+
+commands.pop()                        # LAST item hatao aur return karo
+print(commands)   # [b'book karan\n']
+
+commands.remove(b'book karan\n')      # specific VALUE dhundh ke hatao
+print(commands)   # []</pre>
+</div>
+<ul>
+<li><span class="inline-code">.append(x)</span> — end mein jodo</li>
+<li><span class="inline-code">.pop()</span> — end se nikalo (index diya to us index se)</li>
+<li><span class="inline-code">.remove(x)</span> — value se dhundh ke nikalo (pehli milne wali)</li>
+</ul>
+
+<h4>Step 2 — Dict methods</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>offsets = {'priority': 28, 'on_cancel': 32}
+
+print(offsets.keys())     # dict_keys(['priority', 'on_cancel'])     -> sirf naam
+print(offsets.values())    # dict_values([28, 32])                    -> sirf values
+print(offsets.items())      # dict_items([('priority',28),('on_cancel',32)])  -> dono pairs mein
+
+for key, value in offsets.items():
+    print(key, "->", value)
+
+# .get() — SAFE tareeka value nikalne ka (agar key na mile, error ki jagah default milta hai)
+print(offsets.get('priority'))        # 28
+print(offsets.get('missing_key'))      # None  (error nahi aaya!)
+print(offsets.get('missing_key', 0))    # 0     (apna default diya)</pre>
+</div>
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ `offsets['missing_key']` vs `offsets.get('missing_key')`</h4>
+<p>Direct <span class="inline-code">[ ]</span> se agar key nahi mili to <span class="inline-code">KeyError</span> crash hota hai. <span class="inline-code">.get()</span> crash NAHI karta, bas <span class="inline-code">None</span> (ya tumhara diya default) de deta hai — jab pakka na ho ki key hai ya nahi, <span class="inline-code">.get()</span> safe hai.</p>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Multiple struct-offsets ko dict mein store karke, <span class="inline-code">.get()</span> se safely access karna — agar kabhi offset table incomplete ho, script crash nahi hoga, bas <span class="inline-code">None</span> milega jisko tum check kar sakte ho</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 10 -->
+<details class="card" id="filehandle">
+<summary>10. File handling — open(), with statement <span class="badge badge-yellow">🟡 BASIC AWARENESS</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — File likhna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>with open("payload.bin", "wb") as f:
+    f.write(b'A'*32 + b'\xe4\x12\x40\x00\x00\x00\x00\x00')
+# file automatically BAND ho jaati hai jab 'with' block khatam hota hai</pre>
+</div>
+<h5>Mode letters ka matlab</h5>
+<div class="scroll-x">
+<table class="fieldtable">
+<tr><th>Mode</th><th>Matlab</th></tr>
+<tr><td><span class="inline-code">"r"</span></td><td>Read (text) — file padhna, string ke roop mein</td></tr>
+<tr><td><span class="inline-code">"w"</span></td><td>Write (text) — purani cheez MITA ke naya likhna</td></tr>
+<tr><td><span class="inline-code">"rb"</span></td><td>Read Binary — raw bytes padhna (exploit payloads ke liye yahi chahiye)</td></tr>
+<tr><td><span class="inline-code">"wb"</span></td><td>Write Binary — raw bytes likhna</td></tr>
+<tr><td><span class="inline-code">"ab"</span></td><td>Append Binary — purani file ke END mein jodna, mitana nahi</td></tr>
+</table>
+</div>
+
+<h4>Step 2 — `with` statement kyu zaroori hai</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>File kholna jaise darwaza khol ke andar jaana hai. <span class="inline-code">with</span> ka matlab: "kaam khatam hote hi darwaza APNE AAP band ho jayega" — tumhe manually <span class="inline-code">f.close()</span> yaad rakhke karna nahi padta.</p>
+</div>
+
+<h4>Step 3 — File padhna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>with open("payload.bin", "rb") as f:
+    data = f.read()
+print(data)</pre>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Payload ko file mein save karke seedha binary ko command-line se feed karna: <span class="inline-code">./binary &lt; payload.bin</span> — bahut common tareeka hai quick testing ka, Python ke bina bhi</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 11 -->
+<details class="card" id="numconv">
+<summary>11. hex(), oct(), bin(), ord(), chr() — number/char conversions <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `hex()`, `oct()`, `bin()` — number ko alag base mein dikhana</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>n = 256
+print(hex(n))   # '0x100'   -> hexadecimal (base 16)
+print(oct(n))   # '0o400'   -> octal (base 8)
+print(bin(n))   # '0b100000000'  -> binary (base 2)</pre>
+</div>
+<p>Ye sab SAME number <span class="inline-code">256</span> ko, bas ALAG tarike se likhte hai. Memory addresses hamesha hex mein likhe jaate hai (<span class="inline-code">0x4012e4</span> jaisa) kyunki wo compact aur readable hota hai.</p>
+
+<h5>Reverse — string se wapas number</h5>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(int("0x100", 16))   # 256  -> hex string ko wapas number banaya
+print(int("100", 2))       # 4    -> binary string ko number banaya</pre>
+</div>
+
+<h4>Step 2 — `ord()` aur `chr()` — character ↔ uska number (ASCII)</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — yaad hai A=65 wala concept?</h5>
+<p>Ye bilkul wahi hai jo tune pehle seekha tha. Har character ka ek FIXED number hota hai (ASCII table). <span class="inline-code">ord()</span> character leke uska number deta hai, <span class="inline-code">chr()</span> number leke uska character deta hai — dono EK-DOOSRE ke ulta hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(ord('A'))    # 65   -> 'A' ka ASCII number
+print(chr(65))       # 'A'  -> 65 ka ASCII character
+
+print(ord('A') + 1)  # 66
+print(chr(66))         # 'B'  -> verify: A ke baad B aata hai, 65 ke baad 66, match ho gaya</pre>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul>
+<li>Payload mein junk-bytes banane ke liye <span class="inline-code">b'A' * 32</span> isiliye use hota hai — 'A' = <span class="inline-code">0x41</span>, GDB mein crash-dump dekhte waqt turant pehchaan jaate ho ki ye tumhara hi payload hai (0x41414141 jaisa pattern dikhega)</li>
+<li><span class="inline-code">hex()</span>/<span class="inline-code">int(x, 16)</span> address ke saath kaam karte waqt HAR exploit script mein baar-baar aata hai</li>
+</ul>
+</div>
+</div>
+</details>
+
+<script>
+function copyCode(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  const text = pre.innerText;
+  function done(){
+    const old = btn.textContent;
+    btn.textContent = '✅ Copied';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+</script>
+
+</body>
+</html>

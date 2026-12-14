@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Logic Building — Deep Notes</title>
+<style>
+:root{
+  --bg:#15102b; --panel:#1e1838; --border:#352a5c; --text:#e8e3ff; --muted:#a99fd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c;
+}
+*{box-sizing:border-box;}
+body{background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; margin:0; padding:16px; line-height:1.6;}
+h1{color:var(--cat4); font-size:1.5em; margin-bottom:2px;}
+.sub{color:var(--muted); margin-top:0; margin-bottom:18px;}
+.scroll-x{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; border:1px solid var(--border); border-radius:8px;}
+table.fieldtable{border-collapse:collapse; width:100%; min-width:560px; font-size:.88em;}
+table.fieldtable th, table.fieldtable td{border:1px solid var(--border); padding:7px 10px; text-align:left;}
+table.fieldtable th{background:#241c44; color:var(--cat4); white-space:nowrap;}
+details.card{background:var(--panel); border:1px solid var(--border); border-radius:10px; margin:14px 0; padding:0 14px 14px 14px;}
+summary{cursor:pointer; padding:14px 0; font-weight:600; font-size:1.05em; list-style:none; display:flex; align-items:center; gap:10px;}
+summary::-webkit-details-marker{display:none;}
+summary::before{content:"▸"; color:var(--cat2); transition:transform .15s;}
+details[open] summary::before{transform:rotate(90deg);}
+.badge{font-size:.72em; padding:3px 9px; border-radius:20px; font-weight:700; margin-left:auto; white-space:nowrap;}
+.badge-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1);}
+.badge-yellow{background:rgba(255,201,60,.18); color:var(--cat4); border:1px solid var(--cat4);}
+.badge-white{background:rgba(232,227,255,.1); color:var(--muted); border:1px solid var(--border);}
+h4{color:var(--cat2); margin-bottom:4px; margin-top:18px;}
+h5{color:var(--cat3); margin-bottom:3px; margin-top:12px; font-size:.95em;}
+ul{padding-left:20px;}
+.inline-code{background:#0f0b20; color:var(--cat3); padding:1px 6px; border-radius:4px; font-family:'Fira Code',monospace; font-size:.9em;}
+.codebox{position:relative; background:#0f0b20; border:1px solid var(--border); border-radius:8px; margin:10px 0;}
+.codebox pre{margin:0; padding:14px; overflow-x:auto; font-family:'Fira Code',monospace; font-size:.85em; color:#d8d2ff; white-space:pre;}
+.copybtn{position:absolute; top:8px; right:8px; background:var(--cat2); color:#15102b; border:none; border-radius:6px; padding:5px 11px; font-size:.78em; font-weight:700; cursor:pointer;}
+.copybtn.copied{background:var(--cat3);}
+.attack-box{background:rgba(255,85,119,.08); border-left:3px solid var(--cat1); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.note-box{background:rgba(255,201,60,.08); border-left:3px solid var(--cat4); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.analogy-box{background:rgba(179,136,255,.08); border-left:3px solid var(--cat2); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.toc{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:18px;}
+.toc a{color:var(--cat2); text-decoration:none; display:block; padding:3px 0; font-size:.92em;}
+.toc a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<h1>🧩 Python Logic Building — Deep Notes (Basic → Advanced)</h1>
+<p class="sub">Har topic deeply, analogy + trace + verify ke saath — jaise chat mein samjhaya jaata hai, waise hi yahan likha hai. Jab bhi chahiye tab khol ke padh lena.</p>
+
+<div class="toc">
+<strong style="color:var(--cat4);">📋 Index</strong>
+<a href="#op-arith">1. Arithmetic &amp; Assignment Operators</a>
+<a href="#op-compare">2. Comparison &amp; Logical Operators</a>
+<a href="#op-bitwise">3. Bitwise Operators (🔴 exploit-dev critical)</a>
+<a href="#conditionals">4. Conditionals — if / elif / else / ternary</a>
+<a href="#truthy">5. Truthy / Falsy values</a>
+<a href="#loops">6. Loops — for, while, range, enumerate</a>
+<a href="#loop-control">7. Loop control — break, continue, pass</a>
+<a href="#functions">8. Functions — def, parameters, *args/**kwargs, return, scope</a>
+<a href="#lambda">9. Lambda (anonymous functions)</a>
+<a href="#exceptions">10. Exception handling — try / except / finally</a>
+<a href="#datastruct">11. Data structures as logic tools</a>
+<a href="#patterns">12. Putting it together — real exploit-script patterns</a>
+</div>
+
+<!-- 1 -->
+<details class="card" id="op-arith" open>
+<summary>1. Arithmetic &amp; Assignment Operators <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Operator hota kya hai</h4>
+<ul>
+<li>Operator ek "symbol" hai jo Python ko batata hai "do values ke saath kya karna hai" — jaise calculator ke buttons</li>
+<li>Tum already jaante ho ye, par Python mein kuch symbols thode alag hai English calculator se, isliye ek-ek karke dekhte hai</li>
+</ul>
+
+<h4>Step 2 — `+`, `-`, `*` (jo already aate hai)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(5 + 3)   # 8  -> jodna
+print(5 - 3)   # 2  -> ghatana
+print(5 * 3)   # 15 -> multiply karna</pre>
+</div>
+<p>Ye seedha hai, koi confusion nahi hona chahiye. Agle do thode tricky hai — dhyan se padhna.</p>
+
+<h4>Step 3 — `/` vs `//` (ye wahi hai jo zyada log confuse hote hai)</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Socho tumhare paas 7 chocolates hai aur 2 dost hai. Agar tum "poori-poori" baatna chahte ho (koi chocolate todna nahi), to har dost ko 3 milegi aur 1 chocolate bachegi — yahi <span class="inline-code">//</span> hai. Agar tum chocolate ko tod ke bhi baant sakte ho, to har dost ko 3.5 milegi — yahi <span class="inline-code">/</span> hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(7 / 2)    # 3.5   -> normal division, decimal ke saath poora sach batata hai
+print(7 // 2)   # 3     -> floor division, decimal cut karke sirf poora number</pre>
+</div>
+<h5>Verify (reverse check)</h5>
+<p><span class="inline-code">7 // 2 = 3</span> hai, matlab 2 ka 3 baar poora-poora fit hua (2×3=6), aur 1 bacha. Ye 1 hi <span class="inline-code">%</span> (next point) deta hai.</p>
+
+<h4>Step 4 — `%` (modulo) — "baaki kitna bacha" wala operator</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Upar wale chocolate example mein jo "1 chocolate bach gayi" thi, usi bachi hui cheez ko <span class="inline-code">%</span> deta hai — seedha "remainder".</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(7 % 2)    # 1   -> 7 ko 2 se divide karne pe 1 bachta hai
+print(10 % 3)   # 1   -> 10 = 3×3 + 1, isliye remainder 1
+print(9 % 3)    # 0   -> 9 = 3×3 + 0, poora poora divide ho gaya, kuch nahi bacha</pre>
+</div>
+<h5>Isse pata kaise chalta hai koi number kisi se "poora divide" hota hai ya nahi</h5>
+<p>Agar <span class="inline-code">x % y == 0</span> hai, matlab <span class="inline-code">x</span>, <span class="inline-code">y</span> se poora-poora divide ho gaya (koi baaki nahi bacha). Ye check bahut common hai code mein.</p>
+
+<h4>Step 5 — `**` (power)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(2 ** 8)   # 256  -> 2 ko khud se 8 baar multiply: 2×2×2×2×2×2×2×2
+print(2 ** 10)  # 1024</pre>
+</div>
+<p>Ye tabhi yaad aayega jab hum "byte" aur "memory size" ki baat karenge — 1 byte = 8 bits = <span class="inline-code">2**8</span> = 256 possible values (0 se 255).</p>
+
+<h4>Step 6 — Assignment shortcuts (<span class="inline-code">+=</span>, <span class="inline-code">-=</span>, etc.)</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Socho tumhare paas ek jar hai jisme paise hai (<span class="inline-code">x = 10</span>). Ab tum usme 5 rupaye aur dalte ho. Lamba tareeka: "jar ka current paisa nikal ke, 5 jod ke, wapas jar mein daal do" — <span class="inline-code">x = x + 5</span>. Chhota tareeka: <span class="inline-code">x += 5</span> — dono ka result SAME hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>x = 10
+x = x + 5   # LAMBA tareeka -> x ab 15 hai
+
+x = 10
+x += 5      # CHHOTA tareeka -> same result, x ab 15 hai</pre>
+</div>
+<p>Isi tarah <span class="inline-code">-=</span>, <span class="inline-code">*=</span>, <span class="inline-code">//=</span> sab apne full-form operator ka shortcut hai.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul>
+<li><span class="inline-code">%</span> ka real use: heap chunk-size "alignment" check karna — glibc mein chunks hamesha 16-byte boundary pe align hote hai, to <span class="inline-code">size % 16 == 0</span> check karke pata lagate hai size sahi align hai ya nahi</li>
+<li><span class="inline-code">**</span> ka use: address-space size calculate karna, jaise <span class="inline-code">2**32</span> = 4GB (32-bit system ka pura address space), <span class="inline-code">2**64</span> = 64-bit ka pura range</li>
+</ul>
+</div>
+</div>
+</details>
+
+<!-- 2 -->
+<details class="card" id="op-compare">
+<summary>2. Comparison &amp; Logical Operators <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Comparison operator kya karta hai</h4>
+<p>Ye do values ko compare karke sirf EK cheez deta hai: <span class="inline-code">True</span> ya <span class="inline-code">False</span>. Bas itna hi — "ye baat sach hai ya jhooth".</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(5 == 5)   # True  -> barabar hai
+print(5 != 3)   # True  -> barabar NAHI hai (isliye True)
+print(5 &gt; 3)    # True  -> 5 bada hai
+print(5 &lt; 3)    # False -> 5 chhota NAHI hai</pre>
+</div>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Sabse common mistake jo har beginner karta hai</h4>
+<ul>
+<li><span class="inline-code">=</span> (EK equal sign) → "value rakho/assign karo" — <span class="inline-code">x = 5</span> matlab "x ke andar 5 daal do"</li>
+<li><span class="inline-code">==</span> (DO equal sign) → "compare karo, barabar hai kya" — <span class="inline-code">x == 5</span> matlab "x 5 ke barabar hai kya, batao True/False"</li>
+<li>Agar galti se <span class="inline-code">if x = 5:</span> likh doge (ek equal), Python error dega — ye dono alag kaam hai, isliye alag symbol</li>
+</ul>
+</div>
+
+<h4>Step 2 — Logical operators (`and`, `or`, `not`) — multiple conditions jodna</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — ticket counter</h5>
+<p>Socho tum ek ticket counter pe ho jahan rule hai: "ticket milega agar tumhare paas ID HO <strong>and</strong> tumne payment ki HO" — dono chahiye, ek bhi missing hua to ticket nahi milega. Dusra rule: "refund milega agar ticket cancel hua HO <strong>or</strong> flight delay hui HO" — inme se EK bhi sach ho to kaafi hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>has_id = True
+has_payment = False
+print(has_id and has_payment)   # False -> dono True nahi the, isliye False
+
+cancelled = True
+delayed = False
+print(cancelled or delayed)     # True -> ek bhi True tha, isliye True
+
+print(not has_payment)          # True -> has_payment False tha, not isko ulta karke True bana diya</pre>
+</div>
+
+<h5>Step-by-step trace (dhyan se dekho kaise evaluate hota hai)</h5>
+<ul>
+<li><span class="inline-code">has_id and has_payment</span> → Python pehle <span class="inline-code">has_id</span> dekhta hai: <span class="inline-code">True</span></li>
+<li>Phir <span class="inline-code">has_payment</span> dekhta hai: <span class="inline-code">False</span></li>
+<li><span class="inline-code">and</span> ka rule: DONO True hone chahiye. Ek False mila, isliye pura result <span class="inline-code">False</span></li>
+</ul>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul>
+<li>Protection-check code mein yahi milega: <span class="inline-code">if nx_enabled and not canary_present:</span> — matlab "agar NX ON hai AND canary nahi hai, to ye technique use karo" — ye exact decision-tree hai jo exploitation-playbook mein tha</li>
+</ul>
+</div>
+</div>
+</details>
+
+<!-- 3 -->
+<details class="card" id="op-bitwise">
+<summary>3. Bitwise Operators <span class="badge badge-red">🔴 EXPLOIT-DEV CRITICAL</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Pehle samjho: computer numbers ko kaise store karta hai</h4>
+<ul>
+<li>Computer ke andar sab kuch sirf 0 aur 1 (bits) mein store hota hai</li>
+<li>Jaise humara decimal system 0-9 pe based hai, computer ka "binary" system sirf 0-1 pe based hai</li>
+<li>Number <span class="inline-code">12</span> binary mein likha jaata hai <span class="inline-code">1100</span> — iska matlab: (1×8) + (1×4) + (0×2) + (0×1) = 8+4 = 12</li>
+</ul>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — switch board</h5>
+<p>Socho ek switch board hai jisme 4 switches hai. Har switch ki ek "value" hai: pehla switch = 8, dusra = 4, teesra = 2, chautha = 1. Agar pehla aur dusra switch ON hai, baaki OFF, to total = 8+4 = 12. Yahi <span class="inline-code">1100</span> hai (1=ON, 0=OFF).</p>
+</div>
+
+<h4>Step 2 — AND (`&amp;`) — "dono switches ON ho tabhi ON"</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(12 &amp; 10)
+# 12 = 1100
+# 10 = 1010
+# AND:
+#   1100
+# &amp; 1010
+# ------
+#   1000   -> ye 8 hai (sirf wo switch jo DONO mein ON tha)
+# Output: 8</pre>
+</div>
+<p>Bit-by-bit chal ke dekho: position 1 (8 wala) → dono mein 1 hai → result 1. Position 2 (4 wala) → 12 mein 1 hai, 10 mein 0 hai → result 0. Position 3 (2 wala) → 12 mein 0, 10 mein 1 → result 0. Position 4 (1 wala) → dono mein 0 → result 0. Final: <span class="inline-code">1000</span> = 8.</p>
+
+<h4>Step 3 — OR (`|`) — "koi bhi ek switch ON ho to ON"</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(12 | 10)
+#   1100
+# | 1010
+# ------
+#   1110   -> 14
+# Output: 14</pre>
+</div>
+
+<h4>Step 4 — Left shift (`&lt;&lt;`) aur Right shift (`&gt;&gt;`)</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Saare switches ko ek position left ya right khisak dena — jaise ek line mein khade logo ko ek kadam left ya right shift karwana.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>print(1 &lt;&lt; 4)   # 16   -> 1 (binary: 0001) ko 4 position left shift -> 10000 = 16
+print(16 &gt;&gt; 4)   # 1    -> 16 (binary: 10000) ko 4 position right shift -> 0001 = 1</pre>
+</div>
+<h5>Shortcut yaad rakhne ka tareeka</h5>
+<p><span class="inline-code">&lt;&lt; n</span> = number ko <span class="inline-code">2**n</span> se multiply karne jaisa effect. <span class="inline-code">&gt;&gt; n</span> = <span class="inline-code">2**n</span> se divide (floor) karne jaisa effect.</p>
+
+<h4>Step 5 — Real exploit-dev use: address "mask" karna (page alignment)</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Memory ko chhote-chhote "pages" mein baata jaata hai (har page ka size fix hota hai, jaise 4096 bytes = <span class="inline-code">0x1000</span>). Har page ka starting-address hamesha 4096 ka multiple hota hai. Agar tumhe pata karna hai "ye address kis page mein hai, page ka start kahan hai", to tum address ke last 12 bits ko zero kar dete ho — yahi masking hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>addr = 0x7ffdeadbeef0
+
+# 0xfff = 4095 = binary mein 12 ones (111111111111)
+# ~0xfff = sab bits ulta -> pehle 12 bits ke alawa sab 1, last 12 bits 0
+
+aligned = addr &amp; ~0xfff
+print(hex(aligned))
+# Output: 0x7ffdeadbe000  -> last 3 hex-digits (12 bits) zero ho gaye</pre>
+</div>
+<h5>Verify (reverse check)</h5>
+<p><span class="inline-code">0x7ffdeadbeef0</span> aur <span class="inline-code">0x7ffdeadbe000</span> ko compare karo — sirf last 3 hex digits (<span class="inline-code">ef0</span> → <span class="inline-code">000</span>) badle, baaki sab same raha. Yahi "page-align" karna hai.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle — ye operators YAHI KE LIYE zaroori hai</h4>
+<ul>
+<li><strong>ASLR leak se base-address nikalna</strong> — leaked stack/heap address se binary ka load-base nikalne ke liye lower bits mask karna padta hai (upar jaisa)</li>
+<li><strong>Flag checking</strong> — ELF permissions bitwise flags hoti hai (Read=4, Write=2, Execute=1) — <span class="inline-code">flags &amp; 1</span> se check karte hai "execute bit set hai kya" (jo tune <span class="inline-code">readelf -l</span> mein RWE dekha tha)</li>
+<li><strong>XOR encoding</strong> (<span class="inline-code">^</span>) — payload ko simple obfuscate karne ka common tareeka</li>
+</ul>
+</div>
+</div>
+</details>
+
+<!-- 4 -->
+<details class="card" id="conditionals">
+<summary>4. Conditionals — if / elif / else / ternary <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<p>Code ko "decision lene" ki power dena — "agar ye sach hai to ye karo, nahi to wo karo".</p>
+
+<h4>Step 2 — Basic if/elif/else, line-by-line trace</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>priority = 7
+
+if priority &gt; 5:
+    print("High priority ticket")
+elif priority &gt; 2:
+    print("Medium priority ticket")
+else:
+    print("Low priority ticket")
+
+# Output: High priority ticket</pre>
+</div>
+<h5>Python andar se kya karta hai, step-by-step</h5>
+<ul>
+<li>Pehle <span class="inline-code">priority &gt; 5</span> check karta hai → <span class="inline-code">7 &gt; 5</span> → <span class="inline-code">True</span></li>
+<li>Condition True mil gayi, isliye uske neeche wala block chalao: <span class="inline-code">print("High priority ticket")</span></li>
+<li>Baaki <span class="inline-code">elif</span>/<span class="inline-code">else</span> ko Python CHECK hi nahi karta — jaise hi ek condition True milti hai, baaki sab skip ho jaate hai</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Indentation (spaces) ka importance</h4>
+<ul><li>Python mein <span class="inline-code">{ }</span> curly braces nahi hote jaise C mein. Spaces hi batate hai kaunsa code kis block ke andar hai. Agar spacing galat hui, code ya to error dega ya galat jagah chalega.</li></ul>
+</div>
+
+<h4>Step 3 — Ternary (ek-line wala if/else)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>process_alive = True
+status = "running" if process_alive else "crashed"
+print(status)   # running</pre>
+</div>
+<p>Pattern: <span class="inline-code">value_if_true if condition else value_if_false</span> — padhne ka tareeka: "status = 'running' RAKHO AGAR process_alive hai, NAHI TO 'crashed' rakho"</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Protection-based decision kuch aisa dikhega: <span class="inline-code">if nx and canary: technique = "leak + ret2libc"&#10;elif nx: technique = "ret2libc"&#10;else: technique = "shellcode"</span></li></ul>
+</div>
+</div>
+</details>
+
+<!-- 5 -->
+<details class="card" id="truthy">
+<summary>5. Truthy / Falsy values <span class="badge badge-yellow">🟡 BASIC AWARENESS (confuses beginners a lot)</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<p>Python mein <span class="inline-code">if</span> ke andar sirf <span class="inline-code">True</span>/<span class="inline-code">False</span> hi nahi jaata — koi bhi value ja sakti hai, aur Python usko khud decide kar leta hai "iska matlab True hai ya False".</p>
+
+<div class="scroll-x">
+<table class="fieldtable">
+<tr><th>Falsy (if mein False jaisa)</th><th>Truthy (sab kuch baaki)</th></tr>
+<tr><td><span class="inline-code">0</span></td><td>koi bhi non-zero number</td></tr>
+<tr><td><span class="inline-code">""</span> (khaali string)</td><td>non-empty string</td></tr>
+<tr><td><span class="inline-code">[]</span>, <span class="inline-code">{}</span> (khaali list/dict)</td><td>non-empty list/dict</td></tr>
+<tr><td><span class="inline-code">None</span></td><td>koi bhi object jo None na ho</td></tr>
+<tr><td><span class="inline-code">b''</span> (khaali bytes)</td><td>non-empty bytes</td></tr>
+</table>
+</div>
+
+<h4>Step 2 — Real example jo tune labs mein dekha</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>chunk = b''          # maan lo read() ne khaali bytes diye (data khatam ho gaya)
+
+if not chunk:
+    print("Data khatam, loop rokna hai")
+# Output: Data khatam, loop rokna hai</pre>
+</div>
+<h5>Trace</h5>
+<ul>
+<li><span class="inline-code">chunk</span> khaali bytes (<span class="inline-code">b''</span>) hai → ye "Falsy" hai</li>
+<li><span class="inline-code">not chunk</span> → falsy ko ulta kiya → <span class="inline-code">True</span></li>
+<li>Condition True mili, isliye print chala</li>
+</ul>
+<div class="note-box">
+<h4 style="margin-top:0;">🧩 Yaad rakhne ka tareeka</h4>
+<p>Jab bhi code mein <span class="inline-code">if not X:</span> dikhe, usko "agar X khaali/zero/None hai" padh lena — zyadatar yahi matlab hota hai.</p>
+</div>
+</div>
+</details>
+
+<!-- 6 -->
+<details class="card" id="loops">
+<summary>6. Loops — for, while, range, enumerate <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `for` loop — jab "kitni baar" pata hai</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>for i in range(5):
+    print(i)</pre>
+</div>
+<h5>Trace table — har round mein kya hota hai</h5>
+<div class="scroll-x">
+<table class="fieldtable">
+<tr><th>Round</th><th>i ki value</th><th>print output</th></tr>
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>3</td><td>2</td><td>2</td></tr>
+<tr><td>4</td><td>3</td><td>3</td></tr>
+<tr><td>5</td><td>4</td><td>4</td></tr>
+</table>
+</div>
+<p><span class="inline-code">range(5)</span> = 5 numbers banata hai: 0,1,2,3,4 (5 khud shaamil nahi hota — "5 tak" nahi, "5 numbers" samjho).</p>
+
+<h4>Step 2 — List pe loop</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>names = ["karan", "kheyansh"]
+for name in names:
+    print(name)
+# Round 1: name = "karan"   -> print karan
+# Round 2: name = "kheyansh" -> print kheyansh</pre>
+</div>
+
+<h4>Step 3 — `enumerate()` — index + value dono ek saath</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>for i, name in enumerate(names):
+    print(i, name)
+# Round 1: i=0, name="karan"    -> print: 0 karan
+# Round 2: i=1, name="kheyansh" -> print: 1 kheyansh</pre>
+</div>
+
+<h4>Step 4 — `while` loop — jab "kitni baar" PATA NAHI, bas condition tak chalna hai</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p><span class="inline-code">for</span> = "mujhe pata hai 5 letters bhejne hai, 5 baar loop karunga". <span class="inline-code">while</span> = "jab tak postman ke paas letters hai, tab tak bhejta raho" — pata nahi kitne honge, bas condition check karte raho.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>count = 0
+while count &lt; 3:
+    print(count)
+    count += 1
+
+# Round 1: count=0, condition (0&lt;3)=True  -> print 0, count ab 1
+# Round 2: count=1, condition (1&lt;3)=True  -> print 1, count ab 2
+# Round 3: count=2, condition (2&lt;3)=True  -> print 2, count ab 3
+# Round 4: count=3, condition (3&lt;3)=False -> loop RUK gaya, kuch print nahi hua</pre>
+</div>
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Sabse bada khatra — infinite loop</h4>
+<p>Agar <span class="inline-code">count += 1</span> wali line bhool gaye, to <span class="inline-code">count</span> kabhi 3 nahi banega, condition hamesha True rahegi, aur loop KABHI nahi rukega. Jab bhi <span class="inline-code">while</span> likho, check karo ki andar koi line hai jo condition ko eventually False bana degi.</p>
+</div>
+
+<h4>Step 5 — Labs mein jo dekha tha, usko ab samjho</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>while select.select([p.stdout], [], [], 0.3)[0]:
+    chunk = p.stdout.read(1024)
+    if not chunk:
+        break
+    output += chunk</pre>
+</div>
+<p>Padhne ka tareeka: "jab tak <span class="inline-code">select()</span> bolta rahe 'haan data hai', tab tak padhte raho. Agar data khaali mila (<span class="inline-code">not chunk</span>), ruk jao (<span class="inline-code">break</span>)."</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul>
+<li><span class="inline-code">for offset in range(20, 60):</span> — brute-force: 20 se 59 tak har offset try karna (jab exact offset pata na ho)</li>
+<li><span class="inline-code">while True:</span> + retry logic — jab tak exploit kaam na kare, baar-baar try karna (timing-sensitive bugs mein common)</li>
+</ul>
+</div>
+</div>
+</details>
+
+<!-- 7 -->
+<details class="card" id="loop-control">
+<summary>7. Loop control — break, continue, pass <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Teeno ka kaam</h4>
+<div class="scroll-x">
+<table class="fieldtable">
+<tr><th>Keyword</th><th>Kaam</th></tr>
+<tr><td><span class="inline-code">break</span></td><td>Loop TURANT band kar do, bahar nikal jao</td></tr>
+<tr><td><span class="inline-code">continue</span></td><td>Is round ka baaki code skip karo, seedha agle round pe jao</td></tr>
+<tr><td><span class="inline-code">pass</span></td><td>Kuch mat karo — khaali placeholder</td></tr>
+</table>
+</div>
+
+<h4>Step 2 — Line-by-line trace</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>for i in range(10):
+    if i == 3:
+        continue
+    if i == 7:
+        break
+    print(i)</pre>
+</div>
+<ul>
+<li>i=0 → koi condition match nahi → print 0</li>
+<li>i=1 → print 1</li>
+<li>i=2 → print 2</li>
+<li>i=3 → <span class="inline-code">i==3</span> True → <span class="inline-code">continue</span> → print WALI LINE SKIP → seedha i=4 pe jao</li>
+<li>i=4 → print 4</li>
+<li>i=5 → print 5</li>
+<li>i=6 → print 6</li>
+<li>i=7 → <span class="inline-code">i==7</span> True → <span class="inline-code">break</span> → LOOP YAHI KHATAM</li>
+</ul>
+<p>Final output: <span class="inline-code">0 1 2 4 5 6</span> — 3 missing hai (continue ne skip kiya), aur 7 ke aage kuch print hi nahi hua (break ne rok diya).</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Fuzzing loop: <span class="inline-code">if crashed(): break</span> — crash milte hi ruk jao, baaki payloads try karke time waste mat karo</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 8 -->
+<details class="card" id="functions">
+<summary>8. Functions — def, parameters, *args/**kwargs, return, scope <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Recap: function kya hota hai</h4>
+<p>Ek reusable block of code, jisko naam diya hota hai — jaise tumne pehle <span class="inline-code">send()</span> banaya tha.</p>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>def send(data):
+    p.stdin.write(data)
+    p.stdin.flush()</pre>
+</div>
+<p><span class="inline-code">data</span> = parameter — jo value function ke andar bheji jaati hai call karte waqt.</p>
+
+<h4>Step 2 — Default values</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>def send(data, delay=0.2):
+    p.stdin.write(data)
+    p.stdin.flush()
+    time.sleep(delay)
+
+send(b'book karan\n')          # delay nahi diya -> default 0.2 use hoga
+send(b'status\n', delay=0.5)   # delay=0.5 diya -> ye use hoga, default ignore</pre>
+</div>
+<p><span class="inline-code">delay=0.2</span> likhne ka matlab: "agar call karte waqt delay nahi diya, to 0.2 maan lena".</p>
+
+<h4>Step 3 — `*args` — jab pata na ho kitne arguments aayenge</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy</h5>
+<p>Socho ek bag hai jisme jitne bhi items daaloge, sab fit ho jayenge. <span class="inline-code">*args</span> bhi aisa hi hai — jitni values bhi do, sab ek tuple (list jaisi cheez) mein pack ho jaati hai.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>def send_all(*commands):
+    for cmd in commands:
+        send(cmd)
+
+send_all(b'book karan\n', b'status\n', b'cancel\n')
+# commands ban jaata hai: (b'book karan\n', b'status\n', b'cancel\n')
+# for loop ek-ek karke sabko send() karta hai</pre>
+</div>
+
+<h4>Step 4 — Return — function bahar kya "deta" hai</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>def square(x):
+    return x * x
+
+result = square(5)
+print(result)   # 25</pre>
+</div>
+<h5>Trace</h5>
+<ul>
+<li><span class="inline-code">square(5)</span> call hua → andar <span class="inline-code">x = 5</span> ban gaya</li>
+<li><span class="inline-code">return x * x</span> → <span class="inline-code">5*5 = 25</span> calculate hua aur WAPAS bhej diya</li>
+<li>Bahar <span class="inline-code">result</span> mein wo 25 store ho gaya</li>
+</ul>
+<p>Jin functions mein <span class="inline-code">return</span> nahi hota (jaise <span class="inline-code">send()</span>), wo sirf kaam karte hai, kuch bahar nahi dete.</p>
+
+<h4>Step 5 — Scope — function ke andar ki variable bahar nahi dikhti</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — ghar ke kamre</h5>
+<p>Function ek "apna kamra" hai. Jo bhi variable kamre ke ANDAR banaya (local), wo bahar corridor se dikhta nahi. Par jo variable corridor (bahar, global) mein pehle se rakha hai, use kamre ke andar se dekh sakte ho.</p>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>def test():
+    x = 10       # LOCAL variable, sirf is function ke andar
+    print(x)
+
+test()           # Output: 10
+print(x)          # ERROR! NameError — bahar x ka wajood hi nahi</pre>
+</div>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>p = subprocess.Popen(...)   # p bahar (global) bana
+
+def send(data):
+    p.stdin.write(data)     # p ko andar se READ kar paaye, kyunki wo global hai
+    p.stdin.flush()</pre>
+</div>
+<p>Yahi wajah hai ki labs mein <span class="inline-code">p</span> function ke bahar banaya gaya tha — taaki <span class="inline-code">send()</span> aur <span class="inline-code">recv()</span> dono use access kar sake.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Real exploit scripts mein functions banate hai har "stage" ke liye: <span class="inline-code">leak_address()</span>, <span class="inline-code">build_payload()</span>, <span class="inline-code">trigger_bug()</span> — isse poora exploit padhne/debug karne mein aasaan ho jaata hai</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 9 -->
+<details class="card" id="lambda">
+<summary>9. Lambda — anonymous functions <span class="badge badge-white">⚪ BASIC AWARENESS ONLY</span></summary>
+<div class="card-body">
+<h4>Step 1 — Concept</h4>
+<p>Ek bahut chhota function, bina naam aur <span class="inline-code">def</span> ke, ek hi line mein likha jaata hai.</p>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>square = lambda x: x * x
+print(square(5))   # 25
+
+# Yahi cheez lambi tarike se:
+# def square(x):
+#     return x * x</pre>
+</div>
+<div class="note-box">
+<h4 style="margin-top:0;">Priority note</h4>
+<p>Zero-day hunting mein lambda khud likhne ki zaroorat kam hai. Bas pehchaan lena kaafi hai — jab kisi script mein <span class="inline-code">lambda</span> dikhe, pata ho ki ye ek chhota function hai.</p>
+</div>
+</div>
+</details>
+
+<!-- 10 -->
+<details class="card" id="exceptions">
+<summary>10. Exception handling — try / except / finally <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<p>"Ye risky code try karo. Agar error aaye, crash mat ho — jo bataya hai wo karo."</p>
+
+<h4>Step 2 — Order of execution (ye hi sabse confusing part hai, isliye trace karte hai)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>try:
+    p.stdin.write(data)
+    p.stdin.flush()
+except BrokenPipeError:
+    print("[!] Process crash ho gaya, pipe toot gayi")
+except Exception as e:
+    print(f"[!] Kuch aur error aaya: {e}")
+else:
+    print("Sab sahi gaya, koi error nahi")
+finally:
+    print("Ye line HAMESHA chalegi")</pre>
+</div>
+
+<h5>Case A — agar koi error NAHI aaya</h5>
+<ol>
+<li><span class="inline-code">try</span> block poora chal gaya, koi problem nahi</li>
+<li><span class="inline-code">except</span> blocks skip ho gaye (unki zaroorat hi nahi padi)</li>
+<li><span class="inline-code">else</span> chala → "Sab sahi gaya" print hua</li>
+<li><span class="inline-code">finally</span> chala → "Ye line HAMESHA" print hua</li>
+</ol>
+
+<h5>Case B — agar `BrokenPipeError` aaya</h5>
+<ol>
+<li><span class="inline-code">try</span> block beech mein hi ruk gaya (jahan error aayi, uske aage ka code try mein nahi chala)</li>
+<li>Python dekhta hai "ye kaunsa error hai" → <span class="inline-code">BrokenPipeError</span> match hua → wahi <span class="inline-code">except</span> chala, "pipe toot gayi" print hua</li>
+<li><span class="inline-code">else</span> SKIP ho gaya (sirf tab chalta hai jab koi error na aaye)</li>
+<li><span class="inline-code">finally</span> phir bhi chala → "Ye line HAMESHA" print hua</li>
+</ol>
+
+<p><span class="inline-code">except Exception as e:</span> — ye ek "catch-all" hai, jo koi bhi aur error (jo upar specific list mein nahi tha) pakad leta hai. <span class="inline-code">e</span> mein us error ka detail/message store hota hai.</p>
+
+<h4>Step 3 — `assert` — khud se ek check lagana</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>OFFSET = None
+assert OFFSET is not None, "Pehle OFFSET bharo!"
+# Agar condition False hai (yahan hai, kyunki OFFSET=None),
+# Python turant RUK jaata hai aur apna diya hua message dikhata hai:
+# AssertionError: Pehle OFFSET bharo!</pre>
+</div>
+<p>Ye galti se khaali/galat value ke saath aage badhne se rokta hai — Lab 10 mein isi liye use hua tha.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Real exploit scripts mein har network/process call <span class="inline-code">try/except</span> mein wrapped hoti hai — target crash ho sakta hai ya connection drop ho sakta hai, script ko turant pata chalna chahiye</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 11 -->
+<details class="card" id="datastruct">
+<summary>11. Data structures as logic tools <span class="badge badge-yellow">🟡 BASIC AWARENESS</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `list` — ordered, badal sakte ho</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>commands = [b'book karan\n', b'status\n']
+print(commands[0])   # b'book karan\n'  -> index 0 se pehli cheez
+print(commands[1])   # b'status\n'      -> index 1 se dusri cheez</pre>
+</div>
+<p>Index hamesha 0 se shuru hota hai — pehla item index 0 pe, dusra index 1 pe.</p>
+
+<h4>Step 2 — `dict` — naam se value dhundhna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>offsets = {'priority': 28, 'on_cancel': 32}
+print(offsets['on_cancel'])   # 32 -> 'on_cancel' naam ki value nikali</pre>
+</div>
+<p>List mein number se dhundhte ho (<span class="inline-code">[0]</span>), dict mein naam se (<span class="inline-code">['on_cancel']</span>) — yahi farak hai.</p>
+
+<h4>Step 3 — `tuple` — list jaisa, par badal NAHI sakte</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>addr_info = (0x4012e4, 'override_console')
+print(addr_info[0])   # 0x4012e4
+# addr_info[0] = 5    # ERROR! tuple ko badal nahi sakte</pre>
+</div>
+<p>Jab ek fixed pair chahiye jo galti se badle na, tuple use karo.</p>
+
+<h4>Step 4 — `set` — sirf unique values</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>seen_crashes = set()
+seen_crashes.add(0x41414141)
+seen_crashes.add(0x41414141)   # dobara add kiya, par set mein same value dobara nahi aayegi
+print(seen_crashes)   # {0x41414141}  -> ek hi baar hai</pre>
+</div>
+<p>Use: fuzzing karte waqt agar same crash-address baar-baar aaye, set use karke "naye crashes" hi count karo.</p>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li><span class="inline-code">dict</span> ka real use: struct offsets ko naam se store karna, taaki hardcoded numbers har jagah na likhne pade — code padhna aasaan ho jaata hai</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 12 -->
+<details class="card" id="patterns">
+<summary>12. Putting it together — real exploit-script logic patterns <span class="badge badge-red">🔴 MUST MASTER (sabse important card)</span></summary>
+<div class="card-body">
+
+<h4>Pattern 1 — Connect → book → free → overwrite → trigger</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>if OFFSET is None or TARGET_ADDR is None:
+    raise ValueError("Pehle offset/address nikalo")
+
+for step_name, step_data in [
+    ("book", b'book karan\n'),
+    ("cancel", b'cancel\n'),
+]:
+    send(step_data)
+    out = recv()
+    print(f"[{step_name}] {out.decode().strip()}")</pre>
+</div>
+<h5>Isme kya-kya mix hua hai</h5>
+<ul>
+<li><span class="inline-code">if ... or ...: raise</span> → conditional + logical operator (Section 2, 4)</li>
+<li><span class="inline-code">for step_name, step_data in [...]:</span> → list of tuples pe loop (Section 6, 11)</li>
+<li><span class="inline-code">send()</span>/<span class="inline-code">recv()</span> → functions (Section 8)</li>
+</ul>
+
+<h4>Pattern 2 — Retry-until-success</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>attempt = 0
+while True:
+    attempt += 1
+    print(f"Attempt #{attempt}")
+    success = try_exploit()
+    if success:
+        print("Exploit kaam kar gaya!")
+        break
+    if attempt &gt; 50:
+        print("50 baar try kiya, kaam nahi hua")
+        break</pre>
+</div>
+<h5>Trace</h5>
+<p><span class="inline-code">while True:</span> ek jaan-boojh ke infinite loop hai — ise sirf <span class="inline-code">break</span> hi rok sakta hai. Andar do alag conditions hai jo break kar sakti hai: ya to exploit kaam kar gaya, ya 50 se zyada attempts ho gaye.</p>
+
+<h4>Pattern 3 — Brute-force offset scan</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>for offset in range(20, 60):
+    p = subprocess.Popen(['./binary'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    payload = b'A' * offset + b'BBBBBBBB'
+    try:
+        p.stdin.write(payload + b'\n')
+        p.stdin.flush()
+        p.wait(timeout=1)
+        if p.returncode not in (0, None):
+            print(f"Offset {offset} pe crash mila! returncode={p.returncode}")
+    except Exception:
+        pass
+    finally:
+        p.terminate()</pre>
+</div>
+<h5>Isme kya-kya mix hua</h5>
+<ul>
+<li><span class="inline-code">for offset in range(20, 60):</span> → 20 se 59 tak har number try (Section 6)</li>
+<li><span class="inline-code">b'A' * offset</span> → arithmetic jaisa repeat (string/bytes multiply)</li>
+<li><span class="inline-code">try/except/finally</span> → agar koi offset crash kare script khud na ruke (Section 10)</li>
+<li><span class="inline-code">if p.returncode not in (0, None):</span> → comparison + tuple (Section 2, 11)</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">📌 Final takeaway</h4>
+<p>Ye teeno patterns dikhate hai ki "logic building" ka asli matlab kya hai — chhote-chhote pieces (operator, condition, loop, function, exception) jo upar ek-ek karke seekhe, unko jodke ek bada, kaam karne wala script banana. Koi bhi real exploit script in hi building-blocks se bana hota hai, bas scale bada hota hai.</p>
+</div>
+</div>
+</details>
+
+<script>
+function copyCode(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  const text = pre.innerText;
+  function done(){
+    const old = btn.textContent;
+    btn.textContent = '✅ Copied';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+</script>
+
+</body>
+</html>

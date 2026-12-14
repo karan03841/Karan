@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Built-in Functions — Deep Notes</title>
+<style>
+:root{
+  --bg:#15102b; --panel:#1e1838; --border:#352a5c; --text:#e8e3ff; --muted:#a99fd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c;
+}
+*{box-sizing:border-box;}
+body{background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; margin:0; padding:16px; line-height:1.6;}
+h1{color:var(--cat4); font-size:1.5em; margin-bottom:2px;}
+.sub{color:var(--muted); margin-top:0; margin-bottom:18px;}
+.scroll-x{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; border:1px solid var(--border); border-radius:8px;}
+table.fieldtable{border-collapse:collapse; width:100%; min-width:560px; font-size:.88em;}
+table.fieldtable th, table.fieldtable td{border:1px solid var(--border); padding:7px 10px; text-align:left;}
+table.fieldtable th{background:#241c44; color:var(--cat4); white-space:nowrap;}
+details.card{background:var(--panel); border:1px solid var(--border); border-radius:10px; margin:14px 0; padding:0 14px 14px 14px;}
+summary{cursor:pointer; padding:14px 0; font-weight:600; font-size:1.05em; list-style:none; display:flex; align-items:center; gap:10px;}
+summary::-webkit-details-marker{display:none;}
+summary::before{content:"▸"; color:var(--cat2); transition:transform .15s;}
+details[open] summary::before{transform:rotate(90deg);}
+.badge{font-size:.72em; padding:3px 9px; border-radius:20px; font-weight:700; margin-left:auto; white-space:nowrap;}
+.badge-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1);}
+.badge-yellow{background:rgba(255,201,60,.18); color:var(--cat4); border:1px solid var(--cat4);}
+.badge-white{background:rgba(232,227,255,.1); color:var(--muted); border:1px solid var(--border);}
+h4{color:var(--cat2); margin-bottom:4px; margin-top:18px;}
+h5{color:var(--cat3); margin-bottom:3px; margin-top:12px; font-size:.95em;}
+ul{padding-left:20px;}
+.inline-code{background:#0f0b20; color:var(--cat3); padding:1px 6px; border-radius:4px; font-family:'Fira Code',monospace; font-size:.9em;}
+.codebox{position:relative; background:#0f0b20; border:1px solid var(--border); border-radius:8px; margin:10px 0;}
+.codebox pre{margin:0; padding:14px; overflow-x:auto; font-family:'Fira Code',monospace; font-size:.85em; color:#d8d2ff; white-space:pre;}
+.copybtn{position:absolute; top:8px; right:8px; background:var(--cat2); color:#15102b; border:none; border-radius:6px; padding:5px 11px; font-size:.78em; font-weight:700; cursor:pointer;}
+.copybtn.copied{background:var(--cat3);}
+.attack-box{background:rgba(255,85,119,.08); border-left:3px solid var(--cat1); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.note-box{background:rgba(255,201,60,.08); border-left:3px solid var(--cat4); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.analogy-box{background:rgba(179,136,255,.08); border-left:3px solid var(--cat2); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:10px;}
+.toc{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:18px;}
+.toc a{color:var(--cat2); text-decoration:none; display:block; padding:3px 0; font-size:.92em;}
+.toc a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<h1>⚙️ Python Built-in Functions — Deep Notes</h1>
+<p class="sub">Har wo function/method jo exploit-dev scripts (10 Labs) mein use hota hai — ek-ek karke, deeply: kya karta hai, kaise call karna hai, output kaise padhna hai, aur attack-angle.</p>
+
+<div class="toc">
+<strong style="color:var(--cat4);">📋 Index</strong>
+<a href="#popen">1. subprocess.Popen() — naya process start karna</a>
+<a href="#write">2. .write() — stdin ko data bhejna</a>
+<a href="#flush">3. .flush() — turant bhej do</a>
+<a href="#sleep">4. time.sleep() — rukna</a>
+<a href="#read">5. .read() — stdout se data lena</a>
+<a href="#decode-encode">6. .decode() / .encode() — bytes ↔ string</a>
+<a href="#select">7. select.select() — "data ready hai kya" check</a>
+<a href="#poll">8. .poll() — process zinda hai kya check</a>
+<a href="#wait">9. .wait() — process khatam hone ka wait</a>
+<a href="#terminate">10. .terminate() / .kill() — process ko band karna</a>
+<a href="#struct">11. struct.pack() / struct.unpack() — number ↔ bytes</a>
+<a href="#pipeline">12. Putting it together — poora pipeline, ek script mein</a>
+<a href="#socket">13. socket — remote/network targets se connect karna</a>
+<a href="#remote-flow">14. Remote exploit ka poora flow (socket ke saath)</a>
+</div>
+
+<!-- 1 -->
+<details class="card" id="popen" open>
+<summary>1. subprocess.Popen() — naya process start karna <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Ye function kya karta hai</h4>
+<ul>
+<li><span class="inline-code">Popen</span> = "Process Open" ka short form</li>
+<li>Ye ek naya program (jaise tera binary) ko ALAG se start karta hai, aur Python ko uske saath "baat karne" ka raasta de deta hai</li>
+</ul>
+
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — do kamre, beech mein pipe</h5>
+<p>Socho tu ek kamre mein hai (Python script), aur binary doosre kamre mein chal raha hai (naya process). <span class="inline-code">Popen</span> in dono kamron ke beech DO PIPES bana deta hai: ek pipe se tu binary ko messages bhej sakta hai (stdin), doosre pipe se binary ka reply sun sakta hai (stdout).</p>
+</div>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>import subprocess
+
+p = subprocess.Popen(
+    ['./ticket_desk_stripped'],   # [0] = chalani wali file, [1,2,..] = extra arguments agar ho
+    stdin=subprocess.PIPE,         # "mujhe isko likhne ka pipe chahiye"
+    stdout=subprocess.PIPE         # "mujhe iska output padhne ka pipe chahiye"
+)</pre>
+</div>
+
+<h5>Step-by-step: ye line chalne pe kya hota hai</h5>
+<ul>
+<li><span class="inline-code">['./ticket_desk_stripped']</span> — ye ek LIST hai, pehla item program ka naam/path hai. List isliye hai kyunki agar binary ko arguments bhi dene ho (jaise <span class="inline-code">['./prog', '-v', 'file.txt']</span>), sab isi list mein aate</li>
+<li><span class="inline-code">stdin=subprocess.PIPE</span> — Python ko bolta hai "is process ko jo bhi bhejna hai, ek pipe bana ke rakho"</li>
+<li><span class="inline-code">stdout=subprocess.PIPE</span> — same, par output padhne ke liye</li>
+<li>Return value <span class="inline-code">p</span> mein ek "process object" milta hai — isi ke andar <span class="inline-code">p.stdin</span> aur <span class="inline-code">p.stdout</span> (wahi do pipes) hote hai</li>
+</ul>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Ye hi line real exploit script ka "target launch karna" step hai — local testing ke liye <span class="inline-code">Popen</span>, remote target ke liye pwntools ka <span class="inline-code">remote()</span> (baad mein seekhenge, abhi deferred hai)</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 2 -->
+<details class="card" id="write">
+<summary>2. .write() — stdin ko data bhejna <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<p><span class="inline-code">p.stdin</span> wo pipe hai jisse hum binary ko data bhejte hai. <span class="inline-code">.write()</span> us pipe mein data daalne ka function hai.</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>p.stdin.write(b'book karan\n')</pre>
+</div>
+
+<h5>Har part ka matlab</h5>
+<ul>
+<li><span class="inline-code">b'book karan\n'</span> — ye BYTES hai (string nahi), isliye <span class="inline-code">b</span> prefix hai. Binary sirf bytes samajhta hai</li>
+<li><span class="inline-code">\n</span> — "newline" character, jaise keyboard pe Enter dabana. Binary ko batata hai "command yahi khatam hui"</li>
+<li><span class="inline-code">.write()</span> call karne ka matlab: "ye bytes pipe mein daal do"</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Important: write() turant nahi bhejta</h4>
+<p><span class="inline-code">.write()</span> data ko ek "buffer" (temporary holding area) mein rakh deta hai — jaise letter likh ke apne hath mein pakad ke rakhna, abhi postbox mein nahi daala. Isliye agle function (<span class="inline-code">.flush()</span>) ki zaroorat padti hai.</p>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Yahi <span class="inline-code">.write()</span> hai jisme tu apna FINAL PAYLOAD (junk bytes + packed address) bhejta hai — exploit ka "trigger" moment yahi hota hai</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 3 -->
+<details class="card" id="flush">
+<summary>3. .flush() — turant bhej do <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — letter aur postbox</h5>
+<p><span class="inline-code">.write()</span> = letter likh ke hath mein pakad liya. <span class="inline-code">.flush()</span> = ab us letter ko ACTUALLY postbox mein daal diya. Jab tak postbox mein nahi daala, postman ko pata hi nahi chalega ki letter hai.</p>
+</div>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>p.stdin.write(b'book karan\n')
+p.stdin.flush()   # ab ye data WAAKI mein binary tak pahuncha</pre>
+</div>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Agar flush() bhool gaye</h4>
+<p>Data buffer mein atka reh sakta hai, binary ko kabhi milega hi nahi (ya bahut der se milega) — script "hang" jaisa lagega, jaise kuch ho hi nahi raha</p>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Pwntools ka <span class="inline-code">sendline()</span> (jo baad mein seekhenge) andar se write+flush dono ek saath kar deta hai — isliye professional scripts mein alag se flush likhna rarely dikhta hai, par CONCEPT samajhna zaroori hai</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 4 -->
+<details class="card" id="sleep">
+<summary>4. time.sleep() — rukna <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<p>Script ko kuch second ke liye "pause" kar deta hai — aage ka code tab tak nahi chalta.</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>import time
+time.sleep(0.3)   # 0.3 second ruko</pre>
+</div>
+
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — WhatsApp spam</h5>
+<p>Socho tum kisi ko 5 messages ek saath bina ruke bhej do — doosra banda confuse ho jayega, sab ek saath mix ho jayega. Agar har message ke beech thoda ruk ke bhejo, wo sahi order mein, sahi tarah padh payega. Binary bhi waisa hi — agar hum bina ruke command pe command bhejenge, binary abhi pehle wale ko process bhi nahi kar paya hoga.</p>
+</div>
+
+<h5>Kahan-kahan zaroori hai</h5>
+<ul>
+<li>Process start karne ke turant baad (banner print hone ka time dena)</li>
+<li>Command bhejne ke baad (binary ko process karke reply dene ka time dena)</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Trade-off</h4>
+<p>Zyada <span class="inline-code">sleep</span> = script slow. Kam <span class="inline-code">sleep</span> = output miss ho sakta hai. Isiliye Lab 5/9 mein <span class="inline-code">select()</span> wala smart tareeka seekha tha — jo fixed sleep ki jagah "jab tak data aa raha hai tab tak wait karo" karta hai.</p>
+</div>
+</div>
+</details>
+
+<!-- 5 -->
+<details class="card" id="read">
+<summary>5. .read() — stdout se data lena <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<p><span class="inline-code">p.stdout</span> wo pipe hai jisse binary ka output aata hai. <span class="inline-code">.read()</span> us pipe se data nikalta hai.</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>data = p.stdout.read(200)   # 200 bytes tak padho
+print(data)   # b'Ticket booked for karan.\n'</pre>
+</div>
+
+<h5>`read(200)` ka exact matlab</h5>
+<ul>
+<li>"200 bytes tak padho" — agar sirf 50 bytes available hai, to 50 hi milenge (error nahi aayega)</li>
+<li>Agar bilkul kuch bhi nahi hai pipe mein, <span class="inline-code">read()</span> WAIT karega jab tak kuch na aaye (ye "blocking" kehlata hai) — isiliye select() wala approach safer hai</li>
+<li>Bina number diye <span class="inline-code">.read()</span> likhoge, to jab tak process band na ho tab tak SAB kuch padhega — isiliye Lab 10 mein end mein <span class="inline-code">p.stdout.read()</span> (bina number) use hua, kyunki wahan humne pehle hi <span class="inline-code">p.stdin.close()</span> kar diya tha</li>
+</ul>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Agar kabhi binary koi LEAKED ADDRESS print karta hai (info-leak bug), yahi <span class="inline-code">.read()</span> se wo raw bytes uthaye jaate hai, phir <span class="inline-code">struct.unpack</span> se number mein convert karte hai</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 6 -->
+<details class="card" id="decode-encode">
+<summary>6. .decode() / .encode() — bytes ↔ string <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept recap</h4>
+<ul>
+<li><span class="inline-code">bytes</span> (<span class="inline-code">b'...'</span>) — jo binary samajhta hai, raw data</li>
+<li><span class="inline-code">str</span> (<span class="inline-code">"..."</span>) — jo insaan padh sakta hai (readable text), jisme <span class="inline-code">print()</span> achha dikhta hai</li>
+</ul>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>raw = p.stdout.read(200)     # raw is bytes: b'Ticket booked for karan.\n'
+text = raw.decode()          # bytes -> string: 'Ticket booked for karan.\n'
+print(text)
+
+cmd_str = "book karan\n"      # ye string hai
+cmd_bytes = cmd_str.encode()  # string -> bytes: b'book karan\n'
+p.stdin.write(cmd_bytes)</pre>
+</div>
+
+<h5>Yaad rakhne ka tareeka</h5>
+<ul>
+<li><span class="inline-code">de</span>code = DEcode kar rahe ho, matlab "bytes ko KHOL ke string bana rahe ho" (padhne ke liye)</li>
+<li><span class="inline-code">en</span>code = ENcode kar rahe ho, matlab "string ko PACK kar rahe ho bytes mein" (binary ko bhejne ke liye)</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Common error jo aayega agar bhool gaye</h4>
+<p><span class="inline-code">TypeError: a bytes-like object is required, not 'str'</span> — iska matlab tune string seedha bhej di bina <span class="inline-code">.encode()</span> kiye. Jab bhi ye error aaye, samajh jana kahin <span class="inline-code">b'...'</span> ki jagah <span class="inline-code">"..."</span> use ho gaya.</p>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Payload bytes (jaise <span class="inline-code">struct.pack()</span> se aaya address) ko KABHI <span class="inline-code">.decode()</span> mat karna — wo raw memory address hai, readable text nahi, decode karne se error ya corrupt data milega</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 7 -->
+<details class="card" id="select">
+<summary>7. select.select() — "data ready hai kya" check <span class="badge badge-yellow">🟡 BASIC AWARENESS (samajhna zaroori, likhna thoda advanced)</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Problem jo ye solve karta hai</h4>
+<p>Fixed <span class="inline-code">sleep(0.3)</span> ka ek issue hai: kabhi binary slow hota hai (0.3 sec kaafi nahi), kabhi fast (0.3 sec waste hua). <span class="inline-code">select()</span> smart tareeka hai — ye poochta hai "kya ab data ready hai?" bina fixed time wait kiye.</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>import select
+
+ready, _, _ = select.select([p.stdout], [], [], 0.3)
+# ready = list of pipes jinme PADHNE LAYAK data hai (ya khaali list agar kuch nahi)</pre>
+</div>
+
+<h5>Arguments ka matlab (4 arguments jaate hai)</h5>
+<ul>
+<li><span class="inline-code">[p.stdout]</span> — "in pipes ko READ ke liye check karo"</li>
+<li><span class="inline-code">[]</span> — "in pipes ko WRITE ke liye check karo" (abhi khaali, zaroorat nahi)</li>
+<li><span class="inline-code">[]</span> — "error ke liye check karo" (abhi khaali)</li>
+<li><span class="inline-code">0.3</span> — "zyada se zyada 0.3 second wait karo, phir jo mila wo de do"</li>
+</ul>
+
+<h5>Return value</h5>
+<p><span class="inline-code">select.select(...)</span> EK TUPLE return karta hai 3 lists ka: <span class="inline-code">(readable, writable, error)</span>. Humein sirf pehli list chahiye, isliye <span class="inline-code">ready, _, _ = ...</span> likha — baaki do ko <span class="inline-code">_</span> (ignore karne wala naam) mein daal diya.</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>while select.select([p.stdout], [], [], 0.3)[0]:
+    # [0] matlab tuple ka pehla item (readable list) uthao
+    # agar wo list khaali nahi hai (truthy), loop chalta rahega
+    chunk = p.stdout.read(1024)
+    ...</pre>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Jab tak target slow/fast dono tarah react kar sakta hai (network latency jaisa real-world scenario), <span class="inline-code">select()</span>-based reading fixed-sleep se zyada reliable hai</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 8 -->
+<details class="card" id="poll">
+<summary>8. .poll() — process zinda hai kya check <span class="badge badge-yellow">🟡 BASIC AWARENESS</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>status = p.poll()
+if status is None:
+    print("Process abhi bhi chal raha hai")
+else:
+    print(f"Process khatam ho chuka hai, exit code = {status}")</pre>
+</div>
+
+<h5>Return value samjho</h5>
+<ul>
+<li>Agar process ABHI BHI chal raha hai → <span class="inline-code">None</span> milta hai</li>
+<li>Agar process mar/khatam ho chuka hai → ek NUMBER milta hai (exit code). <span class="inline-code">0</span> = normal exit, koi aur number (jaise negative) = crash/signal se mara</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">🧩 `None` ka matlab yaad rakho</h4>
+<p>Python mein <span class="inline-code">None</span> = "kuch bhi nahi/empty value". <span class="inline-code">poll()</span> jab <span class="inline-code">None</span> deta hai, uska matlab "abhi check karne layak koi result nahi hai" (kyunki process chal hi raha hai, khatam nahi hua)</p>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Fuzzing/exploit-testing mein <span class="inline-code">.poll()</span> se pata chalta hai "payload ne crash kiya kya" — agar exit-code negative hai, matlab process ko ek SIGNAL mila (jaise SIGSEGV = segmentation fault = crash)</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 9 -->
+<details class="card" id="wait">
+<summary>9. .wait() — process khatam hone ka wait <span class="badge badge-yellow">🟡 BASIC AWARENESS</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — `.poll()` se fark</h4>
+<ul>
+<li><span class="inline-code">.poll()</span> — "abhi check karo, turant jawaab do" (non-blocking)</li>
+<li><span class="inline-code">.wait()</span> — "process khatam hone TAK yahin ruk jao" (blocking)</li>
+</ul>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>p.wait(timeout=1)   # max 1 second wait karo process khatam hone ka
+# agar 1 sec mein khatam nahi hua, TimeoutExpired error aayega</pre>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Brute-force offset-scanning (Pattern 3, logic file mein) isi liye <span class="inline-code">p.wait(timeout=1)</span> use karta hai — har offset test karne ke baad zyada der wait na karna pade agar process hang ho jaye</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 10 -->
+<details class="card" id="terminate">
+<summary>10. .terminate() / .kill() — process ko band karna <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Concept</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>p.terminate()   # process ko politely band hone ko kaho (SIGTERM signal)
+p.kill()        # process ko ZABARDASTI turant band karo (SIGKILL signal)</pre>
+</div>
+<ul>
+<li><span class="inline-code">.terminate()</span> = "please band ho jao" — process ko chance deta hai apna cleanup karne ka</li>
+<li><span class="inline-code">.kill()</span> = "ABHI BAND HO" — koi chance nahi deta, turant force-stop</li>
+</ul>
+
+<div class="note-box">
+<h4 style="margin-top:0;">⚠️ Isko script ke end mein hamesha call karo</h4>
+<p>Agar har lab ke baad <span class="inline-code">p.terminate()</span> nahi karoge, process background mein chalta reh sakta hai (zombie process) — thoda-thoda system resources use karte rehta hai</p>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle</h4>
+<ul><li>Brute-force loop (jahan har attempt pe naya process banta hai) mein <span class="inline-code">finally: p.terminate()</span> CRITICAL hai — warna 40 offsets try karne pe 40 processes background mein khule reh jayenge</li></ul>
+</div>
+</div>
+</details>
+
+<!-- 11 -->
+<details class="card" id="struct">
+<summary>11. struct.pack() / struct.unpack() — number ↔ bytes <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Problem jo ye solve karta hai</h4>
+<p>Python mein ek number (jaise address <span class="inline-code">0x4012e4</span>) sirf ek "integer" hota hai — usko directly <span class="inline-code">.write()</span> nahi kar sakte, kyunki <span class="inline-code">write()</span> ko BYTES chahiye, integer nahi.</p>
+
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>import struct
+
+addr = 0x4012e4
+packed = struct.pack('&lt;Q', addr)
+print(packed)   # b'\xe4\x12@\x00\x00\x00\x00\x00'</pre>
+</div>
+
+<h5>Format code ka matlab: `'&lt;Q'`</h5>
+<ul>
+<li><span class="inline-code">&lt;</span> — "little-endian" order use karo (x86-64 processors ka standard tareeka — chhota byte pehle store hota hai)</li>
+<li><span class="inline-code">Q</span> — "unsigned long long" — 8 bytes (64-bit) ka number</li>
+</ul>
+
+<h5>Verify (reverse-check)</h5>
+<p><span class="inline-code">0x4012e4</span> ko bytes mein socho: <span class="inline-code">e4 12 40 00 00 00 00 00</span> (little-endian matlab ulta order — sabse CHHOTA byte <span class="inline-code">e4</span> SABSE PEHLE aata hai). Output <span class="inline-code">b'\xe4\x12@\x00...'</span> mein <span class="inline-code">\x40</span> ko Python <span class="inline-code">@</span> print kar deta hai kyunki <span class="inline-code">0x40</span> ASCII mein <span class="inline-code">@</span> character hai — number wahi hai, bas display alag hai.</p>
+
+<h4>Step 2 — `unpack()` — ulta kaam (bytes se number nikalna)</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>leaked_bytes = b'\xe4\x12@\x00\x00\x00\x00\x00'
+value = struct.unpack('&lt;Q', leaked_bytes)[0]
+print(hex(value))   # 0x4012e4
+
+# [0] kyu? kyunki unpack() hamesha ek TUPLE return karta hai, chahe ek hi value ho
+# jaise: (0x4012e4,)  -> [0] se us tuple ka pehla item nikala</pre>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle (ye function EXPLOIT-DEV ka core hai)</h4>
+<ul>
+<li><strong>pack()</strong> — tera FINAL PAYLOAD banane ke liye: target-function-address ko un-signed bytes mein convert karna, taaki memory mein sahi se likha jaye</li>
+<li><strong>unpack()</strong> — agar binary kabhi koi address LEAK karta hai (info-leak bug), uske raw bytes ko wapas readable number mein convert karna, taaki tu us number ko aage calculations mein use kar sake</li>
+</ul>
+</div>
+</div>
+</details>
+
+<!-- 12 -->
+<details class="card" id="pipeline">
+<summary>12. Putting it together — poora pipeline, ek script mein <span class="badge badge-red">🔴 MUST MASTER (recap)</span></summary>
+<div class="card-body">
+
+<h4>Poora flow, ek line mein ek function</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>import subprocess, time, select, struct
+
+p = subprocess.Popen(['./binary'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)  # 1. Popen
+time.sleep(0.3)                                                                    # 4. sleep
+banner = p.stdout.read(200).decode()                                               # 5+6. read+decode
+
+p.stdin.write(b'book karan\n')      # 2. write
+p.stdin.flush()                     # 3. flush
+time.sleep(0.2)                     # 4. sleep
+
+while select.select([p.stdout], [], [], 0.3)[0]:   # 7. select
+    chunk = p.stdout.read(1024)                      # 5. read
+    if not chunk:
+        break
+    print(chunk.decode())                            # 6. decode
+
+if p.poll() is not None:            # 8. poll
+    print("Crash ho gaya")
+
+payload = b'A'*32 + struct.pack('&lt;Q', 0x4012e4)   # 11. struct.pack
+p.stdin.write(payload + b'\n')
+p.stdin.flush()
+
+p.terminate()                       # 10. terminate</pre>
+</div>
+
+<div class="note-box">
+<h4 style="margin-top:0;">📌 Final takeaway</h4>
+<p>Ye saare functions ek chhoti "pipeline" banate hai: <strong>start → bhejo → ruko → padho → samjho → band karo</strong>. Har real exploit script, chahe kitna bhi complex ho, isi pipeline ka EXTENDED version hota hai — bas steps zyada hote hai, functions wahi rehte hai.</p>
+</div>
+</div>
+</details>
+
+<!-- 13 -->
+<details class="card" id="socket">
+<summary>13. socket — remote/network targets se connect karna <span class="badge badge-red">🔴 MUST MASTER</span></summary>
+<div class="card-body">
+
+<h4>Step 1 — Problem: subprocess sirf LOCAL machine ke liye kaam karta hai</h4>
+<p>Abhi tak jo kiya (<span class="inline-code">Popen</span>) — binary HAMARE hi computer pe chal raha tha. Real target (kisi ka phone, ek server) **doosre device** pe hota hai — wahan pipe nahi, **network connection** chahiye. Isi ke liye <span class="inline-code">socket</span> module hai.</p>
+
+<div class="analogy-box">
+<h5 style="margin-top:0;">Analogy — telephone line</h5>
+<p>Do computers baat karna chahte hai. Ek "phone" uthata hai (socket banata hai), doosre ka "number" milata hai (IP address + port), connection ban jaata hai, phir dono taraf se baat (data) aati-jaati hai.</p>
+</div>
+
+<h4>Step 2 — `socket.socket()` — naya "phone" banana</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>import socket
+
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)</pre>
+</div>
+<ul>
+<li><span class="inline-code">AF_INET</span> — "Address Family: Internet" — IPv4 address format use karenge (jaise <span class="inline-code">192.168.1.5</span>)</li>
+<li><span class="inline-code">SOCK_STREAM</span> — TCP connection (reliable, order mein data aayega) — iske against UDP hota hai, abhi TCP hi kaafi hai</li>
+</ul>
+
+<h4>Step 3 — `.connect()` — actual call lagana</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>s.connect(('127.0.0.1', 1337))   # localhost (apni hi machine) ke liye
+s.connect(('192.168.1.23', 1337)) # network pe kisi doosre device (jaise phone) ke liye</pre>
+</div>
+<ul>
+<li><span class="inline-code">connect()</span> ko ek TUPLE milta hai: <span class="inline-code">(IP_address, port_number)</span></li>
+<li><span class="inline-code">127.0.0.1</span> = "localhost" (khud ka computer). Doosre device se connect karna ho (jaise phone), uska APNA IP address chahiye (us device pe <span class="inline-code">ip addr</span>/<span class="inline-code">ifconfig</span> se nikalta hai)</li>
+</ul>
+<div class="note-box">
+<h4 style="margin-top:0;">🧩 Naya word: "listen"</h4>
+<p>Jab koi program network se data lena chahta hai, wo ek port pe "listen" karta hai — darwaza khula rakh ke wait karta hai. Agar us port pe koi listen hi nahi kar raha, <span class="inline-code">connect()</span> <span class="inline-code">ConnectionRefusedError</span> dega.</p>
+</div>
+
+<h4>Step 4 — `.send()` / `.recv()` / `.close()` — baat karna aur band karna</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>s.send(b'book karan\n')        # data bhejna — write()+flush() dono ka kaam ek call mein
+data = s.recv(1024)             # data lena, max 1024 bytes tak — read() jaisa hi
+print(data.decode())
+s.close()                       # connection band karo — terminate() jaisa hi</pre>
+</div>
+
+<h4>Step 5 — subprocess vs socket (side-by-side)</h4>
+<div class="scroll-x">
+<table class="fieldtable">
+<tr><th>Subprocess (local)</th><th>Socket (remote/network)</th></tr>
+<tr><td><span class="inline-code">Popen()</span></td><td><span class="inline-code">socket()</span> + <span class="inline-code">connect()</span></td></tr>
+<tr><td><span class="inline-code">p.stdin.write()</span></td><td><span class="inline-code">s.send()</span></td></tr>
+<tr><td><span class="inline-code">p.stdout.read()</span></td><td><span class="inline-code">s.recv()</span></td></tr>
+<tr><td><span class="inline-code">p.terminate()</span></td><td><span class="inline-code">s.close()</span></td></tr>
+</table>
+</div>
+<p>Concept BILKUL same hai, sirf naam alag — isiliye subprocess pehle seekhna kaam aaya.</p>
+
+<h4>Step 6 — Jargon: server vs client</h4>
+<ul>
+<li><strong>Server</strong> — jo program listen kar raha hai (target), jaise koi web-server ya kisi app ka background service</li>
+<li><strong>Client</strong> — jo connect kar raha hai (hamara exploit script) — exploit likhte waqt zyadatar hum CLIENT hote hai</li>
+</ul>
+
+<h4>Step 7 — Apne test-binary ko network pe expose karna (practice ke liye) — `socat`</h4>
+<p><span class="inline-code">ticket_desk_stripped</span> jaisa binary khud se network pe listen nahi karta — stdin/stdout use karta hai. Practice ke liye ek "bridge" tool chahiye:</p>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre># Target device (jaise phone) pe:
+socat TCP-LISTEN:1337,reuseaddr,fork EXEC:./ticket_desk_stripped</pre>
+</div>
+<ul>
+<li><span class="inline-code">TCP-LISTEN:1337</span> — port 1337 pe sunna shuru karo</li>
+<li><span class="inline-code">reuseaddr</span> — pehle use kiya hua port dobara use karne do</li>
+<li><span class="inline-code">fork</span> — har naye connection ke liye ek NAYA copy binary ka chalao</li>
+<li><span class="inline-code">EXEC:./ticket_desk_stripped</span> — connection ko is binary ke stdin/stdout se jod do</li>
+</ul>
+<div class="note-box">
+<h4 style="margin-top:0;">📌 Real CTF challenges bhi isi tarah hoste hai</h4>
+<p><span class="inline-code">socat</span>/<span class="inline-code">xinetd</span> se binary ko network pe expose karte hai, tum client ban ke <span class="inline-code">nc IP PORT</span> ya Python script se connect karte ho.</p>
+</div>
+
+<div class="attack-box">
+<h4 style="margin-top:0;">⚔️ Exploit-dev angle — zero-click se connection</h4>
+<ul>
+<li>Zero-click exploits mein delivery hamesha ek network connection (socket) se hoti hai — attacker crafted data bhejta hai, target device ka parsing-code use AUTOMATICALLY process karta hai (bina user ke click kiye), aur wahi parsing-code ka bug trigger ho jaata hai</li>
+<li>Isiliye socket sirf ek Python function nahi, ye real remote/zero-click attacks ka "delivery weapon" hai</li>
+</ul>
+</div>
+</div>
+</details>
+
+<!-- 14 -->
+<details class="card" id="remote-flow">
+<summary>14. Remote exploit ka poora flow (socket ke saath) <span class="badge badge-red">🔴 MUST MASTER (recap)</span></summary>
+<div class="card-body">
+
+<h4>Core insight — methodology KABHI nahi badalti, sirf transport badalta hai</h4>
+<div class="codebox">
+<button class="copybtn" onclick="copyCode(this)">📋 Copy</button>
+<pre>import socket, struct
+
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.connect(('192.168.1.23', 1337))
+
+# Step 1: RECON — normal commands bhejo
+s.send(b'book karan\n')
+print(s.recv(1024).decode())
+
+# Step 2: BUG TRIGGER
+s.send(b'cancel\n')
+print(s.recv(1024).decode())
+
+# Step 3: BUILD PAYLOAD (offset+address wahi process jo pehle seekha)
+payload = b'A' * OFFSET + struct.pack('&lt;Q', TARGET_ADDR)
+s.send(b'feedback ' + payload + b'\n')
+print(s.recv(1024).decode())
+
+# Step 4: TRIGGER
+s.send(b'reuse\n')
+print(s.recv(1024).decode())</pre>
+</div>
+
+<h5>Real-world full workflow (recon se exploit tak)</h5>
+<ol>
+<li><strong>Recon</strong> — IP/port pata karna, <span class="inline-code">nmap -sV</span> se service+version nikalna (ye already aata hai)</li>
+<li><strong>Known-exploit check</strong> — <span class="inline-code">searchsploit</span> se us exact version ke liye public exploit dhundo</li>
+<li><strong>Agar nahi mila</strong> — khud bug dhundo: source-review (agar open-source), reverse-engineering (Ghidra, closed-source ke liye), fuzzing (AFL++)</li>
+<li><strong>Bug mil gaya</strong> — offset/address nikalo (manual ya <span class="inline-code">cyclic()</span>), payload banao (<span class="inline-code">struct.pack</span>), socket se bhejo</li>
+<li><strong>Firewall/filtering mile to</strong> — dusra allowed port/protocol try karo, ya legitimate-looking traffic (HTTPS jaisa) ke andar chhupao</li>
+</ol>
+
+<div class="note-box">
+<h4 style="margin-top:0;">📌 Final takeaway</h4>
+<p>Local binary (subprocess) pe jo seekha — bug-finding, offset-nikalna, payload-banana — wahi EXACT knowledge remote target pe bhi copy-paste hoti hai. Sirf <span class="inline-code">write/read</span> ki jagah <span class="inline-code">send/recv</span> likhna hai.</p>
+</div>
+</div>
+</details>
+
+<script>
+function copyCode(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  const text = pre.innerText;
+  function done(){
+    const old = btn.textContent;
+    btn.textContent = '✅ Copied';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+</script>
+
+</body>
+</html>
