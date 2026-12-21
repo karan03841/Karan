@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Assembly Mastery — x86-64 (Complete)</title>
+<style>
+:root{
+  --bg:#15102b; --bg2:#1c1640; --card:#201a44; --border:#352a66;
+  --text:#e8e4ff; --dim:#a79bd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c; --cat5:#4fc3ff;
+}
+*{box-sizing:border-box}
+body{
+  background:linear-gradient(180deg,#15102b,#0f0c22 40%,#15102b);
+  color:var(--text); font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  margin:0; padding:20px; line-height:1.68;
+}
+h1{
+  font-size:2em; text-align:center;
+  background:linear-gradient(90deg,var(--cat1),var(--cat2),var(--cat3));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-bottom:4px;
+}
+.subtitle{text-align:center;color:var(--dim);margin-bottom:24px;font-size:1.03em}
+.toc{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 22px; max-width:960px; margin:0 auto 30px auto}
+.toc h2{margin-top:0;color:var(--cat4)}
+.toc ol{padding-left:20px; columns:2; gap:20px}
+.toc a{color:var(--cat2); text-decoration:none; font-size:.95em}
+.toc a:hover{text-decoration:underline}
+.card{background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:960px; margin:0 auto 22px auto; padding:0; overflow:hidden}
+.card summary{cursor:pointer; padding:16px 20px; font-size:1.15em; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; background:var(--bg2); gap:10px; flex-wrap:wrap}
+.card summary::-webkit-details-marker{display:none}
+.card summary:after{content:"+"; font-size:1.4em; color:var(--dim)}
+.card[open] summary:after{content:"\2212"}
+.card .inner{padding:20px 22px}
+.badge{font-size:0.62em; font-weight:700; padding:3px 10px; border-radius:20px; margin-right:10px; white-space:nowrap}
+.b-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1)}
+.b-yellow{background:rgba(255,201,60,.18); color:var(--cat4); border:1px solid var(--cat4)}
+.b-white{background:rgba(168,160,220,.15); color:var(--dim); border:1px solid var(--dim)}
+h3{color:var(--cat2); border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:28px}
+h4{color:var(--cat4); margin-top:20px}
+ul{padding-left:22px; margin:8px 0}
+li{margin:5px 0}
+.analogy-box{background:rgba(179,136,255,.1); border-left:4px solid var(--cat2); padding:12px 16px; border-radius:8px; margin:14px 0}
+.analogy-box b{color:var(--cat2)}
+.attack-box{background:rgba(255,85,119,.1); border-left:4px solid var(--cat1); padding:12px 16px; border-radius:8px; margin:14px 0}
+.attack-box b{color:var(--cat1)}
+.note-box{background:rgba(57,255,158,.08); border-left:4px solid var(--cat3); padding:12px 16px; border-radius:8px; margin:14px 0}
+.note-box b{color:var(--cat3)}
+.logic-box{background:rgba(79,195,255,.08); border-left:4px solid var(--cat5); padding:12px 16px; border-radius:8px; margin:14px 0}
+.logic-box b{color:var(--cat5)}
+.real-box{background:rgba(255,201,60,.08); border-left:4px solid var(--cat4); padding:12px 16px; border-radius:8px; margin:14px 0}
+.real-box b{color:var(--cat4)}
+.step-box{border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:16px 0; background:rgba(255,255,255,.02)}
+.step-label{color:var(--cat2); font-weight:700; font-size:0.85em; text-transform:uppercase; letter-spacing:0.05em}
+.codebox{position:relative; margin:10px 0}
+pre{background:#0d0a1f; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:0.87em; color:#c9f7d8; margin:10px 0; white-space:pre}
+.copy-btn{position:absolute; top:8px; right:8px; background:var(--cat2); color:#1c1640; border:none; border-radius:6px; padding:4px 10px; font-size:0.78em; cursor:pointer; font-weight:700}
+.copy-btn:hover{background:var(--cat3)}
+.scroll-x{overflow-x:auto; margin:14px 0}
+table{border-collapse:collapse; width:100%; min-width:460px}
+th,td{border:1px solid var(--border); padding:8px 12px; text-align:left; font-size:0.9em}
+th{background:var(--bg2); color:var(--cat4)}
+tr:nth-child(even){background:rgba(255,255,255,.02)}
+code{background:rgba(179,136,255,.12); padding:1px 6px; border-radius:5px; color:#c9b8ff; font-size:0.92em}
+.trace{border-left:3px solid var(--cat3); padding-left:14px; margin:10px 0}
+.trace b{color:var(--cat3)}
+.legend{max-width:960px;margin:0 auto 24px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;color:var(--dim);font-size:.9em;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>⚙️ Assembly Mastery — x86-64 (Complete Rewrite)</h1>
+<p class="subtitle">Intel syntax (jo <code>objdump -M intel</code> deta hai) — real-world binaries/CVEs ke pattern se, 80% READING-focus, 20% WRITING (shellcode) — deeply, point-format</p>
+<div class="legend">🔴 = must master &nbsp;·&nbsp; 🟡 = basic awareness &nbsp;·&nbsp; ⚪ = skip for now</div>
+
+<div class="toc">
+<h2>📑 Index</h2>
+<ol>
+<li><a href="#why">1. Assembly kya hai, kyun seekhna hai</a></li>
+<li><a href="#registers">2. Registers — poora map</a></li>
+<li><a href="#addressing">3. Memory Addressing Modes (SIB + RIP-relative sahit)</a></li>
+<li><a href="#movlea">4. mov vs lea</a></li>
+<li><a href="#arith">5. Arithmetic & Logic + <code>test</code></a></li>
+<li><a href="#flags">6. Flags + cmp + conditional jumps</a></li>
+<li><a href="#strings">7. String/repeat instructions (<code>rep movsb</code> waghera)</a></li>
+<li><a href="#stack">8. Stack mechanics + prologue/epilogue</a></li>
+<li><a href="#calling">9. Calling Convention</a></li>
+<li><a href="#pltgot">10. PLT/GOT — assembly-level dynamic linking</a></li>
+<li><a href="#syscalls">11. Syscalls directly (<code>syscall</code> instruction)</a></li>
+<li><a href="#funcptr">12. Function-pointers / vtables</a></li>
+<li><a href="#pie">13. PIE binaries aur RIP-relative addressing</a></li>
+<li><a href="#trace1">14. Real-world trace #1 — classic stack-overflow (strcpy/gets pattern)</a></li>
+<li><a href="#trace2">15. Real-world trace #2 — Heartbleed-style over-read</a></li>
+<li><a href="#trace3">16. Real-world trace #3 — Sudo Baron Samedit-style heap overflow</a></li>
+<li><a href="#shellcode">17. WRITING assembly — shellcode (20% part)</a></li>
+<li><a href="#logic">18. 🔴 LOGIC — UNKNOWN bug kaise dhundhu (systematic method)</a></li>
+<li><a href="#attack">19. Attack-angle MEGA section — har pattern</a></li>
+<li><a href="#cheat">20. Cheat-sheet</a></li>
+</ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<details class="card" id="why" open>
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>1. Assembly kya hai, kyun seekhna hai</span></summary>
+<div class="inner">
+
+<ul>
+<li>Tu C likhta hai — compiler usko CPU ki apni language mein convert karta hai, wahi Assembly hai.</li>
+<li>Jab source-code na ho (stripped/closed-source real-world binary — jaise koi router ka firmware, ek proprietary Windows-app), tera SIRF yahi raasta bachta hai samajhne ka ki code andar kya kar raha hai.</li>
+</ul>
+
+<div class="analogy-box">
+<b>Analogy:</b>
+<ul>
+<li>Tu Hindi mein ek letter likhta hai, translator usko ENGLISH mein convert kar deta hai kyunki receiver (CPU) sirf English samajhta hai.</li>
+<li>C = Hindi (tu samajhta hai), Assembly = English (CPU samajhta hai), Compiler = translator.</li>
+</ul>
+</div>
+
+<h3>Pipeline — koi bhi real software kaise binary banta hai</h3>
+<div class="codebox"><pre>C/C++ source code
+   ↓  compiler (gcc/clang/MSVC)
+Assembly (mov, call, cmp jaisi instructions)
+   ↓  assembler encode karta hai
+Machine code (raw bytes — 0x55, 0x48, 0x89...)
+   ↓
+Binary file (.exe / ELF — jo tu nm/objdump/IDA/Ghidra se dekhta hai)</pre></div>
+
+<ul>
+<li><code>objdump -d</code> ya Ghidra jo dikhata hai, wo machine-code ko WAPAS Assembly mein "translate" karke dikhata hai, taaki insaan padh sake (raw hex bytes seedha padhna practically impossible hai).</li>
+</ul>
+
+<div class="real-box">
+<b>🌍 Real-world fact:</b>
+<ul>
+<li>Bahut saari famous real-world vulnerabilities (Heartbleed, Baron-Samedit/sudo, EternalBlue/SMB, Stagefright/Android) — sab C/C++ mein likhe gaye code ke memory-bugs the.</li>
+<li>Jin researchers ne ye dhundhe, unka 80% kaam tha — disassembly/source padhna aur ek pattern spot karna. Likhna bahut kam hota hai (sirf jab shellcode/PoC banani ho).</li>
+<li>Isiliye is file ka structure bhi 80% READING-depth, 20% WRITING hai — jaisa tu khud bola.</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 2 ============ -->
+<details class="card" id="registers">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>2. Registers — poora map</span></summary>
+<div class="inner">
+
+<div class="analogy-box">
+<ul>
+<li><b>Analogy:</b> RAM ek bada warehouse hai — door hai, access slow hai.</li>
+<li>Registers CPU ke andar ki chhoti "jeb" jaisi hai — bahut tezz, bahut kam jagah.</li>
+<li>CPU jo bhi ABHI kaam kar raha hai, usko jeb (register) mein rakhta hai.</li>
+</ul>
+</div>
+
+<h3><code>rax</code> — "Accumulator"</h3>
+<div class="analogy-box"><b>Analogy:</b> Calculator ka display-screen — zyadatar HISAAB yahin, FINAL ANSWER bhi yahin.</div>
+<div class="step-box"><div class="step-label">Verify — real use</div>
+<ul><li>Function <code>login(user,pass)</code> return karta hai <code>1</code> (success) ya <code>0</code> (fail) → function khatam hone se pehle <code>mov eax, 1</code> ya <code>mov eax, 0</code> dikhega.</li>
+<li>Caller isi <code>eax</code> ko check karega decide karne ke liye "login pass hua ya nahi" — real-world login-bypass bugs aksar isi check ke LOGIC mein galti hoti hai.</li></ul>
+</div>
+
+<h3><code>rbx</code> — "Base" (callee-saved)</h3>
+<div class="analogy-box"><b>Analogy:</b> Ek drawer jo tu kisi doosre kamre (function) mein jaane se pehle apne jaisa hi WAPAS rakhna promise karta hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><ul><li>Agar function andar <code>rbx</code> use karta hai, shuru mein <code>push rbx</code>, end mein <code>pop rbx</code> dikhega — taaki caller ki value na bigde.</li></ul></div>
+
+<h3><code>rcx</code> — "Counter"</h3>
+<div class="analogy-box"><b>Analogy:</b> Gym-reps ginne wala counter — purane <code>loop</code>/<code>rep</code> instructions automatically isi ko use karte the.</div>
+<div class="step-box"><div class="step-label">Verify (function-call mein)</div><ul><li><code>func(a,b,c,d)</code> call hua to 4th-argument (<code>d</code>) <code>rcx</code> mein milega.</li></ul></div>
+
+<h3><code>rdx</code> — "Data"</h3>
+<div class="analogy-box"><b>Analogy:</b> Multiply/divide jaisi BADI operations mein "extra space" ka kaam karta hai — result ka upper-half yahan.</div>
+<div class="step-box"><div class="step-label">Verify (function-call mein)</div><ul><li>3rd argument <code>rdx</code> mein milta hai — jaise <code>memcpy(dest, src, SIZE)</code> mein <code>SIZE</code> (3rd-arg) call se pehle <code>edx</code>/<code>rdx</code> mein load hota dikhega.</li></ul></div>
+
+<h3><code>rsi</code> — "Source Index"</h3>
+<div class="analogy-box"><b>Analogy:</b> Jab data EK jagah se DOOSRI copy ho raha ho (<code>memcpy</code>-jaisa), <code>rsi</code> hamesha "SOURCE" ko point karta hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><ul><li><code>memcpy(dest, src, n)</code> call hogi to <code>src</code> (2nd-arg, aur naam se bhi "source") <code>rsi</code> mein jaata hai.</li></ul></div>
+
+<h3><code>rdi</code> — "Destination Index"</h3>
+<div class="analogy-box"><b>Analogy:</b> <code>rsi</code> ka jodidar — jahan data COPY HO RAHA hai, wo <code>rdi</code> mein. 1st function-argument bhi yahi register leta hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><ul><li><code>memcpy(dest, src, n)</code> mein <code>dest</code> (1st-arg) <code>rdi</code> mein jaayega.</li></ul></div>
+
+<h3><code>rbp</code> — "Base Pointer" 🔴</h3>
+<div class="analogy-box"><b>Analogy:</b> Ghar ka MAIN-GATE, jo function ke andar kabhi nahi hilta. Local-variables isi gate se "itne kadam peeche" ke hisaab se refer hote hai.</div>
+<div class="step-box"><div class="step-label">Verify</div><ul><li>Prologue mein <code>mov rbp, rsp</code> — is point ke baad poore function mein <code>rbp</code> change NAHI hota, chahe andar kitni bhi push/pop ho.</li></ul></div>
+
+<h3><code>rsp</code> — "Stack Pointer" 🔴</h3>
+<div class="analogy-box"><b>Analogy:</b> Plates ke dhere ka SABSE UPAR wala plate kahan hai, uski marking.</div>
+<div class="step-box"><div class="step-label">Verify</div><ul><li><code>rsp = 0x7ffd1000</code>, <code>push rax</code> (8 bytes) → <code>rsp = 0x7ffd0ff8</code> (stack NEECHE badhta hai).</li></ul></div>
+
+<h3><code>rip</code> — "Instruction Pointer" 🔴🔴</h3>
+<div class="analogy-box"><b>Analogy:</b> Kitaab padhte waqt teri ungli jis line pe hai — "abhi main yahan padh raha hoon."</div>
+<div class="step-box"><div class="step-label">Verify</div>
+<ul><li>Har normal instruction ke baad <code>rip</code> khud-ba-khud agli-line pe badh jaata hai.</li>
+<li><code>jmp</code>/<code>call</code>/<code>ret</code> <code>rip</code> ko SEEDHA kisi aur jagah "teleport" kara deti hai.</li>
+<li><b>Exploit mein crash ke time hum GDB se yahi check karte hai — agar <code>rip</code> tera injected pattern ban jaaye, poora control-flow hijack ho chuka.</b></li></ul>
+</div>
+
+<h3><code>r8</code>-<code>r15</code> — extra registers (64-bit ke saath naye aaye)</h3>
+<div class="analogy-box"><b>Analogy:</b> Purane 8 kaafi nahi the, 64-bit CPU mein 8 NAYE add kiye — seedha number se naam.</div>
+<div class="step-box"><div class="step-label">Verify</div><ul><li>5th-argument <code>r8</code>, 6th-argument <code>r9</code> mein milega. <code>r10</code>-<code>r15</code> general-purpose.</li></ul></div>
+
+<h3>🟡 <code>xmm0</code>-<code>xmm15</code> — floating-point/vector registers</h3>
+<div class="analogy-box"><b>Analogy:</b> Integer-registers (<code>rax</code> waghera) sirf WHOLE-NUMBERS handle karte hai. Decimal-numbers (float/double) ke liye CPU ke paas ALAG, chhota "section" hai — <code>xmm</code> registers.</div>
+<ul>
+<li>Function ko float/double argument diya ho (<code>rdi/rsi</code> mein nahi), to wo <code>xmm0, xmm1...</code> mein jaata hai.</li>
+<li>🔴 <b>Exploit-dev se ek IMPORTANT connection:</b> variadic functions (jaise <code>printf</code>) call karne se PEHLE, <code>al</code> register mein batana padta hai "kitne xmm-registers use kiye" — ye <code>mov al, 0</code> jaisi line <code>printf@plt</code> se pehle dikhegi. Agar ye setup bigad jaaye (jaise ret2libc mein stack-alignment galat ho), andar <code>movaps</code> instruction crash kar sakti hai — yahi wajah hai ret2libc mein "16-byte stack alignment" zaroori hoti hai.</li>
+</ul>
+
+<h3>🔴 Ek hi register, alag "size" mein</h3>
+<div class="scroll-x">
+<table>
+<tr><th>64-bit</th><th>32-bit</th><th>16-bit</th><th>8-bit</th></tr>
+<tr><td><code>rax</code></td><td><code>eax</code></td><td><code>ax</code></td><td><code>al</code></td></tr>
+<tr><td><code>rdi</code></td><td><code>edi</code></td><td><code>di</code></td><td><code>dil</code></td></tr>
+</table>
+</div>
+<div class="step-box">
+<div class="step-label">Verify (A=65 jaisa reverse-check)</div>
+<p>Agar <code>rax = 0x00000000_12345678</code>:</p>
+<ul>
+<li><code>eax</code> dekhega — <code>0x12345678</code> (neeche wale 32-bit)</li>
+<li><code>ax</code> dekhega — <code>0x5678</code></li>
+<li><code>al</code> dekhega — <code>0x78</code></li>
+</ul>
+</div>
+<div class="attack-box">
+<b>🎯 Trap:</b>
+<ul><li><code>eax</code> (32-bit) mein likhne se poora <code>rax</code> ke upper-bits automatically 0 ho jaate hai.</li>
+<li>Par <code>al</code> (8-bit) mein likhne se upper-bits CHHUTE nahi jaate — purani garbage reh jaati hai. Disassembly padhte waqt chhoti <code>mov al,X</code> dekh ke pura register "clean" mat maan lena.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 3 ============ -->
+<details class="card" id="addressing">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>3. Memory Addressing Modes (SIB + RIP-relative sahit)</span></summary>
+<div class="inner">
+
+<ul><li>Instructions ko data chahiye hota hai — wo data KAHAN se aa raha hai, uske modes. Ye purani file se ZYADA complete hai — real binaries mein SIB aur RIP-relative bahut common hai.</li></ul>
+
+<h3>1. Immediate — "seedha ye number"</h3>
+<div class="codebox"><pre>mov eax, 5</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Koi tujhe seedha "5" bolta hai — kahin se fetch nahi karna.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax</code> pehle kuch bhi tha → is instruction ke baad SEEDHA <code>eax=5</code>. Koi memory-access nahi, sabse FAST mode.</p></div>
+
+<h3>2. Register — "jeb se jeb mein"</h3>
+<div class="codebox"><pre>mov eax, ebx</pre></div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>ebx=42</code> → <code>mov eax,ebx</code> ke baad <code>eax=42</code>, <code>ebx</code> apni 42 wahi rakhega (copy, move nahi).</p></div>
+
+<h3>3. 🔴 Memory (register-indirect) — "register mein ADDRESS hai"</h3>
+<div class="codebox"><pre>mov eax, [rbx]</pre></div>
+<div class="analogy-box"><b>Analogy:</b> <code>rbx</code> mein ghar-ka-pata likha hai, <code>[ ]</code> ka matlab "us pate pe jaake, saaman utha lao."</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>rbx=0x404050</code> (address), wahan value <code>7</code> stored → <code>mov eax,[rbx]</code> ke baad <code>eax=7</code>.</p></div>
+
+<h3>4. 🔴 Base+Offset — "fixed reference se itne bytes"</h3>
+<div class="codebox"><pre>mov eax, [rbp-0x18]</pre></div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>rbp=0x7ffd1000</code> → <code>[rbp-0x18]</code> = address <code>0x7ffd0fe8</code>.</p></div>
+<div class="step-box">
+<div class="step-label">🔴 Seedha OFFSET-calculation se judta hai</div>
+<div class="codebox"><pre>mov [rbp-0x118], al      ; buffer ka pehla byte yahan store
+...
+mov [rbp-0x8], rax       ; saved return-value / local variable</pre></div>
+<p>📌 <code>0x118 - 0x8 = 0x110</code> (272 decimal) — yahi tera buffer-se-target OFFSET hai, bina source-code dekhe.</p>
+</div>
+
+<h3>5. 🔴 SIB — Scale-Index-Base (ARRAY-access ka real pattern)</h3>
+<div class="codebox"><pre>mov eax, [rax + rdx*4]</pre></div>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Ek building (<code>rax</code> = building ka gate-address). Har FLAT 4-size ka hai (<code>*4</code>). Tujhe <code>rdx</code>-wan flat chahiye.</li>
+<li>Ye EXACTLY C ka <code>array[index]</code> hai, jab array ke elements 4-bytes (jaise <code>int</code>) ke ho — compiler ye pattern automatically generate karta hai.</li></ul>
+</div>
+<div class="step-box"><div class="step-label">Verify</div>
+<ul><li><code>rax = 0x404000</code> (array ka start), <code>rdx = 3</code> (index) → effective address = <code>0x404000 + 3*4 = 0x40400C</code> — yahi 4th element (index 3) ka address hai.</li>
+<li>📌 <code>*1, *2, *4, *8</code> — yahi 4 valid "scale" values hai (element ka size 1/2/4/8 bytes ho sakta hai — <code>char/short/int/pointer</code>).</li></ul>
+</div>
+<div class="attack-box"><b>🎯 Attack-angle:</b> Agar <code>rdx</code> (index) attacker-controlled hai aur koi bounds-check (upper limit) missing hai, ye classic <b>out-of-bounds array read/write</b> hai — real-world mein browsers/kernels ke bahut saare CVEs isi SIB-pattern ke "unchecked index" se aate hai.</div>
+
+<h3>6. 🔴🔴 RIP-relative — modern binaries (PIE) mein SABSE common, purani file mein MISSING tha</h3>
+<div class="codebox"><pre>lea rax, [rip + 0x2ed9]</pre></div>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Kisi ko address batane ke 2 tareeke — "ghar number 42" (fixed/absolute) ya "yahan se 10 ghar aage" (relative, tere abhi ke position se).</li>
+<li>2020+ ke zyadatar binaries <b>PIE (Position Independent Executable)</b> hote hai (default-on gcc mein) — matlab binary HAR BAAR load hone pe ek RANDOM memory-address pe rakha jaata hai (ASLR). Isliye koi bhi FIXED/absolute-address disassembly mein likhna possible hi nahi — compiler isiliye "yahan se itne aage" (RIP-relative) style use karta hai, jo chaahe binary kahin bhi load ho, hamesha sahi rahegi.</li></ul>
+</div>
+<div class="step-box"><div class="step-label">Verify</div>
+<ul><li>Agar is instruction ka <code>rip</code> (agli-instruction-ka-address) <code>0x401005</code> hai → effective target = <code>0x401005 + 0x2ed9 = 0x403EDE</code>.</li>
+<li>📌 GDB/objdump aksar khud hi comment mein ye calculate karke dikha dete hai: <code># 0x403ede</code> — tujhe manual calculate karne ki zaroorat kam hi padegi, par samajhna zaroori hai ye kya REPRESENT karta hai.</li></ul>
+</div>
+<div class="real-box"><b>🌍 Real-world:</b> Ye pattern ek <code>global_variable</code> ya <code>string constant</code> access karte waqt HAMESHA dikhega modern (PIE) Linux binaries mein — jaise <code>strcpy(buf, "error: bad input")</code> jaisi line mein, "error: bad input" string ka address RIP-relative <code>lea</code> se hi aata hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 4 ============ -->
+<details class="card" id="movlea">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>4. mov vs lea</span></summary>
+<div class="inner">
+
+<ul><li>Dono dikhte similar, bilkul ALAG kaam karte hai — ye fark na samjho to pura disassembly galat padhoge.</li></ul>
+
+<h4>mov — VALUE copy karta hai</h4>
+<div class="codebox"><pre>mov eax, [rbp-0x18]</pre></div>
+<p>📌 "address pe JO VALUE hai, wahi utha ke <code>eax</code> mein daal do."</p>
+
+<h4>lea — ADDRESS copy karta hai (value nahi)</h4>
+<div class="codebox"><pre>lea rax, [rbp-0x18]</pre></div>
+<p>📌 "address khud utha ke <code>rax</code> mein daal do — value touch mat karo."</p>
+
+<div class="step-box">
+<div class="step-label">Verify — side-by-side</div>
+<p><code>rbp-0x18</code> pe value <code>99</code>, address khud <code>0x7ffd1230</code>:</p>
+<ul>
+<li><code>mov eax, [rbp-0x18]</code> → <code>eax = 99</code></li>
+<li><code>lea rax, [rbp-0x18]</code> → <code>rax = 0x7ffd1230</code></li>
+</ul>
+</div>
+
+<div class="attack-box">
+<b>🎯 Attack-angle:</b>
+<ul><li>Jab bhi code ek buffer ka "address" kisi function ko pass karta hai (jaise <code>recv(sock, buf, ...)</code> mein <code>buf</code> ka address), <code>lea</code> hi wo address uthata hai.</li>
+<li>Isko dhoondke tu seedha pata laga sakta hai "ye local buffer kahan start hota hai" — ROP/overflow-planning mein directly kaam aata hai.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 5 ============ -->
+<details class="card" id="arith">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>5. Arithmetic & Logic + <code>test</code></span></summary>
+<div class="inner">
+
+<h3><code>add</code></h3>
+<div class="codebox"><pre>add eax, 5</pre></div>
+<div class="analogy-box"><b>Analogy:</b> Calculator-display pe jo hai, uspe 5 jod do, wahi display pe wapas. C ka <code>x += 5</code>.</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax=10</code> → <code>eax=15</code>. Reverse-check: <code>15-5=10</code> ✅</p></div>
+
+<h3><code>sub</code></h3>
+<div class="codebox"><pre>sub eax, 5</pre></div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax=10</code> → <code>eax=5</code>. Reverse-check: <code>5+5=10</code> ✅</p></div>
+<div class="note-box">🔴 <b>Zaroori:</b> <code>sub rsp, 0x120</code> function-prologue mein dikhti hai — ye BUFFER-SIZE calculate karne ka clue hai.</div>
+
+<h3><code>inc</code> / <code>dec</code></h3>
+<div class="codebox"><pre>inc eax    ; eax = eax + 1
+dec eax    ; eax = eax - 1</pre></div>
+<div class="step-box"><div class="step-label">Verify</div><p>Loop mein <code>rdx=0</code> se shuru, har iteration <code>inc rdx</code> → <code>0,1,2,3...</code> — kisi bhi copy-loop (array-fill, string-copy) mein common.</p></div>
+
+<h3><code>imul</code> — multiply (signed)</h3>
+<div class="codebox"><pre>imul eax, ebx</pre></div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>eax=4,ebx=3</code> → <code>eax=12</code>. Reverse-check: <code>12/3=4</code> ✅</p></div>
+<div class="attack-box"><b>🎯 Real-world attack-angle:</b> <code>imul</code> yahi wo instruction hai jo <b>integer-overflow bugs</b> mein dikhta hai — jaise <code>malloc(count * size)</code> call se pehle <code>imul</code> hota hai. Agar <code>count</code> attacker-controlled hai aur bahut bada bheja jaaye, multiply ka result 32/64-bit se BAHAR chala jaata hai (wrap-around), aur asal mein ALLOCATE hua buffer CHHOTA ban jaata hai — phir code wahi "bada size" maan ke usmein likhta hai → heap-overflow. Ye pattern (allocation-size integer-overflow) kai real CVEs mein mila hai.</div>
+
+<h3><code>and</code> / <code>or</code> / <code>xor</code> / <code>not</code> — bitwise</h3>
+<div class="codebox"><pre>and eax, 0xFF    ; sirf neeche wale 8 bits rakho (masking)
+xor eax, eax     ; eax ko 0 bana do</pre></div>
+<div class="step-box">
+<div class="step-label">Verify — real pattern</div>
+<p><code>xor eax, eax</code> — <code>77 XOR 77</code> — har bit khud-ke-saath XOR hoke 0 → <code>eax=0</code>. 📌 Ye pattern dikhe to samajh "bas variable ko 0 kar raha hai."</p>
+</div>
+<div class="attack-box"><b>🎯 Attack-angle:</b> Shellcode mein <code>mov eax,0</code> (jisme <code>0x00</code> null-bytes hote) ki jagah <code>xor eax,eax</code> (koi null-byte nahi) use hota hai — kyunki C-strings/network-parsing null-byte pe RUK jaate hai, isliye shellcode mein null-byte hona HI exploit todd sakta hai.</div>
+
+<h3>🔴 <code>test</code> — purani file mein MISSING, EXTREMELY common real-world pattern</h3>
+<div class="codebox"><pre>test rax, rax
+je   null_check_failed</pre></div>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> <code>test a,a</code> andar se <code>a AND a</code> karta hai (result discard, sirf FLAGS set) — EXACTLY <code>cmp</code> jaisa hi "sirf dekho, mat badlo" behavior, par <code>AND</code> use karke.</li>
+<li><code>test rax, rax</code> ka SABSE COMMON real-world use: <b>"kya rax 0/NULL hai?"</b> check karna — kyunki koi bhi number apne-aap se AND hoke agar 0 hai to 0 hi rahega (ZF set hoga), warna nahi.</li></ul>
+</div>
+<div class="step-box"><div class="step-label">Verify</div><p><code>rax=0</code> → <code>test rax,rax</code> → ZF=1 → <code>je</code> jump HOGA. <code>rax=0x404000</code> (koi valid pointer) → ZF=0 → jump NAHI hoga.</p></div>
+<div class="real-box"><b>🌍 Real-world:</b> Ye EXACT pattern <code>malloc()</code> ke return-value check mein, ya kisi function-pointer call se PEHLE "NULL hai kya" check mein hamesha dikhta hai. 📌 <b>Agar ye pattern function-pointer-call (<code>call rax</code>) se PEHLE MISSING ho, matlab koi NULL-pointer-dereference ya attacker-controlled-pointer-hijack bug ho sakta hai — tera agle "Logic" section mein ye hi dhundhna seekhenge.</b></div>
+
+</div>
+</details>
+
+<!-- ============ 6 ============ -->
+<details class="card" id="flags">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>6. Flags + cmp + conditional jumps</span></summary>
+<div class="inner">
+
+<ul><li>CPU ek chhota special register rakhta hai — <b>FLAGS/EFLAGS</b> — jisme pichhli operation ka "result-status" record hota hai. Conditional-jumps ka base yahi hai.</li></ul>
+
+<h3>Important flags</h3>
+<ul>
+<li><b>ZF (Zero Flag)</b> — pichla result 0 tha</li>
+<li><b>SF (Sign Flag)</b> — result negative tha</li>
+<li><b>CF (Carry Flag)</b> — unsigned overflow hua</li>
+<li><b>OF (Overflow Flag)</b> — signed overflow hua</li>
+</ul>
+
+<h3><code>cmp</code> — compare (subtract karke, result discard, sirf flags)</h3>
+<div class="codebox"><pre>cmp eax, 10</pre></div>
+<p>📌 Andar <code>eax - 10</code> karta hai, store nahi karta — bas "equal? bada? chhota?" flags set.</p>
+
+<h3>Conditional jumps</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Instruction</th><th>Jump kab</th><th>C-jaisa</th></tr>
+<tr><td><code>je</code>/<code>jz</code></td><td>equal/zero (ZF=1)</td><td><code>if (x==y)</code></td></tr>
+<tr><td><code>jne</code>/<code>jnz</code></td><td>equal NAHI tha</td><td><code>if (x!=y)</code></td></tr>
+<tr><td><code>jg</code></td><td>bada tha (signed)</td><td><code>if (x&gt;y)</code></td></tr>
+<tr><td><code>jl</code></td><td>chhota tha (signed)</td><td><code>if (x&lt;y)</code></td></tr>
+<tr><td><code>ja</code>/<code>jb</code></td><td>bada/chhota (UNSIGNED version)</td><td>unsigned compares</td></tr>
+<tr><td><code>jge</code>/<code>jle</code></td><td>bada-ya-equal / chhota-ya-equal</td><td><code>if(x&gt;=y)</code>/<code>if(x&lt;=y)</code></td></tr>
+<tr><td><code>jmp</code></td><td>UNCONDITIONAL</td><td>bina condition ke goto</td></tr>
+</table>
+</div>
+<div class="attack-box">
+<b>🎯 🔴 Yahan EK naya, real-world-critical attack-angle:</b>
+<ul><li><code>jl</code>/<code>jg</code> SIGNED compare hai, <code>jb</code>/<code>ja</code> UNSIGNED compare hai — same bytes, do ALAG result de sakte hai.</li>
+<li>Agar code ek length/size-variable ko SIGNED maan ke <code>jl</code> use karta hai, par asal mein wo value NEGATIVE (ya bahut bada unsigned) ho sakti hai — attacker ek negative-length bhej ke bounds-check ko BYPASS kar sakta hai, kyunki "negative < MAX" hamesha true hota hai signed-compare mein.</li>
+<li>Ye "signed/unsigned confusion" real-world CVEs ki ek POORI category hai — isi ka naam hai <b>integer-signedness bug</b>.</li></ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">Poora example — real if-statement</div>
+<p>C-logic: <code>if (len &gt;= 256) { reject(); }</code></p>
+<div class="codebox"><pre>cmp DWORD PTR [rbp-0x4], 256
+jl  skip_reject
+call reject
+skip_reject:</pre></div>
+<p>📌 Reverse-check: <code>len=300</code> → <code>300-256=44</code> (positive) → "300&gt;=256" true → <code>jl</code> false → jump NAHI → <code>call reject</code> chalta hai ✅</p>
+</div>
+
+<div class="attack-box">
+<b>🎯 Attack-angle — sabse important realization:</b>
+<ul><li>Jab bounds-check MISSING hota hai, matlab wahan <code>cmp</code>+conditional-jump wala PATTERN hi NAHI hota, loop seedha copy karta jaata hai bina rukey.</li>
+<li>"Missing cmp/jump before a copy-loop" hi tera bug-detection ka PEHLA signal hai.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 7 ============ -->
+<details class="card" id="strings">
+<summary><span><span class="badge b-yellow">🟡 BASIC AWARENESS</span>7. String/repeat instructions (naya — purani file mein miss tha)</span></summary>
+<div class="inner">
+
+<ul><li>Compiler-optimized real binaries mein <code>memcpy</code>/<code>memset</code>/<code>strlen</code> jaisi cheezein kabhi loop se nahi, ek "repeat" instruction se bhi dikh sakti hai — ye na pehchaano to confuse ho jaate ho ki "ye copy-loop kahan hai."</li></ul>
+
+<h3><code>rep movsb</code> — "loop automatically, CPU khud karega"</h3>
+<div class="codebox"><pre>mov rcx, 0x20      ; kitni baar (counter)
+rep movsb          ; [rsi] se [rdi] mein 1-byte copy karo, rcx baar repeat karo</pre></div>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Tune ek robot ko bola "ye 32 cheezein, ek-ek karke USE DABBE se WAHAN DABBE mein rakh do" — robot khud gin-gin ke, khud-ba-khud karta rahega, tujhe loop manually likhne ki zaroorat nahi.</li>
+<li><code>movsb</code> = "move string byte" — <code>rsi</code> (source) se <code>rdi</code> (destination) ek byte copy, dono automatically +1 ho jaate hai. <code>rep</code> prefix isko <code>rcx</code> baar repeat karwata hai.</li></ul>
+</div>
+<div class="step-box"><div class="step-label">Verify</div>
+<ul><li>Ye bilkul <code>memcpy(rdi, rsi, rcx)</code> jaisa hi result deta hai.</li>
+<li>Compiler kabhi manual-loop likhta hai, kabhi ye hardware-optimized "rep" version — DONO same kaam karte hai, bas disassembly mein ALAG dikhte hai.</li></ul>
+</div>
+
+<h3><code>rep stosb</code> — memset-jaisa (fill with constant)</h3>
+<div class="codebox"><pre>mov al, 0
+mov rcx, 0x100
+rep stosb          ; [rdi] pe al (0) likho, rcx baar repeat, rdi++</pre></div>
+<p>📌 Ye <code>memset(rdi, 0, 0x100)</code> jaisa hi hai — buffer ko zero se bhar raha hai.</p>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> Agar <code>rep movsb</code>/<code>rep stosb</code> se PEHLE wala <code>rcx</code> (kitni baar repeat) attacker-controlled hai aur usme koi upper-limit-check missing hai — EXACT wahi "missing bounds-check" bug hai jo manual-loop mein hota, bas is baar ek-single-instruction mein chhupa hai, isliye scan karte waqt ise MISS mat karna.</div>
+
+</div>
+</details>
+
+<!-- ============ 8 ============ -->
+<details class="card" id="stack">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>8. Stack mechanics + prologue/epilogue</span></summary>
+<div class="inner">
+
+<div class="analogy-box"><b>Analogy:</b> Stack ek plates ka dhera hai — sirf UPAR se rakh (push), sirf UPAR se utha (pop) sakte ho. Stack neeche (chhote address) ki taraf badhta hai jab push karte ho.</div>
+
+<h3><code>push</code> / <code>pop</code></h3>
+<div class="codebox"><pre>push rax     ; rax stack-top pe, rsp ghata do
+pop  rbx     ; stack-top se value utha ke rbx mein, rsp badha do</pre></div>
+
+<h3>🔴 Function Prologue</h3>
+<div class="codebox"><pre>push rbp          ; purana rbp bacha ke rakho
+mov  rbp, rsp     ; naya fixed-reference-point
+sub  rsp, 0x120   ; local-variables ke liye jagah (0x120 bytes)</pre></div>
+<p>📌 Yahi <code>endbr64 / push rbp / mov rbp,rsp</code> pattern stripped-binary mein function-boundaries pehchanne ke liye use hota hai.</p>
+
+<h3>Function Epilogue</h3>
+<div class="codebox"><pre>leave             ; mov rsp,rbp phir pop rbp
+ret               ; stack se address utha ke, wahan jump karo</pre></div>
+
+<div class="step-box">
+<div class="step-label">🔴 `ret` — exploit-dev ka HEART</div>
+<ul><li><code>ret</code> literally "stack ke top se ek address utha ke, wahan CPU ko jump kara do" karta hai.</li>
+<li>Function-call ke time, <code>call</code> khud apna "return address" stack pe push karta hai — <code>ret</code> usi ko wapas utha ke use karta hai.</li></ul>
+<div class="attack-box"><b>🎯 Classic stack-overflow ka core:</b> Agar koi overflow us "return-address" ko OVERWRITE kar de, <code>ret</code> chalte hi CPU attacker-ke-diye address pe jump kar dega — full control-flow hijack.</div>
+</div>
+
+<div class="note-box"><b>🔴 Stack-alignment (16-byte) — real-world requirement, purani file mein missing:</b>
+<ul><li><code>call</code> instruction se THEEK pehle, <code>rsp</code> ka 16-se-divisible hona EXPECT hota hai (x86-64 ABI ka rule).</li>
+<li>Kyun matter karta hai: kuch libc-functions (jaise <code>printf</code>, jo andar <code>movaps</code> instruction use karte hai xmm-registers ke saath) is alignment pe depend karte hai — misaligned hone par ye instruction crash kar deti hai.</li>
+<li>Isiliye ROP-chain banate waqt kabhi-kabhi ek EXTRA <code>ret</code>-gadget (jo kuch nahi karta, bas stack 8-bytes aur hila deta hai) jodna padta hai — sirf alignment theek karne ke liye.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 9 ============ -->
+<details class="card" id="calling">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>9. Calling Convention</span></summary>
+<div class="inner">
+
+<div class="analogy-box"><b>Analogy:</b> Restaurant mein order dene ka FIXED tareeka — "pehle table-number, phir kitne log, phir veg/non-veg" — har waiter isi FIXED order mein sunta hai. x86-64 Linux (System V ABI) mein function-arguments ka bhi EXACT ye hi fixed order hai.</div>
+
+<div class="scroll-x">
+<table>
+<tr><th>Argument</th><th>Register</th></tr>
+<tr><td>1st</td><td><code>rdi</code></td></tr>
+<tr><td>2nd</td><td><code>rsi</code></td></tr>
+<tr><td>3rd</td><td><code>rdx</code></td></tr>
+<tr><td>4th</td><td><code>rcx</code></td></tr>
+<tr><td>5th</td><td><code>r8</code></td></tr>
+<tr><td>6th</td><td><code>r9</code></td></tr>
+<tr><td>7th+</td><td>Stack pe (rare)</td></tr>
+</table>
+</div>
+
+<div class="step-box">
+<div class="step-label">Verify — real-world call padhna, argument-by-argument</div>
+<p>Real-world function: <code>recv(sockfd, buffer, sizeof(buffer), 0)</code></p>
+<div class="codebox"><pre>mov  edi, [rbp-0x4]      ; 1st arg = sockfd
+lea  rsi, [rbp-0x218]    ; 2nd arg = buffer (ADDRESS, isliye lea)
+mov  edx, 512            ; 3rd arg = size
+mov  ecx, 0              ; 4th arg = flags
+call recv@plt</pre></div>
+<ul>
+<li><code>mov edi,[rbp-0x4]</code> — <code>sockfd</code> local-var se uthaya, 1st-slot (<code>rdi</code>) mein.</li>
+<li><code>lea rsi,[rbp-0x218]</code> — <code>buffer</code> ka ADDRESS (value nahi), 2nd-slot (<code>rsi</code>) mein.</li>
+<li><code>mov edx,512</code> — 3rd-argument fixed-number, 3rd-slot (<code>rdx</code>) mein.</li>
+<li><code>mov ecx,0</code> — 4th-argument fixed <code>0</code>, 4th-slot (<code>rcx</code>) mein.</li>
+<li><code>call recv@plt</code> — asli call, saare arguments load hone ke BAAD.</li>
+</ul>
+<p>📌 Har argument EXACT order mein register mein load ho raha hai, call se THEEK pehle — ye pattern hamesha isi tarah dikhega, kisi bhi function mein.</p>
+</div>
+
+<div class="note-box"><b>Return value:</b> hamesha <code>rax</code> mein milta hai call ke turant baad.</div>
+
+<div class="real-box"><b>🌍 🟡 Variadic functions (jaise <code>printf</code>) — ek EXTRA rule:</b>
+<ul><li>Fixed-argument-count functions ke alawa, kuch functions (<code>printf</code>, <code>sprintf</code>) ki argument-GINTI khud PATA nahi hoti compile-time pe.</li>
+<li>In functions ko call karne se PEHLE, <code>al</code> register mein batana padta hai "kitne xmm-registers use kiye" (<code>mov al,0</code> agar koi float-arg nahi).</li>
+<li>🔴 <b>Attack-angle:</b> <code>printf(user_input)</code> jaisa call (jahan attacker ka DIRECT diya hua text format-string bank jaata hai, "%s" jaisa ek fixed-format-string NAHI) — ye classic <b>format-string bug</b> hai, jo canary/PIE leak aur arbitrary-write dono kar sakta hai.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 10 ============ -->
+<details class="card" id="pltgot">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>10. PLT/GOT — assembly-level dynamic linking (naya)</span></summary>
+<div class="inner">
+
+<ul><li>Tune <code>ctf-pwn-masterflow.html</code> mein RELRO/GOT-overwrite CONCEPT seekha tha — yahan uska ASSEMBLY-level mechanism dekhte hai, taaki disassembly mein khud pehchaan sake.</li></ul>
+
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Socho binary ek chhota office hai jo <code>printf</code> jaisे bade kaam ke liye EK ALAG department (libc, shared-library) ko call karta hai. Office ke andar har bada-department ka "FORWARDING ADDRESS" ek register/phone-book (GOT — Global Offset Table) mein likha hai. Office ke andar jo "reception" hai jahan se wo FORWARDING ADDRESS check karke aage bhejte hai, uska naam hai PLT (Procedure Linkage Table).</li></ul>
+</div>
+
+<div class="codebox"><pre>call printf@plt                  ; "asli printf ko call karo"
+; @plt ANDAR jaake ye karta hai:
+jmp [rip + GOT_OFFSET_of_printf] ; GOT se asli address padho, wahan jump karo</pre></div>
+
+<ul>
+<li><code>call printf@plt</code> seedha asli <code>printf</code> ko call NAHI karta — pehle PLT (ek chhota "reception-stub") pe jaata hai.</li>
+<li>PLT andar ek <code>jmp [GOT-entry]</code> karta hai — GOT mein jo bhi address likha hai, wahi asli call hota hai.</li>
+<li>Pehli baar call hone pe, GOT mein address "khaali/placeholder" hota hai — dynamic-linker usi waqt asli address resolve karke GOT mein BHAR deta hai (<b>lazy binding</b>). Agli baar seedha us resolved-address pe jump ho jaata hai.</li>
+</ul>
+
+<div class="step-box"><div class="step-label">Verify (RELRO se connection)</div>
+<ul><li><b>Partial RELRO</b> (default): GOT <b>WRITABLE</b> rehta hai poore runtime mein — koi bhi corrupted-pointer/overflow isko overwrite kar sakta hai.</li>
+<li><b>Full RELRO</b>: program start hote hi SAARE GOT-entries resolve karke, GOT ko READ-ONLY bana diya jaata hai — ab overwrite IMPOSSIBLE.</li></ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle — GOT-overwrite:</b> Agar kahin bhi code mein attacker ek ARBITRARY-WRITE primitive deta hai (format-string bug, ya heap-corruption), aur Partial-RELRO hai — attacker <code>printf</code>-jaisi kisi common-function ke GOT-entry ko apne shellcode/<code>system()</code>-address se overwrite kar sakta hai. Agli baar jab program <code>printf(...)</code> call karega, wo GOT se address uthayega — jo ab attacker ka diya hua hai — bina kisi overflow/ret-address-corruption ke bhi control mil jaata hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 11 ============ -->
+<details class="card" id="syscalls">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>11. Syscalls directly (<code>syscall</code> instruction) — shellcode ki JAAN</span></summary>
+<div class="inner">
+
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Normal program (C-code) OS se "request" karne ke liye libc-functions (jaise <code>printf</code>, <code>read</code>) use karta hai — ye libc ANDAR se, ek LOWER-LEVEL "direct order" OS ko bhejta hai, jisko <b>syscall</b> kehte hai.</li>
+<li>Shellcode mein hum LIBC bhi use nahi kar sakte (kyunki shellcode ek standalone, chhota, self-contained chunk hai) — isliye hume DIRECT syscall karna padta hai, bina kisi function ke.</li></ul>
+</div>
+
+<h3>Syscall-calling convention (Linux x86-64 ka APNA, function-call se ALAG)</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Slot</th><th>Register</th></tr>
+<tr><td>Syscall-number</td><td><code>rax</code></td></tr>
+<tr><td>1st argument</td><td><code>rdi</code></td></tr>
+<tr><td>2nd argument</td><td><code>rsi</code></td></tr>
+<tr><td>3rd argument</td><td><code>rdx</code></td></tr>
+<tr><td>Instruction jo asal call karta hai</td><td><code>syscall</code></td></tr>
+</table>
+</div>
+<div class="note-box">📌 Pehle-3-arguments same register (<code>rdi,rsi,rdx</code>) jo normal function-call mein the — bas 4th-argument se aage thoda farak hota hai (<code>r10</code> use hota hai <code>rcx</code> ki jagah) — kyunki <code>syscall</code> instruction khud <code>rcx</code> ko internally use kar leta hai.</div>
+
+<h3>Common syscall-numbers (jo shellcode mein baar-baar aayenge)</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Syscall</th><th>Number (rax)</th><th>Kaam</th></tr>
+<tr><td><code>read</code></td><td>0</td><td>Data padho</td></tr>
+<tr><td><code>write</code></td><td>1</td><td>Data likho/bhejo</td></tr>
+<tr><td><code>execve</code></td><td>59</td><td>Naya program chalao (shell-spawn ka core)</td></tr>
+<tr><td><code>exit</code></td><td>60</td><td>Program khatam karo</td></tr>
+</table>
+</div>
+
+<div class="step-box"><div class="step-label">Verify — ek chhota real trace</div>
+<p>C-equivalent: <code>write(1, "hi", 2);</code></p>
+<div class="codebox"><pre>mov rax, 1        ; syscall-number: write
+mov rdi, 1        ; 1st arg: fd=1 (stdout)
+lea rsi, [rip+msg]; 2nd arg: buffer-address
+mov rdx, 2        ; 3rd arg: length
+syscall           ; OS ko direct order</pre></div>
+<p>📌 Koi <code>printf@plt</code> nahi, koi libc nahi — seedha CPU se OS ko order diya.</p>
+</div>
+
+<div class="real-box"><b>🌍 Real-world:</b> Linux kernel-exploitation aur shellcode-level sab kuch is SAME syscall-table pe based hai — EternalBlue jaisa Windows-exploit bhi (apna alag syscall-equivalent "NT API" ke saath) isi concept pe chalta hai: "network-bug se control lo → direct OS se shell maango."</div>
+
+</div>
+</details>
+
+<!-- ============ 12 ============ -->
+<details class="card" id="funcptr">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>12. Function-pointers / vtables</span></summary>
+<div class="inner">
+
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Normal function-call jaise ek FIXED address pe chitthi bhejna — pata hamesha WAHI hai. Function-pointer-call jaise "jo address is dabbe mein likha hai, wahan chitthi bhejo" — dabbe ki VALUE badal sakti hai, isliye destination bhi badal sakta hai.</li></ul>
+</div>
+
+<h3>Direct call (normal, fixed)</h3>
+<div class="codebox"><pre>call 0x401200      ; hamesha WAHI function</pre></div>
+
+<h3>🔴 Indirect call (function-pointer, runtime-decided)</h3>
+<div class="codebox"><pre>mov  rax, [rbp-0x8]   ; ek pointer load kiya (jahan se, VARIABLE hai)
+call rax               ; usi pointer ko CALL kiya</pre></div>
+<ul><li><code>call [register]</code> — kaunsa function call hoga ye RUNTIME pe decide hota hai, kisi variable/pointer ki CURRENT value se.</li></ul>
+
+<div class="step-box"><div class="step-label">Verify</div>
+<ul><li><code>[rbp-0x8]</code> mein abhi <code>on_error</code> function ka address <code>0x401500</code> stored hai → <code>call rax</code> uss function ko call karega.</li>
+<li>Agar koi bug se ye slot overwrite ho jaaye attacker-diye-address se, <code>call rax</code> AB WAHAN jump karega.</li></ul>
+</div>
+
+<div class="real-box">
+<b>🌍 Real-world — C++ vtables (🟡 basic awareness):</b>
+<ul><li>C++ mein jab koi class <code>virtual</code> function use karti hai, compiler ek "vtable" (function-pointer-array) banata hai.</li>
+<li>Object ke andar ek hidden pointer hota hai jo is vtable ko point karta hai — real method-call assembly mein <code>mov rax, [object_ptr]</code> (vtable-pointer lo) phir <code>call [rax + offset]</code> (vtable ke andar se function-pointer lo, call karo) jaisa dikhta hai.</li>
+<li>Browsers/complex-software mein bahut saare famous RCE-bugs (<b>vtable/type-confusion bugs</b>) isi double-indirection ko corrupt karke milte hai.</li></ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> Har jagah <code>call [register]</code> ya <code>call [register+offset]</code> dikhe (fixed-address call NAHI), wahan NOTE kar lo — ye ek potential control-flow-hijack TARGET hai agar us memory-location ko kisi bug se corrupt kiya ja sake.</div>
+
+</div>
+</details>
+
+<!-- ============ 13 ============ -->
+<details class="card" id="pie">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>13. PIE binaries aur RIP-relative addressing (deep-dive, naya)</span></summary>
+<div class="inner">
+
+<ul>
+<li>Real-world mein AAJKAL (gcc 6+ default se) har Linux binary <b>PIE</b> hoti hai — matlab chalte waqt binary ka base-address RANDOM hota hai (ASLR ke saath milke).</li>
+<li>Isiliye disassembly mein koi bhi FIXED/absolute address (jaise purani file ka <code>0x4012e4</code>) "non-PIE" (purana-style) binary ka example tha. Real-world binary mein har internal-reference RIP-relative dikhega.</li>
+</ul>
+
+<div class="step-box"><div class="step-label">Verify — non-PIE vs PIE, side-by-side</div>
+<div class="codebox"><pre>; Non-PIE (fixed address, purani-style, -no-pie flag se banta hai):
+call 0x4012e4
+
+; PIE (real-world default, RIP-relative):
+call [rip + 0x2fbc]     ; ya: lea rax, [rip+0x2fbc]; call rax</pre></div>
+<ul><li>Dono "same function" ko call kar rahe hai — bas PIE-wala tareeka "chahe binary kahin bhi load ho, sahi rahega" wala hai.</li></ul>
+</div>
+
+<div class="attack-box">
+<b>🎯 Attack-angle — exploit-dev pe seedha impact:</b>
+<ul><li>Non-PIE binary mein, tu <code>nm</code>/<code>objdump</code> se seedha FIXED address nikal ke, hardcode kar sakta hai apne exploit mein (jaisa purani file ka example tha).</li>
+<li>PIE binary mein, HAR baar program chalega, saara binary RANDOM base pe hoga — koi bhi fixed address hardcode karna FAIL karega.</li>
+<li>Isiliye PIE-binary exploit karne ke liye pehle <b>info-leak</b> (koi ek address "leak" karna) zaroori hota hai — jisse poore binary ka ACTUAL-base calculate kiya jaa sake (jo tune <code>ctf-pwn-masterflow.html</code> ke Branch-D mein already dekha tha). Ye wahi "PIE bypass" hai, ab tujhe ASSEMBLY-level pata hai WHY ye zaroori hai.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 14 ============ -->
+<details class="card" id="trace1">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>14. Real-world trace #1 — classic stack-overflow pattern</span></summary>
+<div class="inner">
+
+<div class="real-box"><b>🌍 Real-world context:</b> Ye pattern 1988 ke Morris-Worm (fingerd ka <code>gets()</code> bug) se lekar aaj tak hazaro real CVEs mein repeat hua hai — IoT-devices, routers, legacy-servers — jahan bhi <code>strcpy</code>/<code>gets</code>/<code>sprintf</code> bina length-check ke use hota hai.</div>
+
+<p>Realistic C-equivalent (jaisa real bugs mein hota hai):</p>
+<div class="codebox"><pre>void handle_login(char *username) {
+    char local_buf[64];
+    strcpy(local_buf, username);   // koi length-check NAHI
+    printf("Welcome %s\n", local_buf);
+}</pre></div>
+
+<p>Disassembly-pattern (realistic, PIE-style):</p>
+<div class="codebox"><pre>handle_login:
+  push rbp
+  mov  rbp, rsp
+  sub  rsp, 0x50          ; local_buf[64] ke liye jagah (padding sahit)
+  mov  [rbp-0x58], rdi    ; username argument save kiya
+  mov  rax, [rbp-0x58]    ; username wapas uthaya
+  mov  rsi, rax           ; 2nd-arg (source) = username
+  lea  rdi, [rbp-0x50]    ; 1st-arg (dest) = local_buf address
+  call strcpy@plt         ; <-- koi cmp/length-check iske PEHLE NAHI hai
+  ...
+  leave
+  ret</pre></div>
+
+<div class="trace">
+<b>Line-by-line:</b><br>
+<b>Prologue:</b> <code>sub rsp,0x50</code> se pata chala buffer ~0x50(80)-bytes jagah le raha hai.<br>
+<b>Argument-setup:</b> <code>lea rdi,[rbp-0x50]</code> — destination = local_buf (ADDRESS, <code>lea</code> se).<br>
+<b><code>mov rsi,rax</code></b> — source = attacker-controlled <code>username</code>.<br>
+<b><code>call strcpy@plt</code></b> — koi SIZE-ARGUMENT hi nahi liya strcpy ne (strcpy ka design hi aisa hai — khud size NAHI leta).
+</div>
+
+<div class="step-box"><div class="step-label">🔴 Bug kaise PEHCHANA (pattern-matching)</div>
+<ul><li><code>call strcpy@plt</code> dikha — turant RED-FLAG, kyunki <code>strcpy</code> KABHI size-check nahi karta (design-level limitation hai, <code>strncpy</code> alag hoti).</li>
+<li>Uske UPAR koi <code>cmp</code> + conditional-jump (length vs buffer-size) dhoonda — NAHI mila.</li>
+<li>Matlab: agar <code>username</code> 64-bytes se LAMBA diya jaaye, saved-rbp aur return-address donon overwrite ho sakte hai.</li></ul>
+</div>
+
+<div class="attack-box"><b>🎯 Offset calculate (bina source dekhe, sirf is disassembly se):</b> <code>sub rsp,0x50</code> (80 bytes allocated) + <code>mov [rbp-0x58],rdi</code> (ek extra 8-byte slot bhi hai argument-save ke liye, buffer SE PEHLE) → buffer khud start hota hai <code>rbp-0x50</code> se → saved-RBP <code>rbp+0</code> pe, return-address <code>rbp+8</code> pe → OFFSET = <code>0x50 (buffer) + 8 (saved rbp) = 88 bytes</code> return-address tak.</div>
+
+</div>
+</details>
+
+<!-- ============ 15 ============ -->
+<details class="card" id="trace2">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>15. Real-world trace #2 — Heartbleed-style over-read (CVE-2014-0160 pattern)</span></summary>
+<div class="inner">
+
+<div class="real-box"><b>🌍 Real-world context:</b> OpenSSL ka famous <b>Heartbleed</b> bug (2014) — TLS "heartbeat" message mein attacker apni marzi ka "length" bhejta tha, server bina verify kiye utni hi length "echo" kar deta tha — jitni memory attacker maange, utni server ki RAM se LEAK ho jaati thi (passwords, private-keys sab).</div>
+
+<p>Simplified realistic C-equivalent:</p>
+<div class="codebox"><pre>void heartbeat_reply(char *payload, int claimed_len) {
+    char response[2048];
+    memcpy(response, payload, claimed_len);  // claimed_len ATTACKER deta hai!
+    send_response(response, claimed_len);
+}</pre></div>
+
+<p>Disassembly-pattern:</p>
+<div class="codebox"><pre>heartbeat_reply:
+  push rbp
+  mov  rbp, rsp
+  sub  rsp, 0x810
+  mov  [rbp-0x818], rdi     ; payload-pointer save
+  mov  [rbp-0x81c], esi     ; claimed_len save (ATTACKER-CONTROLLED)
+  mov  edx, [rbp-0x81c]     ; 3rd-arg(size) = claimed_len -- SEEDHA, bina check
+  mov  rax, [rbp-0x818]
+  mov  rsi, rax             ; 2nd-arg(source) = payload
+  lea  rdi, [rbp-0x810]     ; 1st-arg(dest) = response buffer
+  call memcpy@plt
+  ...</pre></div>
+
+<div class="step-box"><div class="step-label">🔴 Bug kaise PEHCHANA</div>
+<ul><li><code>mov edx, [rbp-0x81c]</code> — <code>memcpy</code> ka 3rd-argument (size) seedha ek LOCAL-VARIABLE se aa raha hai, jo khud <code>esi</code> (function-argument, ATTACKER-SE aaya) se save hua tha.</li>
+<li>Upar koi <code>cmp [rbp-0x81c], 2048</code> jaisi line DHOONDI — nahi mili.</li>
+<li>Matlab: <code>claimed_len</code> buffer ke ACTUAL-size (2048) se bada ho sakta hai, aur <code>memcpy</code> wahi "bada" size use karega — server ki APNI memory (<code>response</code> buffer ke AAGE ka data) read hoke, response mein attacker ko WAPAS chali jaayegi.</li></ul>
+</div>
+
+<div class="attack-box"><b>🎯 Ye STACK-overflow se DIFFERENT CLASS ka bug hai — "over-READ" (info-leak), na ki "over-WRITE" (control-hijack):</b>
+<ul><li>Dono ka ROOT-CAUSE SAME hai: "size jo COPY-function ko di gayi, wo kisi bounds-check se verify nahi hui."</li>
+<li>Par IMPACT alag — yahan attacker ko SERVER ki memory WAPAS milti hai (read), stack-overflow mein attacker SERVER ki memory ko OVERWRITE karta hai (write). Yahi fark samajhna zaroori hai — same root-pattern, 2 alag directions.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 16 ============ -->
+<details class="card" id="trace3">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>16. Real-world trace #3 — Sudo Baron Samedit-style heap overflow (CVE-2021-3156 pattern)</span></summary>
+<div class="inner">
+
+<div class="real-box"><b>🌍 Real-world context:</b> <b>CVE-2021-3156 ("Baron Samedit")</b> — <code>sudo</code> mein ek heap-based buffer-overflow, command-line argument parsing mein. Agar command END mein ek backslash (<code>\</code>) tha aur buffer KHAALI tha, sudo ek chhota buffer-allocate karta tha, PAR us CHHOTE-buffer mein bada input likh deta tha. Lagbhag har major Linux-distro affected thi — real-world mein ek ANGELE jaisa innocent-dikhne-wala edge-case, poore system pe root-access de deta tha.</div>
+
+<p>Simplified realistic pattern:</p>
+<div class="codebox"><pre>char *buf;
+int len = strlen(user_arg);
+if (special_char_at_end(user_arg)) {
+    len--;                       // length ek kam kar diya (edge-case handling)
+}
+buf = malloc(len + 1);           // CHHOTA allocate hua (len ab galat hai)
+strcpy(buf, user_arg);           // PAR poora ORIGINAL user_arg copy kiya</pre></div>
+
+<p>Disassembly-pattern:</p>
+<div class="codebox"><pre>call strlen@plt            ; eax = asli length
+mov  [rbp-0x14], eax       ; len save kiya
+; ... special_char check ke baad ...
+dec  DWORD PTR [rbp-0x14]  ; len-- (edge-case "fix", par yahi BUG hai)
+mov  eax, [rbp-0x14]
+add  eax, 1
+mov  edi, eax              ; malloc(len+1) -- CHHOTA size
+call malloc@plt
+mov  [rbp-0x8], rax        ; buf = result
+mov  rdx, [rbp-0x18]       ; original (POORA) user_arg wapas
+mov  rax, [rbp-0x8]
+mov  rsi, rdx              ; source = ORIGINAL full-length arg
+mov  rdi, rax              ; dest = CHHOTA buf
+call strcpy@plt            ; <- mismatch: allocate chhota hua, copy pura hua</pre></div>
+
+<div class="step-box"><div class="step-label">🔴 Bug kaise PEHCHANA — ye purle 2 traces se ALAG, SUBTLE hai</div>
+<ul><li>Yahan <code>strcpy@plt</code> se PEHLE EK <code>malloc@plt</code> bhi hai — matlab ye <b>HEAP</b>-overflow hai, STACK-overflow (trace-1) nahi.</li>
+<li>Individual lines mein kuch bhi "galat" nahi dikhta — har instruction apni jagah sahi hai.</li>
+<li>Asli bug <code>dec [rbp-0x14]</code> (length-adjustment) aur BAAD mein <code>strcpy</code> mein use hui length ke BEECH ka MISMATCH hai — allocate kiya gaya size ek "edge-case-adjusted" chhota <code>len</code> se hua, par <code>strcpy</code> ne original/pura data copy kiya.</li>
+<li>📌 <b>Yahi wajah hai is CLASS ke bugs (logic/size-mismatch) ko sirf "dangerous-function dhoondo" (jaisa <code>strcpy</code> grep karna) se nahi pakad sakte — tujhe DONO jagah (allocate-size aur copy-size) COMPARE karni padti hai.</b></li></ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle — "size mismatch between allocate and copy":</b> Jab bhi <code>malloc(X)</code> ke baad koi copy-function (<code>strcpy/memcpy/strcat</code>) <code>X</code> SE ALAG/BADI length ke saath dikhe — turant suspect karo. Ye heap-overflow ki sabse COMMON real-world root-cause hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 17 ============ -->
+<details class="card" id="shellcode">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>17. WRITING assembly — shellcode (20% ka part)</span></summary>
+<div class="inner">
+
+<ul>
+<li>Ab tak sab READING thi — ab thoda WRITING, jaisa tune bola "80% reading, 20% writing."</li>
+<li><b>Shellcode</b> = raw machine-code bytes jo attacker INJECT karta hai, jo (jab NX/DEP OFF ho) seedha CPU execute kar leta hai, bina kisi C-compiler/OS-loader ke.</li>
+</ul>
+
+<h3>🔴 Shellcode ke 3 GOLDEN-RULES (jo normal C-program pe apply nahi hote)</h3>
+<ul>
+<li><b>No NULL bytes (<code>0x00</code>):</b> Agar injection ek C-string function (<code>strcpy</code>, user-input-parsing) se ho rahi hai, <code>0x00</code> milte hi copy RUK jaayegi — poora shellcode TRANSFER hi nahi hoga.</li>
+<li><b>Position-Independent:</b> Shellcode ko pata NAHI hota wo memory mein KAHAN land karega (ASLR ki wajah se) — isliye wo KABHI absolute-address use nahi karta, sirf relative-jumps/calls.</li>
+<li><b>Self-contained:</b> Koi libc nahi, koi import nahi — sab kuch DIRECT syscalls se (jo abhi Section 11 mein seekha).</li>
+</ul>
+
+<h3>Step-by-step — classic <code>execve("/bin/sh", NULL, NULL)</code> shellcode banate hai</h3>
+
+<div class="step-box">
+<div class="step-label">Goal (C-equivalent)</div>
+<p><code>execve("/bin/sh", NULL, NULL);</code> — syscall-number <b>59</b>, arguments: <code>rdi</code>="/bin/sh"-ka-address, <code>rsi</code>=0 (NULL), <code>rdx</code>=0 (NULL)</p>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 1 — "/bin/sh" string KAHAN se laayein (koi fixed-data-section nahi hota shellcode mein)</div>
+<div class="codebox"><pre>jmp short call_part      ; pehle niche "data" ke address ko istring_part se "pull" karenge
+back_here:
+  pop rdi                ; stack se "/bin/sh" ka ADDRESS khud utha lo
+  ; ... age ke steps yahan aayenge ...
+  jmp short end
+
+call_part:
+  call back_here         ; call khud apna return-address (= agli line ka address =
+                          ;   jahan "/bin/sh" string hai) STACK PE PUSH kar deta hai!
+  db "/bin/sh", 0
+end:</pre></div>
+<div class="analogy-box">
+<ul><li><b>Analogy — "call-pop trick" (ye shellcode-writing ka SABSE famous trick hai):</b> Tune ek dost ko khat bheja "mujhe wapas mil" (<code>call</code>) — khat ke PEECHE automatically "mujhe is JAGAH se bheja gaya tha" likha hota hai (return-address). Agar tu us khat ke TURANT BAAD apni asli "/bin/sh" string rakh de, to <code>call</code> ka pushed-return-address hi AUTOMATICALLY us string ka address ban jaata hai — koi fixed-address hardcode karne ki zaroorat NAHI padi (position-independent rehta hai).</li></ul>
+</div>
+<div class="step-box"><div class="step-label">Verify</div>
+<ul><li><code>call back_here</code> chalte hi, CPU stack pe "agli-instruction-ka-address" (jo <code>db "/bin/sh"</code> wali line hai) push kar deta hai, phir <code>back_here</code> pe jump karta hai.</li>
+<li>Wahan <code>pop rdi</code> se wahi pushed-address (= "/bin/sh" string ka address) seedha <code>rdi</code> mein aa jaata hai — EXACTLY jahan <code>execve</code> ko 1st-argument chahiye.</li></ul>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 2 — rsi aur rdx ko 0 (NULL) karna, BINA null-bytes likhe</div>
+<div class="codebox"><pre>xor rsi, rsi      ; rsi = 0  (mov rsi,0 likhte to bytes mein 0x00 aate, xor mein nahi)
+xor rdx, rdx      ; rdx = 0</pre></div>
+<p>📌 Yahi Section-5 ka <code>xor reg,reg</code> trick hai — ab tujhe pata hai ye shellcode mein KYUN itna zaroori hai: "0 banana hai, par null-byte NAHI likhna" — <code>xor</code> yahi deta hai.</p>
+</div>
+
+<div class="step-box">
+<div class="step-label">Step 3 — Syscall-number set karke call karna</div>
+<div class="codebox"><pre>xor rax, rax
+mov al, 59      ; al (chhota 8-bit, 1-byte wala) use kiya -- 'mov eax,59' se zyada bytes lagte, aur null-bytes bhi aa sakte
+syscall</pre></div>
+<p>📌 <code>mov al,59</code> use kiya na ki <code>mov eax,59</code> — chhota register use karna shellcode mein SIZE-optimization ke liye bhi common hai (jagah kam honi, jaise buffer chhota ho).</p>
+</div>
+
+<div class="step-box">
+<div class="step-label">Poora shellcode, jod ke</div>
+<div class="codebox"><pre>jmp short call_part
+back_here:
+  pop rdi
+  xor rsi, rsi
+  xor rdx, rdx
+  xor rax, rax
+  mov al, 59
+  syscall
+call_part:
+  call back_here
+  db "/bin/sh", 0</pre></div>
+</div>
+
+<div class="attack-box">
+<b>🎯 Attack-angle — real-world connection:</b>
+<ul><li>Ye shellcode TABHI kaam karega jab <b>NX/DEP OFF</b> ho (jo tune <code>ctf-pwn-masterflow.html</code>'s Branch-A mein dekha tha) — kyunki stack/heap ko "EXECUTE" permission chahiye apna khud ka code chalane ke liye.</li>
+<li>Modern real-world software mein NX zyadatar ON hota hai — isliye real exploits mein shellcode se zyada <b>ROP/ret2libc</b> (jahan EXISTING code, naya-nahi, use hota hai) chalta hai. Shellcode-writing ka skill abhi bhi zaroori hai (CTF-easy-mode, embedded/IoT-devices jahan NX kabhi OFF hota hai, aur concept samajhne ke liye), par real-world mein iska use NARROWER hai — isiliye ye "20%" hi hai, 80% nahi.</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 18 ============ -->
+<details class="card" id="logic">
+<summary><span><span class="badge b-red">🔴🔴 SABSE IMPORTANT</span>18. LOGIC — UNKNOWN bug kaise dhundhu (systematic method)</span></summary>
+<div class="inner">
+
+<ul><li>Ab tak jo traces dikhaye (14,15,16), un sabme mujhe PEHLE SE PATA tha bug kahan hai. Real-world mein, kisi NAYE/unknown binary pe, tujhe ye KHUD nikalna hoga. Yahan ek SYSTEMATIC checklist hai — jo bhi naya binary mile, isi order mein follow karna.</li></ul>
+
+<div class="logic-box">
+<b>🔵 STEP A — Saare "dangerous entry-points" list banao (recon-level)</b>
+<ul>
+<li><code>nm</code>/strings se dhoondo: <code>strcpy, strcat, sprintf, gets, memcpy, malloc, free, recv, read, scanf</code> jaisi calls kahan-kahan use hui hai.</li>
+<li>Ye tera "suspect-list" hai — har ek ko baad mein individually check karna hai.</li>
+</ul>
+</div>
+
+<div class="logic-box">
+<b>🔵 STEP B — Har copy/write-type-call (<code>strcpy/memcpy/rep movsb</code>) ke 10-15 lines UPAR dekho</b>
+<ul>
+<li>Sawaal: "kya yahan koi <code>cmp</code> + conditional-jump hai jo length ko kisi MAX-value se compare karta hai?"</li>
+<li>Agar NAHI mila → ye ek STRONG candidate hai (jaisa trace-1 mein dikhaya).</li>
+<li>Agar mila → check karo ye check "sahi direction" mein hai (jaisa Section-6 mein "signed vs unsigned jl/jb" discuss kiya — kabhi check HOTA hai, par GALAT type ka hota hai, bypass ho jaata hai).</li>
+</ul>
+</div>
+
+<div class="logic-box">
+<b>🔵 STEP C — Har <code>malloc</code>-call ke paas, SIZE-calculation dekho</b>
+<ul>
+<li>Sawaal: "kya ye size kisi <code>imul</code>/<code>add</code> se calculate ho rahi hai jisme attacker-controlled values hai, BINA overflow-check ke?" (Section-5 ka <code>imul</code>-attack-angle)</li>
+<li>Sawaal: "jo size <code>malloc</code> ko di, WAHI size baad mein copy-function mein bhi use hui? Ya DO ALAG variables hai (jaisa trace-3 mein tha)?"</li>
+</ul>
+</div>
+
+<div class="logic-box">
+<b>🔵 STEP D — Har <code>free()</code>-call ke BAAD, us pointer ka AGE USE dhoondo (Use-After-Free)</b>
+<ul>
+<li>Sawaal: "<code>free(ptr)</code> ke baad, kya code kahin <code>ptr</code> ko DOBARA read/write/call karta hai, bina usko NULL set kiye?"</li>
+<li>Pattern: <code>call free@plt</code> ke THODI der baad (kabhi-kabhi ek ALAG function mein bhi) wahi stack/heap-slot se pointer firse load hota dikhega.</li>
+<li>Agar <code>free</code> ke baad <code>mov [ptr_slot], 0</code> (NULL-set) MISSING hai → UAF ka candidate.</li>
+</ul>
+</div>
+
+<div class="logic-box">
+<b>🔵 STEP E — Har <code>call [register]</code> (indirect-call, Section-12) ke UPAR dekho</b>
+<ul>
+<li>Sawaal: "ye register/pointer KAHAN se load hua? Kya wo location kisi tarah attacker-input se reach ho sakti hai (overflow, UAF, format-string)?"</li>
+<li>Sawaal: "koi <code>test reg,reg</code> + <code>je</code> (NULL-check, Section-5) iske pehle hai ya missing hai?"</li>
+</ul>
+</div>
+
+<div class="logic-box">
+<b>🔵 STEP F — DATA-FLOW trace karo: "attacker-input kahan se ANDAR aaya, kahan tak PAHUNCHA"</b>
+<ul>
+<li>Entry-point dhoondo: <code>recv/read/scanf/argv</code> — ye jahan bhi value LIYA, usko "TAINTED" (attacker-controlled) maano.</li>
+<li>Us variable (register/stack-slot) ko AAGE follow karo — kis-kis function mein pass hua, kahan kisi SIZE/INDEX/LENGTH ki jagah use hua.</li>
+<li>Jahan bhi TAINTED-value ek copy/malloc/array-index/function-pointer mein pahunche BINA kisi validation ke beech mein — WAHI tera bug hai.</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">📌 Ye hi process hai, condensed ek flowchart mein</div>
+<div class="codebox"><pre>1. Dangerous-calls list banao (strcpy/memcpy/malloc/free/recv/call-reg)
+2. Har call ke liye: UPAR dekho -- validation hai ya nahi?
+3. Validation hai -- sahi TYPE ka hai (signed/unsigned sahi)? sahi VALUE compare ho rahi?
+4. Do related operations (malloc-size vs copy-size) -- DONO SAME value use kar rahe?
+5. free() ke baad -- pointer REUSE to nahi ho raha bina null-check?
+6. Jo bhi "NAHI" answer aaya upar -- wahi tera candidate-bug hai
+7. Ab is specific location pe FOCUS karke trigger-input craft karo, crash karwao, confirm karo</pre></div>
+</div>
+
+<div class="note-box">🔴 <b>Important mindset:</b> Tujhe POORA binary ek-saath "samajhna" nahi hai — tujhe sirf in 6 PATTERNS ko tezz se SCAN karna seekhna hai. Real researchers bhi poora binary line-by-line nahi padhte — wo yehi checklist, fuzzer ke crashes ke saath combine karke, TARGETED jagah pe deep-dive karte hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 19 ============ -->
+<details class="card" id="attack">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>19. Attack-angle MEGA section — har pattern ek jagah</span></summary>
+<div class="inner">
+
+<ul><li>Section-18 ka "process" tha — ye uska "REFERENCE-LIST" hai, har pattern alag-alag, taaki jab disassembly mein dikhe, turant naam/class pata ho.</li></ul>
+
+<h3>1. Missing bounds-check before copy-loop (Stack-overflow)</h3>
+<div class="codebox"><pre>mov  [rax+rdx*1], cl
+inc  rdx
+cmp  rdx, rcx          ; <- ye line hoti to safe hota
+jl   loop_start</pre></div>
+<p>📌 Agar <code>cmp</code>+jump MISSING → unbounded loop → classic stack/heap overflow (trace-1 jaisa).</p>
+
+<h3>2. Function-pointer / vtable overwrite</h3>
+<div class="codebox"><pre>mov  rax, [rbp-0x8]
+call rax</pre></div>
+<p>📌 Control-flow runtime-decided hai — corruptible target.</p>
+
+<h3>3. Integer truncation/sign-extension</h3>
+<div class="codebox"><pre>movsx eax, byte ptr [rbp-0x1]</pre></div>
+<p>📌 Chhota signed-type bade-operation mein — negative-number se size-checks bypass.</p>
+
+<h3>4. Integer-overflow in allocation-size (naya)</h3>
+<div class="codebox"><pre>imul eax, ecx      ; count * size, overflow-check NAHI
+mov  edi, eax
+call malloc@plt</pre></div>
+<p>📌 Bada count/size se wraparound → chhota allocation → baad mein overflow (Section-5).</p>
+
+<h3>5. Size-mismatch between malloc aur copy (naya, trace-3 jaisa)</h3>
+<div class="codebox"><pre>call malloc@plt      ; size X se allocate
+...
+call strcpy@plt       ; par Y (X se bada) length copy ho rahi</pre></div>
+<p>📌 DO ALAG size-variables, tulna karna zaroori.</p>
+
+<h3>6. Use-After-Free (naya)</h3>
+<div class="codebox"><pre>call free@plt
+...                    ; koi NULL-set missing
+mov rax, [rbp-0x8]     ; WAHI (ab-dangling) pointer firse load
+call rax               ; ya mov [rax], val -- freed-memory pe likha/call hua</pre></div>
+<p>📌 <code>free</code> ke baad same pointer ka reuse, bina null-check.</p>
+
+<h3>7. Double-free (naya)</h3>
+<div class="codebox"><pre>call free@plt   ; pehli baar
+...
+call free@plt   ; WAHI pointer, DOBARA free -- heap-allocator ka internal state corrupt ho sakta hai</pre></div>
+
+<h3>8. Format-string bug (naya)</h3>
+<div class="codebox"><pre>mov rdi, [rbp-0x8]   ; attacker-controlled buffer SEEDHA
+call printf@plt       ; "%s" jaisa koi fixed-format-string NAHI diya gaya</pre></div>
+<p>📌 <code>printf(buf)</code> jaisa direct-call — <code>printf("%s", buf)</code> hota to safe hota.</p>
+
+<h3>9. Unchecked return-value (naya)</h3>
+<div class="codebox"><pre>call malloc@plt
+; koi test rax,rax + je/jz missing yahan
+mov [rax], 0           ; agar malloc NULL (0) return kare (out-of-memory), ye crash/NULL-deref hai</pre></div>
+
+<h3>10. Signed/unsigned comparison confusion (Section-6 wala, repeat for reference)</h3>
+<div class="codebox"><pre>cmp eax, 256
+jl  safe_path          ; SIGNED jump -- negative-length false-safe ban jaata hai</pre></div>
+<p>📌 <code>jl</code> ki jagah <code>jb</code> (unsigned) hona chahiye tha agar length genuinely kabhi-negative nahi ho sakti.</p>
+
+<div class="note-box">🔴 Ye 10 patterns hi real-world memory-corruption bugs ka LAGBHAG POORA spectrum cover karte hai. Jo bhi naya binary mile, Section-18 ka process + ye 10-pattern-list — yehi tera "scanning tool-kit" hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 20 ============ -->
+<details class="card" id="cheat">
+<summary><span><span class="badge b-white">⚪ QUICK-REFERENCE</span>20. Cheat-sheet</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Instruction</th><th>Matlab (ek line mein)</th></tr>
+<tr><td><code>mov a, b</code></td><td>b ki VALUE copy karo a mein</td></tr>
+<tr><td><code>lea a, [b]</code></td><td>b ka ADDRESS copy karo a mein</td></tr>
+<tr><td><code>[rax+rdx*4]</code></td><td>SIB — array[index] jaisa</td></tr>
+<tr><td><code>[rip+0xN]</code></td><td>RIP-relative — PIE-binary ka reference</td></tr>
+<tr><td><code>push a</code> / <code>pop a</code></td><td>Stack pe rakho / stack se utha lo</td></tr>
+<tr><td><code>call f</code></td><td>Function f call (return-address push)</td></tr>
+<tr><td><code>ret</code></td><td>Stack se address utha ke jump</td></tr>
+<tr><td><code>cmp a,b</code> / <code>test a,a</code></td><td>Compare / zero-check, sirf flags</td></tr>
+<tr><td><code>je/jne/jg/jl/ja/jb</code></td><td>Conditional jump (jl/jg signed, ja/jb unsigned)</td></tr>
+<tr><td><code>jmp</code></td><td>Unconditional jump</td></tr>
+<tr><td><code>add/sub/imul</code></td><td>Arithmetic</td></tr>
+<tr><td><code>and/or/xor/not</code></td><td>Bitwise</td></tr>
+<tr><td><code>rep movsb/stosb</code></td><td>Automatic copy/fill-loop (memcpy/memset-jaisa)</td></tr>
+<tr><td><code>[rbp-0xN]</code></td><td>Local variable</td></tr>
+<tr><td><code>rdi,rsi,rdx,rcx,r8,r9</code></td><td>1st-6th function arguments</td></tr>
+<tr><td><code>rax</code></td><td>Return value / syscall-number</td></tr>
+<tr><td><code>syscall</code></td><td>Direct OS-request (shellcode ka core)</td></tr>
+<tr><td><code>call f@plt</code></td><td>Dynamic-library call (GOT se asli address)</td></tr>
+<tr><td><code>call [reg]</code></td><td>Function-pointer/vtable call</td></tr>
+<tr><td><code>rip</code></td><td>Next-instruction pointer — exploit ka ultimate goal</td></tr>
+</table>
+</div>
+
+</div>
+</details>
+
+</body>
+</html>
