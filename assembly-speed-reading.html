@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Assembly — Fast & Deep Reading (Researcher Workflow)</title>
+<style>
+:root{
+  --bg:#15102b; --bg2:#1c1640; --card:#201a44; --border:#352a66;
+  --text:#e8e4ff; --dim:#a79bd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c; --cat5:#4fc3ff;
+}
+*{box-sizing:border-box}
+body{
+  background:linear-gradient(180deg,#15102b,#0f0c22 40%,#15102b);
+  color:var(--text); font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  margin:0; padding:20px; line-height:1.68;
+}
+h1{
+  font-size:2em; text-align:center;
+  background:linear-gradient(90deg,var(--cat1),var(--cat2),var(--cat3));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-bottom:4px;
+}
+.subtitle{text-align:center;color:var(--dim);margin-bottom:24px;font-size:1.03em}
+.toc{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 22px; max-width:960px; margin:0 auto 30px auto}
+.toc h2{margin-top:0;color:var(--cat4)}
+.toc ol{padding-left:20px; columns:2; gap:20px}
+.toc a{color:var(--cat2); text-decoration:none; font-size:.95em}
+.toc a:hover{text-decoration:underline}
+.card{background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:960px; margin:0 auto 22px auto; padding:0; overflow:hidden}
+.card summary{cursor:pointer; padding:16px 20px; font-size:1.15em; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; background:var(--bg2); gap:10px; flex-wrap:wrap}
+.card summary::-webkit-details-marker{display:none}
+.card summary:after{content:"+"; font-size:1.4em; color:var(--dim)}
+.card[open] summary:after{content:"\2212"}
+.card .inner{padding:20px 22px}
+.badge{font-size:0.62em; font-weight:700; padding:3px 10px; border-radius:20px; margin-right:10px; white-space:nowrap}
+.b-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1)}
+.b-yellow{background:rgba(255,201,60,.18); color:var(--cat4); border:1px solid var(--cat4)}
+.b-white{background:rgba(168,160,220,.15); color:var(--dim); border:1px solid var(--dim)}
+h3{color:var(--cat2); border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:28px}
+h4{color:var(--cat4); margin-top:20px}
+ul{padding-left:22px; margin:8px 0}
+li{margin:5px 0}
+.analogy-box{background:rgba(179,136,255,.1); border-left:4px solid var(--cat2); padding:12px 16px; border-radius:8px; margin:14px 0}
+.analogy-box b{color:var(--cat2)}
+.attack-box{background:rgba(255,85,119,.1); border-left:4px solid var(--cat1); padding:12px 16px; border-radius:8px; margin:14px 0}
+.attack-box b{color:var(--cat1)}
+.note-box{background:rgba(57,255,158,.08); border-left:4px solid var(--cat3); padding:12px 16px; border-radius:8px; margin:14px 0}
+.note-box b{color:var(--cat3)}
+.logic-box{background:rgba(79,195,255,.08); border-left:4px solid var(--cat5); padding:12px 16px; border-radius:8px; margin:14px 0}
+.logic-box b{color:var(--cat5)}
+.real-box{background:rgba(255,201,60,.08); border-left:4px solid var(--cat4); padding:12px 16px; border-radius:8px; margin:14px 0}
+.real-box b{color:var(--cat4)}
+.step-box{border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:16px 0; background:rgba(255,255,255,.02)}
+.step-label{color:var(--cat2); font-weight:700; font-size:0.85em; text-transform:uppercase; letter-spacing:0.05em}
+.codebox{position:relative; margin:10px 0}
+pre{background:#0d0a1f; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:0.87em; color:#c9f7d8; margin:10px 0; white-space:pre}
+.scroll-x{overflow-x:auto; margin:14px 0}
+table{border-collapse:collapse; width:100%; min-width:460px}
+th,td{border:1px solid var(--border); padding:8px 12px; text-align:left; font-size:0.9em}
+th{background:var(--bg2); color:var(--cat4)}
+tr:nth-child(even){background:rgba(255,255,255,.02)}
+code{background:rgba(179,136,255,.12); padding:1px 6px; border-radius:5px; color:#c9b8ff; font-size:0.92em}
+.legend{max-width:960px;margin:0 auto 24px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;color:var(--dim);font-size:.9em;text-align:center}
+.timer{display:inline-block;background:var(--bg2);color:var(--cat4);border:1px solid var(--cat4);border-radius:8px;padding:2px 10px;font-weight:700;font-size:.85em;margin-right:8px}
+</style>
+</head>
+<body>
+
+<h1>🕵️ Assembly — Fast & Deep Reading (Researcher Workflow)</h1>
+<p class="subtitle">Ye file <code>assembly-mastery.html</code> ka SEQUEL hai — wahan "instructions ka MATLAB" seekha, yahan "kisi bhi binary ko FAST, par phir bhi DEEP padhne ka PROCESS" seekhega — jaisa real zero-day hunters karte hai</p>
+<div class="legend">🔴 = must master &nbsp;·&nbsp; 🟡 = basic awareness &nbsp;·&nbsp; ⚪ = skip for now</div>
+
+<div class="toc">
+<h2>📑 Index</h2>
+<ol>
+<li><a href="#why">1. Kyun "poora line-by-line padhna" GALAT approach hai</a></li>
+<li><a href="#layers">2. Core framework — 4-LAYER reading model</a></li>
+<li><a href="#layer0">3. Layer-0 — Recon-skim (2-5 min)</a></li>
+<li><a href="#layer1">4. Layer-1 — Structural-skim, per-function (shape dekho, line nahi)</a></li>
+<li><a href="#layer2">5. Layer-2 — Candidate-selection (kiska deep-dive zaroori hai)</a></li>
+<li><a href="#layer3">6. Layer-3 — Micro-trace (SIRF shortlisted region pe)</a></li>
+<li><a href="#decompiler">7. Decompiler-first technique — Ghidra ko "fast-draft" ki tarah use karna</a></li>
+<li><a href="#strings">8. String/XREF-driven target-finding (sabse FAST shortcut)</a></li>
+<li><a href="#boilerplate">9. "Boilerplate" pehchaan ke SKIP karna — speed ka asli source</a></li>
+<li><a href="#dualtrack">10. 🔴🔴 Attack-POV overlay — DUAL-TRACK reading (padhna + hunting EK SAATH)</a></li>
+<li><a href="#oab">11. 🔴🔴 Attacker-sawaal GENERATE kaise kare — O-A-B method (complete)</a></li>
+<li><a href="#worked">12. Poora TIMED worked-example — stopwatch ke saath</a></li>
+<li><a href="#tools">13. Speed-tools/shortcuts (Ghidra + objdump)</a></li>
+<li><a href="#traps">14. Fast jaane ke common TRAPS aur self-check</a></li>
+<li><a href="#domains">15. 🔴🔴 REAL-WORLD mein — Kernel / IoT / Software (simple + deep)</a></li>
+<li><a href="#cheat">16. Final checklist/cheat-sheet</a></li>
+</ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<details class="card" id="why" open>
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>1. Kyun "poora line-by-line padhna" GALAT approach hai</span></summary>
+<div class="inner">
+
+<ul>
+<li>Ek real-world binary mein HAZARO, kabhi LAKHO instructions ho sakte hai.</li>
+<li>Agar tu har function ko Section-14/15/16 (assembly-mastery.html) jaisa FULL line-by-line trace kare — ek chhota binary bhi padhte-padhte HAFTE lag jaayenge.</li>
+<li>Real zero-day hunters bhi POORA binary kabhi line-by-line nahi padhte — unka asli skill hai <b>"kahan DEEP jaana hai, kahan SKIM karna hai"</b> sahi decide karna.</li>
+</ul>
+
+<div class="analogy-box">
+<b>Analogy:</b>
+<ul>
+<li>Socho ek 500-page ki kitaab mein ek SPECIFIC clue dhundhna hai (jaise detective-novel). Tu poori kitaab WORD-BY-WORD nahi padhta.</li>
+<li>Pehle INDEX/chapter-titles dekhta hai (Layer-0), phir jo chapter SUSPICIOUS lage uska intro-paragraph padhta hai (Layer-1), phir jahan clue CHHUPA lage wahi PARAGRAPH deeply padhta hai (Layer-2/3).</li>
+<li>Assembly-reading bhi EXACTLY yahi hai — "chapter-titles" = function-list/strings, "deep paragraph" = Section-14/15/16 jaisa line-by-line trace.</li>
+</ul>
+</div>
+
+<div class="note-box">🔴 <b>Is file ka POORA goal:</b> tujhe ye "kahan zoom-in karna hai, kahan zoom-out rehna hai" ka DECISION-PROCESS sikhana hai — assembly-mastery.html ne "zoom-in hone par kya karna hai" sikhaya tha, ye file "KAHAN zoom-in karna hai, aur KITNA FAST wahan pahunchna hai" sikhayegi.</div>
+
+</div>
+</details>
+
+<!-- ============ 2 ============ -->
+<details class="card" id="layers">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>2. Core framework — 4-LAYER reading model</span></summary>
+<div class="inner">
+
+<ul><li>Har binary ko 4 LAYERS mein padho — har layer PEHLE se FILTER karke agla layer CHHOTA bana deta hai. Yahi "fast + deep" dono ek-saath hone ka raaz hai — FAST kyunki zyada-tar binary SKIM hota hai, DEEP kyunki jo bacha (1-2 functions) uspe FULL detail jaata hai.</li></ul>
+
+<div class="scroll-x">
+<table>
+<tr><th>Layer</th><th>Scope</th><th>Time (chhota-medium binary)</th><th>Depth</th></tr>
+<tr><td><b>Layer-0</b></td><td>Poora binary (overview)</td><td>2-5 min</td><td>Bahut SHALLOW — sirf names/strings</td></tr>
+<tr><td><b>Layer-1</b></td><td>Har function (structure)</td><td>5-10 sec PER function</td><td>SHALLOW — shape dekho, content nahi</td></tr>
+<tr><td><b>Layer-2</b></td><td>5-10 "candidate" functions</td><td>1-2 min per function</td><td>MEDIUM — decompiler-view se samajh</td></tr>
+<tr><td><b>Layer-3</b></td><td>1-2 FINAL-suspect functions</td><td>10-30 min</td><td>DEEP — Section-14/15/16 jaisa line-by-line</td></tr>
+</table>
+</div>
+
+<div class="step-box">
+<div class="step-label">📌 Funnel-visualization</div>
+<div class="codebox"><pre>Layer-0: [sabhi 200 functions]
+            ↓ (naam/strings se filter)
+Layer-1: [50 functions jo "kuch interesting" lagte hai]
+            ↓ (shape/calls se filter)
+Layer-2: [8 candidate functions jo input-touch karte hai]
+            ↓ (decompiler-pass se filter)
+Layer-3: [1-2 functions jahan ACTUAL bug-pattern dikha]
+            ↓
+         DEEP line-by-line trace (jo tune assembly-mastery.html mein seekha)</pre></div>
+</div>
+
+<div class="attack-box"><b>🎯 Core insight:</b> Har layer ka KAAM hai "jo IRRELEVANT hai use JALDI reject karna," na ki "jo relevant hai use dhundna." Ye MINDSET-shift hai — tu "bug dhundh raha" nahi, tu "SAFE/boring code ko fast REJECT kar raha" — jo bacha, WAHI suspicious hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 3 ============ -->
+<details class="card" id="layer0">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>3. Layer-0 — Recon-skim (2-5 min)</span></summary>
+<div class="inner">
+
+<ul><li>Ye tera <code>zero-day-recon-deep.html</code> wala PEHLA step hai, bas yahan "kis SPEED se" dekhna hai, uspe focus hai.</li></ul>
+
+<h3>Action-1 — Function-list EK NAZAR mein dekho (naam padho, content NAHI)</h3>
+<div class="codebox"><pre>nm binary | grep ' T '        ; ya Ghidra ke "Symbol Tree -> Functions" window</pre></div>
+<ul>
+<li>Naam PADHO, jump mat karo kisi ke andar. Bas scan karo: "<code>parse_*</code>, <code>handle_*</code>, <code>process_*</code>, <code>login_*</code>, <code>validate_*</code>" jaisे naam — ye SAB naturally "input-related" lagte hai, in par mental-TICK laga.</li>
+<li><code>init_*</code>, <code>print_*</code>, <code>log_*</code>, <code>free_*</code> (sirf cleanup) — ye LOW-priority lagte hai abhi ke liye.</li>
+</ul>
+
+<h3>Action-2 — Strings ek nazar mein dekho</h3>
+<div class="codebox"><pre>strings binary | less</pre></div>
+<ul>
+<li>"error", "overflow", "too long", "invalid", "%s", "%d" jaise strings — ye batate hai KAHAN validation/format-operations ho rahi hai.</li>
+<li>"admin", "password", "token", "secret" — ye batate hai KAHAN "valuable" logic hai (jo attacker target karega).</li>
+</ul>
+
+<h3>Action-3 — Entry-points dhundo (jahan se EXTERNAL data ANDAR aata hai)</h3>
+<ul>
+<li><code>recv/read/fgets/scanf/argv</code> jahan-jahan call ho rahe hai — ye tere "attacker ka haath kahan pahunch sakta hai" ka COMPLETE list hai.</li>
+<li>📌 Is poore binary mein SIRF yahi functions, aur jo INHE call karte/inse data lete hai, tera asli "candidate-pool" hai — baaki sab (pure-internal logic jo kabhi external-data touch nahi karta) kam-priority ho jaata hai.</li>
+</ul>
+
+<div class="step-box"><div class="step-label">📌 2-5 min mein nikal kar KYA mila</div>
+<ul><li>Ek SHORT-LIST — "ye 15-20 functions interesting lag rahe hai (naam se, string-proximity se, ya entry-point hone se)."</li>
+<li>Agle Layer (1) mein SIRF inhi ko dekhenge, baaki 180 functions ko IGNORE (abhi ke liye).</li></ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 4 ============ -->
+<details class="card" id="layer1">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>4. Layer-1 — Structural-skim, per-function (shape dekho, line nahi)</span></summary>
+<div class="inner">
+
+<ul><li>Har SHORT-LISTED function ko kholo, PAR "line-by-line" mat padho — sirf uski "SHAPE" dekho. Ye "shape" jaldi bata deta hai function "SIMPLE" hai ya "SUSPICIOUS."</li></ul>
+
+<h3>Technique — Ghidra ka GRAPH-VIEW use karo (linear-listing nahi)</h3>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Linear-listing padhna jaise poori kahani WORD-BY-WORD padhna. Graph-view dekhna jaise kahani ka "FLOWCHART" dekhna — boxes (basic-blocks) aur arrows (jumps/branches). Insaan ki aankh SHAPE bahut FAST pakadti hai, text se zyada tez.</li></ul>
+</div>
+<ul>
+<li><b>Bahut saare chhote boxes, seedhi line mein, koi branch nahi</b> → simple, sequential function (jaise ek logging-function) — LOW-priority, aage badho.</li>
+<li><b>Ek BADA box jisme loop-back-arrow hai (apne-upar wapas jaata hua arrow)</b> → ye ek LOOP hai — HAMESHA dhyan do, loops mein hi copy/compare-bugs milte hai.</li>
+<li><b>Bahut saare branches (diamond-shapes), deeply nested</b> → complex validation-logic — yahi jagah "ek condition MISS ho gayi" wale bugs chhupte hai.</li>
+<li><b>Function ke andar EK ya zyada <code>call memcpy/strcpy/malloc/free</code> box dikhe</b> → turant HIGH-priority mark kar do (Section-18/19 ka candidate).</li>
+</ul>
+
+<div class="step-box"><div class="step-label">📌 10-second decision, har function ke liye</div>
+<div class="codebox"><pre>1. Graph khola
+2. "Loop hai kya?" -- 1 second
+3. "Dangerous-call hai kya (memcpy/strcpy/malloc/free/call-reg)?" -- 2 second
+4. "Bahut saare branches/complexity hai kya?" -- 2 second
+5. In teeno mein se KOI bhi "HAAN" -- candidate-list mein daalo
+   SAB "NAHI" -- SKIP, agla function</pre></div>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> Jo function "bahut SIMPLE, bahut SEEDHA" dikhe (koi branch nahi, koi dangerous-call nahi) — WAHI function 99% safe hai, waqt barbaad mat karo. Complexity aur dangerous-calls hi bug ka "habitat" hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 5 ============ -->
+<details class="card" id="layer2">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>5. Layer-2 — Candidate-selection (kiska deep-dive zaroori hai)</span></summary>
+<div class="inner">
+
+<ul><li>Layer-1 ke baad tere paas ek CHHOTI list hai (5-10 functions). Ab in sabko ek-ek karke, DECOMPILER-view mein (pseudo-C, Ghidra) padho — raw-assembly abhi nahi, decompiler FASTER hai is stage ke liye.</li></ul>
+
+<div class="logic-box">
+<b>🔵 Har candidate ke liye, 3 sawaal (yahi Section-18 ka "Logic" hai, ab SPEED-mode mein)</b>
+<ul>
+<li><b>Q1:</b> Is function mein jo bhi dangerous-call hai, uske SIZE/LENGTH-argument KAHAN se aaya? (Local-fixed-value se, ya kisi PARAMETER se jo bahar-se aaya?)</li>
+<li><b>Q2:</b> Us size-source aur dangerous-call ke BEECH, koi <code>cmp</code>/<code>test</code>+jump dikh raha hai kya (decompiler mein ye <code>if(...)</code> jaisa dikhega)?</li>
+<li><b>Q3:</b> Agar <code>if</code> hai, uska CONDITION sahi-DIRECTION mein hai kya (Section-6 ka signed/unsigned trap yaad rakhna)?</li>
+</ul>
+</div>
+
+<div class="step-box"><div class="step-label">Decision</div>
+<ul>
+<li>Q1="bahar se", Q2="nahi mila" → <b>STRONG candidate for Layer-3</b> (deep-dive zaroori).</li>
+<li>Q1="bahar se", Q2="mila", Q3="sahi-direction" → LOW-priority, par ek NOTE bana lo (shayad baad mein, fuzzing se crash milne pe wapas aana pade).</li>
+<li>Q1="local/fixed" → SKIP, attacker is size ko control hi nahi kar sakta.</li>
+</ul>
+</div>
+
+<div class="real-box">🌍 <b>Real researchers yahi karte hai:</b> ek binary mein 300 functions ho, par 1-2 ghante ke andar wo 5-6 "genuinely suspicious" pe pahunch jaate hai — kyunki har function pe sirf 1-2 MINUTE spend karte hai is stage pe, FULL-trace sirf FINAL-candidates pe.</div>
+
+</div>
+</details>
+
+<!-- ============ 6 ============ -->
+<details class="card" id="layer3">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>6. Layer-3 — Micro-trace (SIRF shortlisted region pe)</span></summary>
+<div class="inner">
+
+<ul>
+<li>Ab SIRF 1-2 functions bache hai — YAHAN tu assembly-mastery.html ka FULL-POWER use karta hai: raw-assembly, register-by-register, line-by-line (Section-14/15/16 jaisa).</li>
+<li>Par is layer mein bhi EK speed-trick hai: <b>poora function line-by-line mat karo, sirf us "region" ko jo Layer-2 mein flag hua tha</b> (size-load se dangerous-call tak ka hissa) — prologue/epilogue/unrelated-logic ko abhi bhi SKIP kar sakte ho.</li>
+</ul>
+
+<div class="note-box">📌 Yahi wo moment hai jab tu <code>cyclic()</code>/GDB se ACTUAL crash-test/offset-nikalna/payload-banana shuru karega (jo <code>ctf-pwn-masterflow.html</code> mein hai) — Layer-3 "confirm karna" hai, Layer-0/1/2 "dhundhna" tha.</div>
+
+</div>
+</details>
+
+<!-- ============ 7 ============ -->
+<details class="card" id="decompiler">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>7. Decompiler-first technique — Ghidra ko "fast-draft" ki tarah use karna</span></summary>
+<div class="inner">
+
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Decompiler (pseudo-C) jaise Google-Translate ka ROUGH-translation — 90% waqt SAMAJH aa jaata hai, FAST milta hai. Raw-assembly jaise ek PROFESSIONAL human-translator — 100% ACCURATE, par SLOW.</li>
+<li>Smart-tareeka: pehle Google-Translate (decompiler) se poora PADH, jahan SENSE na bane ya SUSPICIOUS lage, SIRF wahan professional-translator (raw-asm) bulao.</li></ul>
+</div>
+
+<h3>Kab decompiler PAR BHAROSA mat karo (yahi jagah raw-asm zaroori)</h3>
+<ul>
+<li>Jab koi line <code>unkown_function()</code> ya weird-cast (<code>(code *)(param_1 + 0x20))()</code>) dikhe — decompiler CONFUSE ho gaya hai, raw-asm mein JAAKE confirm karo.</li>
+<li>Jab OFFSET-calculation (payload banane ke liye) exact-chahiye — decompiler APPROXIMATE size dikhata hai, EXACT <code>sub rsp,0xN</code> raw-asm mein hi milega.</li>
+<li>Jab <code>test</code>/signed-vs-unsigned ka DOUBT ho — decompiler kabhi <code>(uint)</code> ya <code>(int)</code> cast dikhata hai, jo EXACT type-confusion-bug ko REVEAL kar sakta hai (ya chhupa bhi sakta hai) — raw-asm mein <code>jl</code> vs <code>jb</code> dekh ke confirm karo.</li>
+</ul>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> Decompiler khud bhi "guess" karta hai (jaisa Section-22 mein dekha — <code>iVar1</code>, <code>uVar1</code>). Agar decompiler ne EK VARIABLE ko galat-type guess kar diya (signed-ko-unsigned ya ulta), tu VULN hi MISS kar sakta hai sirf decompiler pe bharosa karke. <b>Isiliye FINAL confirm hamesha raw-assembly se karna — decompiler sirf SPEED ke liye, TRUTH ke liye nahi.</b></div>
+
+</div>
+</details>
+
+<!-- ============ 8 ============ -->
+<details class="card" id="strings">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>8. String/XREF-driven target-finding (sabse FAST shortcut)</span></summary>
+<div class="inner">
+
+<ul><li>Ye SABSE TEZZ tareeka hai kisi binary mein "interesting jagah" seedha pahunchne ka — function-by-function scan karne ki jagah, ULTA direction se shuru karo: STRING se function tak.</li></ul>
+
+<div class="analogy-box">
+<b>Analogy:</b>
+<ul><li>Socho tujhe ek bade building (binary) mein "treasure-room" dhundhna hai. Function-by-function scan karna jaise HAR kamra khol ke dekhna.</li>
+<li>XREF (cross-reference) jaise ek SIGN-BOARD follow karna jo seedha treasure-room tak le jaaye — "is string ko kaun USE karta hai" follow karke, seedha us FUNCTION pe pahunch jaate ho, baaki sab kamre bina khole.</li></ul>
+</div>
+
+<h3>Process</h3>
+<ul>
+<li>Interesting-string dhundo (Layer-0 ka part): <code>"buffer overflow detected"</code>, <code>"invalid length"</code>, <code>"%s%s%s"</code>, <code>"admin"</code>.</li>
+<li>Ghidra mein us string pe click karo → <b><code>X</code> key (cross-references)</b> daba — Ghidra TURANT batayega "ye string KIS FUNCTION mein use hoti hai."</li>
+<li>Seedha us function pe jump karo — baaki PURA binary bypass ho gaya.</li>
+</ul>
+
+<div class="step-box"><div class="step-label">📌 Kyun ye itna POWERFUL hai</div>
+<ul><li>"Invalid length"/"too long" jaisi strings sirf TABHI print hoti hai jab koi VALIDATION-CHECK fail hua ho.</li>
+<li>Us string se JUDE function mein, tujhe wo EXACT validation-logic (aur uske bug) milte hai, seedha — bina Layer-0→1→2 ka poora funnel chalaye bhi.</li></ul>
+</div>
+
+<div class="real-box">🌍 <b>Real researchers ka SABSE COMMON pehla-move:</b> kisi bhi naye binary mein, sabse PEHLE "error"/"overflow"/"invalid"/"length" jaisi strings ko XREF follow karna — poore binary ka structural-scan karne SE PEHLE, kyunki ye 2-minute mein hi suspect-function de sakta hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 9 ============ -->
+<details class="card" id="boilerplate">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>9. "Boilerplate" pehchaan ke SKIP karna — speed ka asli source</span></summary>
+<div class="inner">
+
+<ul><li>Speed ka SABSE BADA source — un cheezon ko TURANT PEHCHANNA jo HAR function mein REPEAT hoti hai, aur unhe aankh se SKIP karna, bina ruke.</li></ul>
+
+<h3>Pattern-1 — Prologue/Epilogue (hamesha SAME, kabhi bug nahi)</h3>
+<div class="codebox"><pre>endbr64
+push rbp
+mov  rbp, rsp
+sub  rsp, 0xN</pre></div>
+<p>📌 Ye HAMESHA function ke shuru mein hai, HAMESHA same kaam karta hai (Section-8). Dekh ke aankh YAHAN se AAGE le jao, ruko mat.</p>
+
+<h3>Pattern-2 — Stack-canary check (hamesha SAME, protection hai, bug nahi)</h3>
+<div class="codebox"><pre>mov rax, fs:0x28
+mov [rbp-0x8], rax
+... (function ka asli kaam) ...
+mov rax, [rbp-0x8]
+xor rax, fs:0x28
+je  safe
+call __stack_chk_fail</pre></div>
+<p>📌 Jaise hi <code>fs:0x28</code> dikhe — "canary-setup/check hai" bolke AANKH ANDAR-wale (asli) code pe le jao.</p>
+
+<h3>Pattern-3 — PLT-stub calls ke "reception" wala hissa</h3>
+<ul><li><code>func@plt</code> dikhte hi, uske ANDAR mat jao (Section-10 ka GOT-jump stub hai) — bas "ye <code>func</code> ko call kar raha hai" samajh ke AAGE badho.</li></ul>
+
+<h3>Pattern-4 — Variadic-setup (<code>mov al, 0</code> printf se pehle)</h3>
+<p>📌 Section-9 ka part — printf-jaisi call se pehle ye dikhega hamesha, isko "normal setup" maan ke skip karo (jab tak <code>printf</code> ko attacker-controlled STRING-directly na mil raha ho — WAHI tab attack-angle hai).</p>
+
+<div class="attack-box"><b>🎯 Isi skill ka result:</b> Jo researcher in 4 patterns ko INSTANTLY pehchaanta hai, uske liye ek function "actually kitna NAYA/unique code hai" bahut CHHOTA reh jaata hai — WAHI chhota-hissa fast padha ja sakta hai, kyunki 60-70% ek function ka, in repeat-patterns mein hi jaata hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 10 ============ -->
+<details class="card" id="dualtrack">
+<summary><span><span class="badge b-red">🔴🔴 SABSE IMPORTANT</span>10. Attack-POV overlay — DUAL-TRACK reading</span></summary>
+<div class="inner">
+
+<ul><li>Ab tak humne "pehle PADHO (Layer 0-3), PHIR attack-socho" jaisa dikhaya — real experts ye DO ALAG steps mein NAHI karte, EK-SAATH karte hai. Yahi "attack-POV se dekhna" ka matlab hai — padhte-padhte, HAR line pe, ek PARALLEL dimaag chalta rehta hai.</li></ul>
+
+<div class="analogy-box">
+<b>Analogy:</b>
+<ul><li>Socho ek building-inspector normal INSAAN ki tarah nahi ghoomta — wo HAR darwaze, HAR deewar ko dekhte-dekhte, EK-SAATH soch raha hota hai "agar yahan se aag lage to kya hoga," "agar koi chor yahan se ghuse to."</li>
+<li>Do ALAG "pass" nahi lagate (pehle normal-ghoomna, phir safety-ghoomna) — EK-HI-pass mein dono dimaag CHALTE hai.</li></ul>
+</div>
+
+<h3>Practical tareeka — har line padhte waqt, EK extra sawaal (automatically, habit bana lo)</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Jo line dikhe</th><th>Normal-reading sawaal</th><th>🔴 PARALLEL attack-sawaal</th></tr>
+<tr><td><code>call strcpy@plt</code></td><td>"Ye string copy kar raha hai"</td><td>"SIZE-check iske UPAR tha kya? (Section-19, Pattern-1)"</td></tr>
+<tr><td><code>call malloc@plt</code></td><td>"Memory-allocate ho raha hai"</td><td>"Size kaise CALCULATE hui? <code>imul</code> se? Overflow-possible? (Pattern-4)"</td></tr>
+<tr><td><code>call free@plt</code></td><td>"Memory-free ho rahi hai"</td><td>"Is pointer ka koi USE baad mein hai bina null-check? (Pattern-6)"</td></tr>
+<tr><td><code>call rax</code> (indirect)</td><td>"Kisi function ko call kar raha"</td><td>"Ye <code>rax</code> KAHAN se aaya, attacker-reachable hai? (Pattern-2)"</td></tr>
+<tr><td><code>jl</code>/<code>jg</code> (signed-jump)</td><td>"Condition check ho raha"</td><td>"Ye value GENUINELY kabhi-negative nahi ho sakti? Ya ye SIGNED-TRAP hai? (Pattern-10)"</td></tr>
+<tr><td><code>call printf@plt</code></td><td>"Output print ho raha"</td><td>"1st-argument FIXED-string hai, ya attacker-data DIRECT? (Pattern-8)"</td></tr>
+</table>
+</div>
+
+<div class="logic-box">
+<b>🔵 Isko HABIT banane ka exercise</b>
+<ul>
+<li>Shuru mein (pehle 10-15 functions padhte waqt), MANUALLY ruk ke, har dangerous-call pe, Section-19 ki 10-pattern-list khol ke CHECK kar — "in 10 mein se koi match karta hai?"</li>
+<li>Kuch hafton baad, ye CHECK apne-aap, bina list khole, DIMAAG mein automatically chalne lagega — tabhi tu "dual-track" reading kar raha hoga, 2 ALAG pass ki zaroorat nahi padegi.</li>
+</ul>
+</div>
+
+<div class="note-box">🔴 <b>Yahi FARK hai ek "code-reader" aur ek "vulnerability-researcher" mein</b> — dono SAME assembly padhte hai, par researcher ke dimaag mein HAR instruction ke saath ek "is se kya TOOT sakta hai" wala parallel-sawaal chalta rehta hai. Ye koi ALAG skill nahi, ye assembly-reading + Section-18/19 ka COMBINATION hai, jab tak PRACTICE se automatic na ho jaaye.</div>
+
+</div>
+</details>
+
+<!-- ============ 11 ============ -->
+<details class="card" id="oab" open>
+<summary><span><span class="badge b-red">🔴🔴 SABSE IMPORTANT</span>11. Attacker-sawaal GENERATE kaise kare — O-A-B method (complete)</span></summary>
+<div class="inner">
+
+<ul>
+<li>Section-10 ka table ek "examples-ka-list" tha — par tune SAHI pakda, ek FIXED-table KABHI kaafi nahi hoga, kyunki real binary mein HAR line table mein nahi hogi.</li>
+<li>Tujhe table YAAD nahi karni — tujhe ek PROCESS chahiye jisse tu KISI BHI NAYI line ke liye, KHUD sawaal bana sake. Yahi section wo process deta hai, SHURU se.</li>
+</ul>
+
+<div class="note-box">🔴 <b>Is section ka promise:</b> Jab ye poora padh lega, "mai soch nahi paata" wali problem HAMESHA ke liye khatam ho jaani chahiye — kyunki ab tere paas ek 3-step FORMULA hoga jo HAR instruction pe apply hota hai, chahe wo instruction tune pehle kabhi na dekhi ho.</div>
+
+<h3>Part 1 — Core insight: attacker-sawaal "SOCHNA" nahi padta, ek FIXED-FORMULA se "NIKALTA" hai</h3>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Socho ek doctor kisi bhi NAYE patient ko dekh ke "kya bimari hai" turant GUESS nahi karta — wo ek FIXED-PROCESS follow karta hai: "symptom kya hai → kaunsa SYSTEM (dil/lungs/pet) iska source ho sakta hai → us-system ke KNOWN-FAILURE-MODES kya hai." Ye process HAR NAYE patient pe SAME chalta hai, chahe bimari pehle kabhi dekhi ho ya nahi.</li>
+<li>Attacker-mindset bhi EXACTLY aisa hi hai — "sawaal soch lo" nahi, balki "is FORMULA ko is line pe APPLY kar do," aur sawaal AUTOMATICALLY nikal aata hai.</li></ul>
+</div>
+
+<h3>Part 2 — 🔴🔴 O-A-B FORMULA — yaad rakhne wali, sirf itni cheez</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Letter</th><th>Sawaal (exact words, yaad kar)</th><th>Kyun ye sawaal</th></tr>
+<tr><td><b>O</b> — Origin</td><td>"Ye VALUE/POINTER/SIZE <u>kahan se AAYA</u>?"</td><td>Pata karo ye attacker ke haath se guzra ya nahi</td></tr>
+<tr><td><b>A</b> — Assumption</td><td>"Code is VALUE ke baare mein <u>kya MAAN</u> raha hai, BINA check kiye?"</td><td>Har line ek "maan-liya" (assumption) pe chalti hai — wahi dhundo</td></tr>
+<tr><td><b>B</b> — Break</td><td>"Agar wo assumption <u>GALAT</u> nikle, CPU/program ka <u>kya HOGA</u>?"</td><td>Yahi tera FINAL attacker-sawaal/bug-hypothesis ban jaata hai</td></tr>
+</table>
+</div>
+
+<div class="step-box">
+<div class="step-label">📌 O-A-B ko ek line mein bolna ho to</div>
+<p>"Ye <b>kahan se aaya</b>, code isko <b>kya maan</b> ke chal raha hai, aur <b>galat nikla</b> to kya TOOTEGA?"</p>
+</div>
+
+<h3>Part 3 — Part-A (Assumption) ke 6 UNIVERSAL types — ye "maan-liya" hamesha inhi 6 mein se EK hota hai</h3>
+<ul>
+<li>Jab Part-2 ka "A" (Assumption) nikalna ho, aur samajh na aaye "code kya maan raha hai" — in 6 CATEGORIES mein se check karo, EK zaroor match karegi:</li>
+</ul>
+<div class="scroll-x">
+<table>
+<tr><th>Assumption-type</th><th>Code kya maanta hai</th><th>Galat nikle to</th></tr>
+<tr><td><b>SIZE</b></td><td>"Ye value/length ek FIXED-MAX se bada nahi hoga"</td><td>Overflow (stack/heap)</td></tr>
+<tr><td><b>LIFETIME</b></td><td>"Ye pointer ABHI BHI valid/allocated hai"</td><td>Use-After-Free</td></tr>
+<tr><td><b>TYPE/SIGN</b></td><td>"Ye number hamesha POSITIVE/ek-FIXED-TYPE ka hai"</td><td>Signed-overflow, type-confusion</td></tr>
+<tr><td><b>UNIQUENESS</b></td><td>"Ye operation (free/init) sirf EK BAAR hoga"</td><td>Double-free</td></tr>
+<tr><td><b>ORDER</b></td><td>"Ye functions is EXACT sequence mein hi call honge"</td><td>Race-condition, uninitialized-use</td></tr>
+<tr><td><b>TRUST</b></td><td>"Ye data ek TRUSTED-source se hai (format-string, path, command)"</td><td>Format-string bug, path-traversal, command-injection</td></tr>
+</table>
+</div>
+
+<h3>Part 4 — 4 "THINKING-ALOUD" worked-drills (NAYI instructions, table mein NAHI thi — prove karne ke liye ye generative hai)</h3>
+
+<div class="step-box">
+<div class="step-label">Drill-1 — ek pointer-arithmetic line</div>
+<div class="codebox"><pre>mov  eax, [rbp-0x4]      ; index
+lea  rdx, [rax+rax*2]    ; rdx = index*3
+lea  rdx, [rsi+rdx*8]    ; rdx = array_base + index*3*8</pre></div>
+<p>📌 <b>Thinking-aloud (isi tarah khud bhi bolna, zor se ya mann mein):</b></p>
+<ul>
+<li><b>O:</b> "<code>index</code> (eax) kahan se aaya?" — <code>[rbp-0x4]</code> ek local-variable hai, PAR uska SOURCE pata nahi is-line se, UPAR dekhna padega — maan lo pata chala ye ek NETWORK-PACKET se parse hua "record-number" hai → attacker-controlled.</li>
+<li><b>A:</b> "Code kya maan raha hai?" — SIZE-type assumption: "ye index HAMESHA array ki LIMIT ke andar hoga."</li>
+<li><b>B:</b> "Galat nikla to?" — agar koi <code>cmp index, MAX</code> is line se UPAR missing hai, attacker ek BADA index bhej ke, array ke BAHAR wali memory ko READ/WRITE kara sakta hai (Section-3's SIB-attack-angle).</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">Drill-2 — ek "arbitrary write" jaisi dikhne wali line</div>
+<div class="codebox"><pre>mov rax, [rbp-0x10]   ; ek pointer
+mov rcx, [rbp-0x18]   ; ek value
+mov [rax], rcx        ; *pointer = value</pre></div>
+<p>📌 <b>Thinking-aloud:</b></p>
+<ul>
+<li><b>O:</b> "<code>rax</code> (pointer) KAHAN se aaya?" — agar ye attacker-supplied packet ke andar se SEEDHA ek address hai (ya ek corrupted-struct-field se aaya), ye GOLD-level discovery hai.</li>
+<li><b>A:</b> "Code kya maan raha hai?" — LIFETIME+TYPE assumption dono: "ye ek VALID, program-ki-apni memory ka pointer hai, attacker ka diya hua address nahi."</li>
+<li><b>B:</b> "Galat nikla to?" — agar attacker is pointer-field ko CONTROL kar sakta hai, <code>mov [rax],rcx</code> ek <b>ARBITRARY-WRITE PRIMITIVE</b> ban jaata hai — jahan chaho, jo chaho likh sakta hai (GOT-overwrite, function-pointer-overwrite sab is PRIMITIVE se possible ho jaate hai).</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">Drill-3 — ek "normal-dikhne-wali" loop-counter line</div>
+<div class="codebox"><pre>mov eax, [rbp-0x8]    ; counter
+add eax, [rbp-0xc]    ; counter += increment (dono LOCAL-variables)
+mov [rbp-0x8], eax</pre></div>
+<p>📌 <b>Thinking-aloud:</b></p>
+<ul>
+<li><b>O:</b> "Dono values KAHAN se aayi?" — agar <code>[rbp-0xc]</code> (increment) bhi attacker-supplied hai (ek packet-field), to turant interesting ho jaata hai.</li>
+<li><b>A:</b> "Code kya maan raha hai?" — SIZE/TYPE assumption: "ye <code>add</code> kabhi OVERFLOW nahi karega (32-bit ki MAX-value cross nahi karegi)."</li>
+<li><b>B:</b> "Galat nikla to?" — agar attacker aisa increment de ki <code>counter</code> WRAP-AROUND karke NEGATIVE/CHHOTA ho jaaye, aur ye counter AAGE kisi size-check mein use ho — integer-overflow bug (Section-5 ka <code>imul</code>-wala concept, yahan <code>add</code> se bhi ho sakta hai).</li>
+<li>📌 <b>Important lesson is drill se:</b> line DEKHNE mein bilkul "boring" thi (sirf add) — par O-A-B apply karne se pata chala ye bhi suspect ho sakti hai. <b>Isiliye FORMULA chalana zaroori hai, sirf "ye line dangerous LAGTI hai kya" guess karna kaafi NAHI.</b></li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">Drill-4 — ek STRUCT-field read (Ghidra-decompiler-style, Section-22)</div>
+<div class="codebox"><pre>iVar1 = *(int *)(param_1 + 0x1c);
+if (iVar1 == 0) {
+    free(*(void **)(param_1 + 0x20));
+}</pre></div>
+<p>📌 <b>Thinking-aloud:</b></p>
+<ul>
+<li><b>O:</b> "<code>param_1</code> (struct) kahan se aaya? Aur field <code>+0x1c</code> (ek "status/flag") kaun SET karta hai?" — upar/dusre-functions mein trace karna padega, "kya is flag ko KOI aur jagah bhi set/reset karta hai."</li>
+<li><b>A:</b> "Code kya maan raha hai?" — UNIQUENESS+ORDER assumption: "jab <code>iVar1==0</code>, ye field-0x20 ka pointer PEHLI-BAAR free ho raha hai, aur is-function ke baad FIR se is pointer ka use nahi hoga."</li>
+<li><b>B:</b> "Galat nikla to?" — agar koi RACE-CONDITION se ya kisi dusre CODE-PATH se, <code>iVar1==0</code> wali state DO-BAAR trigger ho sakti hai (jaisa tune MiniDNS mein `on_cancel`/UAF discover kiya tha) — Double-Free ya Use-After-Free.</li>
+</ul>
+</div>
+
+<h3>Part 5 — Self-test drills (khud try kar, phir answer kholna)</h3>
+<ul><li>Ab khud O-A-B bol ke dekh, in 2 lines pe — phir neeche "Answer" khol ke apna match kar.</li></ul>
+
+<div class="step-box">
+<div class="step-label">Self-test 1</div>
+<div class="codebox"><pre>mov edx, [rbp-0x24]     ; user-supplied "record_count"
+imul edx, edx, 0x18     ; record_count * 24 (struct-size)
+mov edi, edx
+call malloc@plt</pre></div>
+<details style="margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:rgba(0,0,0,.15)">
+<summary style="cursor:pointer;color:var(--cat4);font-weight:600">👉 Answer khol (pehle khud try kar)</summary>
+<ul>
+<li><b>O:</b> <code>record_count</code> attacker-supplied hai (naam se hi "user-supplied" bataya gaya).</li>
+<li><b>A:</b> SIZE-assumption: "<code>record_count * 24</code> kabhi 32-bit-MAX se bada nahi hoga (overflow nahi karega)."</li>
+<li><b>B:</b> Agar attacker bahut bada <code>record_count</code> bheje, <code>imul</code> WRAP-AROUND kar sakta hai, <code>malloc</code> CHHOTA-buffer allocate karega, par code "bade record_count" ke hisaab se USE karega → heap-overflow (bilkul Section-16 ka Baron-Samedit-pattern).</li>
+</ul>
+</details>
+</div>
+
+<div class="step-box">
+<div class="step-label">Self-test 2</div>
+<div class="codebox"><pre>mov rax, [rbp-0x30]      ; session-pointer
+call free@plt            ; (rdi=rax already set)
+...
+; -- 40 lines baad, ek ALAG function ke andar --
+mov rax, [rbp-0x30]      ; WAHI session-pointer (same struct, member-variable se)
+mov rcx, [rax]           ; usme se kuch padha</pre></div>
+<details style="margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:rgba(0,0,0,.15)">
+<summary style="cursor:pointer;color:var(--cat4);font-weight:600">👉 Answer khol (pehle khud try kar)</summary>
+<ul>
+<li><b>O:</b> Pointer ek struct/session-object se aaya, jo SHARED hai (2 ALAG functions use kar rahe hai).</li>
+<li><b>A:</b> LIFETIME-assumption: "jab tak ye-dusra-function chalega, pointer ABHI BHI valid hoga (free nahi hua hoga)."</li>
+<li><b>B:</b> <code>free</code> ke BAAD, koi <code>NULL</code>-set missing hai — agla function wahi (ab-dangling) pointer padhta hai → classic Use-After-Free.</li>
+</ul>
+</details>
+</div>
+
+<div class="attack-box">
+<b>🎯 Practice-plan (isi se "mai soch nahi paata" hamesha ke liye khatam hoga):</b>
+<ul>
+<li>Agle 10-15 REAL-binary functions padhte waqt, HAR dangerous-looking line pe, O-A-B teeno letters ZOR SE (ya likh ke) bol — mat skip karna, chahe answer "kuch nahi" ho.</li>
+<li>Kuch din baad, O-A-B apne-aap, bina ruke, dimaag mein chalne lagega — EXACTLY jaisa Section-10 ne predict kiya tha ("automatic ho jaata hai, practice se").</li>
+<li>Jis din Drill-3 jaisi "boring-dikhne-wali" line pe bhi O-A-B apply karna NATURAL lagne lage (bina force kiye) — samajh ja ye skill ban chuki hai.</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 12 ============ -->
+<details class="card" id="worked">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>12. Poora TIMED worked-example — stopwatch ke saath</span></summary>
+<div class="inner">
+
+<ul><li>Ek HYPOTHETICAL real-world-style binary (ek chhota "file-server" jo network-se commands leta hai) — dekho poora Layer-0→3 kaise chalta hai, minute-by-minute.</li></ul>
+
+<div class="step-box">
+<div class="step-label"><span class="timer">0:00-3:00</span> Layer-0 — Recon-skim</div>
+<ul>
+<li><code>nm</code> se function-list: <code>handle_connection, parse_command, upload_file, download_file, log_event, cleanup</code> milte hai.</li>
+<li><code>strings</code> se: <code>"ERROR: filename too long"</code>, <code>"%s"</code>, <code>"Access denied"</code> milti hai.</li>
+<li>Entry-point: <code>recv()</code> sirf <code>handle_connection</code> mein call ho raha hai.</li>
+<li>📌 Mental-shortlist: <code>handle_connection</code> (entry), <code>parse_command</code> (naam se input-parsing), <code>upload_file</code> (filename-related string ke paas).</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label"><span class="timer">3:00-6:00</span> Layer-1 — Structural-skim (3 shortlisted functions)</div>
+<ul>
+<li><code>handle_connection</code>: simple, 1 loop (connection-accept-loop), koi dangerous-call nahi seedha yahan — LOW-priority, bas ye dusre-functions ko CALL karta hai.</li>
+<li><code>parse_command</code>: medium-complexity, <code>strcpy</code>-call dikha graph mein — HIGH-priority.</li>
+<li><code>upload_file</code>: ek loop + <code>malloc</code>-call + <code>memcpy</code>-call dono dikhe — HIGH-priority.</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label"><span class="timer">6:00-9:00</span> Layer-2 — Candidate-selection (decompiler-pass)</div>
+<ul>
+<li><code>parse_command</code> ka decompiler-view: <code>strcpy(local_buf, param_1)</code> — Q1(size-source)="param_1, bahar-se"; Q2(check)="koi <code>if(strlen(param_1) &lt; X)</code> nahi mila" → <b>STRONG candidate, Layer-3 bhejo.</b></li>
+<li><code>upload_file</code> ka decompiler-view: <code>buf = malloc(file_size); memcpy(buf, data, file_size)</code> — size SAME variable dono jagah, aur ek <code>if(file_size &gt; MAX)</code> check bhi mila → LOW-priority (safe lag raha, abhi ke liye).</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label"><span class="timer">9:00-20:00</span> Layer-3 — Micro-trace (SIRF <code>parse_command</code>)</div>
+<ul>
+<li>Raw-assembly khola, sirf <code>strcpy</code>-call ke AASPAAS ka region (Section-14 jaisa).</li>
+<li><code>sub rsp, 0x48</code> se buffer-size (~64 bytes) confirm kiya.</li>
+<li>Offset-calculate kiya (Section-3 ka method) — return-address tak ~72 bytes.</li>
+<li>📌 <b>9 minute mein hi ek CONFIRMED, offset-ke-saath-ready candidate mil gaya — baaki poora binary (<code>log_event</code>, <code>cleanup</code>, waghera) KABHI line-by-line nahi padha.</b></li>
+</ul>
+</div>
+
+<div class="note-box">🔴 Total time: ~20 minutes, poora binary "samjha" bina usko line-by-line padhe — yahi FAST+DEEP ka REAL matlab hai: FAST un 90% pe jo irrelevant tha, DEEP us 10% pe jo asli candidate tha.</div>
+
+</div>
+</details>
+
+<!-- ============ 13 ============ -->
+<details class="card" id="tools">
+<summary><span><span class="badge b-yellow">🟡 BASIC AWARENESS</span>13. Speed-tools/shortcuts (Ghidra + objdump)</span></summary>
+<div class="inner">
+
+<h3>Ghidra shortcuts (speed ke liye zaroori)</h3>
+<ul>
+<li><b><code>X</code></b> — cross-references (kis-kis ne ye function/string/variable USE kiya) — Section-8 ka core-tool.</li>
+<li><b>Graph-view toggle</b> (right-click → "Display Function Graph") — Section-4 ka "shape-dekhna."</li>
+<li><b>Rename (right-click → Rename Variable/Function)</b> — jab ek <code>iVar1</code>/<code>FUN_xxx</code> (Section-21) samajh aa jaaye, RENAME kar do — isse AGE padhna FASTER hota hai, dobara-dobara decode nahi karna padta.</li>
+<li><b>Bookmarks</b> — jo candidate-functions mile (Layer-2 ke baad), bookmark kar do, taaki "kahan tak pahuncha tha" track rahe.</li>
+<li><b>Search → "Scalars"</b> — kisi SPECIFIC hex-number (jaise ek suspicious buffer-size) ko POORE binary mein dhundhne ke liye.</li>
+</ul>
+
+<h3>Command-line (jab GUI available na ho — phone/limited-access)</h3>
+<div class="codebox"><pre>strings binary | grep -iE "error|invalid|overflow|denied|admin"
+nm binary | grep ' T '
+objdump -d binary | grep -B3 'call.*strcpy\|call.*memcpy\|call.*malloc\|call.*free'</pre></div>
+<p>📌 Ye last-command ek SHORTCUT hai — seedha "sabhi dangerous-calls, unke UPAR ki 3 lines samet" nikal deta hai, poora binary scroll kiye bina.</p>
+
+</div>
+</details>
+
+<!-- ============ 14 ============ -->
+<details class="card" id="traps">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>14. Fast jaane ke common TRAPS aur self-check</span></summary>
+<div class="inner">
+
+<h3>Trap-1 — "Simple-dikhne-wala" function genuinely simple maan lena</h3>
+<ul><li>Kabhi-kabhi ek chhota, 5-line function EK TAIL-CALL (Section-22, Part-5) hota hai jo kisi BADE-complex function ko "forward" kar raha hota hai. Agar <code>jmp</code> (call nahi) dikhe kisi chhote-function mein, FOLLOW zaroor karo.</li></ul>
+
+<h3>Trap-2 — Confirmation-bias — "mujhe bug mil gaya" maan ke baaki IGNORE karna</h3>
+<ul><li>Pehla candidate mil gaya to poora scan ROK dena galat hai — real binaries mein AKSAR 2-3 ALAG bugs hote hai, ek mil jaane se baaki short-listed candidates ko bhi (kam-priority sahi, par) ek baar zaroor dekho.</li></ul>
+
+<h3>Trap-3 — Decompiler ke "approximate" naam ko FINAL-truth maan lena</h3>
+<ul><li>Section-7 mein dekha — jab TYPE-confusion ka shaq ho, raw-assembly se CONFIRM karna zaroori hai, decompiler ka guess nahi.</li></ul>
+
+<h3>Trap-4 — SIRF entry-point-se-reachable functions dekhna, aur "indirect" paths miss karna</h3>
+<ul><li>Kabhi ek function DIRECT <code>recv()</code> se data nahi leta, par ek GLOBAL-variable se leta hai jo KISI AUR function ne pehle set ki thi (jo khud <code>recv()</code> se judi thi) — "data-flow" (Section-18, Step-F) ko sirf 1-function-tak follow karke mat ruko, CHAIN poori follow karo.</li></ul>
+
+<div class="note-box">📌 Self-check ka EK simple rule: Layer-3 pe pahunch ke bhi, agar "confirm" na ho paaye (crash na aaye expected jagah), WAPAS Layer-2 pe jao — shayad ek DIFFERENT candidate tha, ya shayad is function ke ANDAR hi ek DUSRA path miss hua.</div>
+
+</div>
+</details>
+
+<!-- ============ 15 ============ -->
+<details class="card" id="domains" open>
+<summary><span><span class="badge b-red">🔴🔴 SABSE IMPORTANT</span>15. REAL-WORLD mein — Kernel / IoT / Software (simple + deep)</span></summary>
+<div class="inner">
+
+<ul><li>Pehle O-A-B ko EK dum simple kahani se samjho (binary/CTF ka naam liye bina), phir dekho ye EXACT-SAME soch kernel, IoT-device, aur real-software mein kaise lagti hai.</li></ul>
+
+<h3>Part 1 — O-A-B, bilkul SIMPLE bhasha mein (ek kahani se)</h3>
+<div class="analogy-box">
+<ul><li>Socho tu ek SOCIETY ka security-guard hai. Koi EK AADMI gate pe aata hai, bolta hai "main courier-wala hoon, andar jaane dijiye."</li>
+<li>Tu 3 cheezein sochta hai, bina training ke bhi, NATURALLY: <b>(1) Ye aadmi KAHAN SE aaya</b> (courier-company ka uniform hai ya nahi) <b>(2) Main is pe KYA BHAROSA kar raha hoon</b> (ki ye SACH mein courier hai, uska ID check kiye bina) <b>(3) Agar ye jhoota nikla to KYA HOGA</b> (society ke andar ghus ke chori kar sakta hai).</li>
+<li>Yahi teen sawaal — <b>kahan se aaya, kya bharosa kar raha hoon, galat nikla to kya hoga</b> — hi O-A-B hai. Computer-code mein bhi EXACT yahi hota hai, bas "aadmi" ki jagah "DATA" hota hai (ek number, ek file, ek network-message), aur "security-guard" ki jagah CODE hota hai.</li></ul>
+</div>
+<div class="note-box">📌 <b>Isse bhi simple, ek-line version:</b> Jab bhi koi cheez BAHAR se (tere control se bahar kisi jagah se) ANDAR aaye — poochh <b>"isko BINA CHECK kiye TRUST kaun kar raha hai, aur AGAR wo trust galat nikla, kya TOOTEGA."</b></div>
+
+<h3>Part 2 — Ye "bahar se andar aana" HAR real-world-system mein hota hai, bas "gate" badal jaata hai</h3>
+<ul>
+<li>CTF/chhota-binary mein "gate" sirf EK hota hai — network-socket ya stdin.</li>
+<li>Real-world mein (kernel, IoT, software) "gate" KAHI-KAHI jagah ho sakte hai — isiliye pehle ye samajhna zaroori hai ki HAR domain mein "gate" KAHAN hai, baaki soch (O-A-B) BILKUL SAME rehti hai.</li>
+</ul>
+
+<h3>Part 3 — 🔴 KERNEL mein ye soch kaise lagti hai</h3>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Agar normal program ek "society ka ek FLAT" hai, kernel poori SOCIETY ka MAIN-GATE-OFFICE hai — jahan SAB flats ka control hota hai. Agar kernel mein bug mila, matlab tu POORI society (poora computer, sab programs) ka CONTROL le sakta hai, sirf ek flat ka nahi.</li></ul>
+</div>
+<ul>
+<li><b>"Gate" kahan hai:</b> <code>syscall</code> (Section-11 se yaad — normal program kernel se baat yahi se karta hai), <code>ioctl()</code> calls (jab koi device-driver se "special-command" bheja jaata hai), USB/hardware-se-aane-wala data (device plug kiya, kernel us-device ka data PADHTA hai).</li>
+<li><b>O-A-B yahan kaise lagti hai:</b> "Ye value (jaise buffer-size) user-space-program se aayi?" (Origin) → "Kernel maan raha hai ye SAHI/VALID hai, extra-check nahi kar raha?" (Assumption) → "Galat nikli to? Poora SYSTEM crash ya attacker ROOT-access le sakta hai" (Break) — SAME teen sawaal, bas IMPACT bahut bada hai.</li>
+<li><b>🔴 Kernel ka EK EXTRA/khaas assumption-type (Section-11 ki 6-list mein ADD karo):</b> <b>"TOCTOU" (Time-Of-Check-To-Time-Of-Use)</b> — kernel ek value CHECK karta hai, phir THODI DER baad USE karta hai — beech mein agar ye value BADAL jaaye (doosre-program ne race-condition se change kar di), check KHOKHLA ho jaata hai.</li>
+</ul>
+<div class="real-box">🌍 <b>Real-world:</b> Famous <b>"Dirty COW"</b> (CVE-2016-5195) Linux-kernel bug EXACT isi TOCTOU-pattern se tha — ek memory-permission CHECK ho gayi thi, par USE hone tak condition badal sakti thi, jisse normal-user ROOT-level-file-write kar paata tha.</div>
+
+<h3>Part 4 — 🔴 IoT-devices (router/camera/smart-device) mein ye soch kaise lagti hai</h3>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> IoT-device jaise ek PURANA, SASTA GHAR hai jahan security-guard (protections — NX/Canary/ASLR) aksar HAI HI NAHI, ya bahut KAMZOR hai — kyunki company ne "fast aur sasta" banaya hai, "secure" nahi.</li></ul>
+</div>
+<ul>
+<li><b>"Gate" kahan hai:</b> Device ka WEB-ADMIN-PAGE (jo tu browser se router-settings kholta hai) — aksar iske peeche ek chhota C-program (CGI-script) hota hai jo FORM-input seedha SHELL-COMMAND mein daal deta hai; custom-network-protocols (jaise device-se-device baat karne ka apna banaya protocol); FIRMWARE-UPDATE mechanism (naya software-version device pe daalna).</li>
+<li><b>O-A-B yahan kaise lagti hai:</b> "Ye web-form ka INPUT kahan se aaya?" (Origin — seedha attacker/user se) → "Code maan raha hai ye ek SAHI-FORMAT ka SIMPLE text hai (IP-address, naam), extra-characters nahi honge" (Assumption) → "Agar attacker isme <code>; rm -rf /</code> jaisa SHELL-command chhupa de, aur code use SEEDHA <code>system()</code> mein bhej de — DEVICE ka POORA control mil jaata hai" (Break — ise <b>command-injection</b> kehte hai, ek NAYA bug-class jo abhi file mein nahi tha).</li>
+<li><b>🔴 IoT ka sabse bada "easy" factor:</b> Protections (NX/Canary/ASLR) aksar OFF/MISSING hote hai is budget-hardware pe — isiliye wahi classic stack-overflow (Section-14, `assembly-mastery.html`) jo modern-software mein hard hai, IoT mein SEEDHA shell de deta hai, bina kisi bypass ke.</li>
+</ul>
+<div class="real-box">🌍 <b>Real-world:</b> <b>Mirai botnet</b> (2016) ne LAKHO IoT-cameras/routers ko hack kiya — zyadatar <b>hardcoded default-passwords</b> (company ne "admin/admin" jaisa password CODE mein hi likh diya tha, badalna HI nahi bhoola) aur known-overflow-bugs se. Attacker-sawaal yahan simple tha: "password-check KAHAN se value le raha hai, aur kya ye HARDCODED-value KABHI change ho sakti hai?"</div>
+
+<h3>Part 5 — 🔴 Real-world SOFTWARE (desktop-app, enterprise-server) mein ye soch kaise lagti hai</h3>
+<div class="analogy-box">
+<ul><li><b>Analogy:</b> Ye ek MODERN, WELL-GUARDED society hai (saare protections ON) — par isme BAHUT SAARE DARWAZE hai (file-open, plugin-load, update-check, printer-se-baat-karna) — security-guard strong hai, par kisi EK bhool-gaye darwaze se ghusna possible hota hai.</li></ul>
+</div>
+<ul>
+<li><b>"Gate" kahan hai:</b> <code>File &gt; Open</code> jaisa koi bhi FILE-PARSER (PDF/Word/image-file khol-ne wala code — yahi SABSE COMMON real-world RCE-source hai, kyunki tu kisi ko ek file bhej sakta hai, click karwa sakta hai); software-UPDATE-mechanism; alag-alag APPS ke BEECH ki baat-cheet (IPC — Inter-Process-Communication).</li>
+<li><b>O-A-B yahan kaise lagti hai:</b> "Ye SIZE/LENGTH-field kahan se aaya?" (Origin — FILE ke andar se, attacker-crafted file ke header mein likha gaya number) → "Code maan raha hai file ka header SACH bol raha hai (size genuinely utni hi hai)" (Assumption) → "Agar file jhoota size likh de (bada data, chhota claimed-size) — over-read/over-write (Section-15, `assembly-mastery.html` ka Heartbleed-pattern)" (Break).</li>
+<li><b>🔴 Software ka EXTRA assumption-type (C++ ke liye):</b> <b>TYPE-CONFUSION</b> — code maanta hai ek OBJECT ek SPECIFIC-TYPE ka hai (jaise "ye hamesha ek Image-object hai"), par agar attacker kisi tarah ek DIFFERENT-type ka object usi jagah daal de, vtable (Section-12) GALAT function-call kar deta hai.</li>
+</ul>
+
+<h3>Part 6 — Teeno domain, ek table mein (O-A-B SAME, sirf "gate" aur "common-bug" badalta hai)</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Domain</th><th>"Gate" (entry-point)</th><th>Protections (aam taur pe)</th><th>Sabse-common bug-type</th></tr>
+<tr><td><b>Kernel</b></td><td><code>syscall</code>, <code>ioctl</code>, USB/hardware-data</td><td>Strong hoti hai, par bug ka IMPACT sabse bada</td><td>Use-After-Free, TOCTOU/race-condition, missing-permission-check</td></tr>
+<tr><td><b>IoT-device</b></td><td>Web-admin-page, custom-network-protocol, firmware-update</td><td>Aksar WEAK/MISSING</td><td>Command-injection, classic-stack-overflow (bina bypass ke bhi), hardcoded-credentials</td></tr>
+<tr><td><b>Real-software</b></td><td>File-parser, update-mechanism, IPC, plugin-load</td><td>Strong (sab ON)</td><td>Heap-overflow-via-file, type-confusion (C++), format-string</td></tr>
+</table>
+</div>
+
+<div class="logic-box">
+<b>🔵 "Unknown-bug dhundhne" ki FULL-COMBINED soch (Section-18 ka recap + domain-awareness jod ke)</b>
+<ul>
+<li><b>Step 1:</b> Pehle pata kar "ye kis DOMAIN ka target hai" (kernel/IoT/software/generic) — isi se tera "gate" (entry-point dhundne ki jagah) decide hoga.</li>
+<li><b>Step 2:</b> Us domain ke typical "gate" (upar wali table) se, DATA ka ENTRY-POINT dhundo — jaisa Layer-0 (Section-3) mein <code>recv/ioctl/file-open/system()</code> dhundna.</li>
+<li><b>Step 3:</b> Wahan se AAGE, O-A-B chalao — har jagah jahan us DATA ko CODE use kar raha hai, "kahan se aaya, kya maan raha hai, galat nikla to kya hoga."</li>
+<li><b>Step 4:</b> Jahan ANSWER "assumption COULD break" nikle, wahi tera CANDIDATE hai — ab Layer-3 (assembly-mastery.html ka deep-trace) laga ke CONFIRM kar.</li>
+</ul>
+</div>
+
+<div class="note-box">🔴 <b>Core-takeaway, ek line mein:</b> Chahe target ek chhota CTF-binary ho, ya Linux-kernel ho, ya ek router ho, ya Microsoft-Word ho — <b>"BAHAR-SE-AAYI cheez KO, CODE kahan BLINDLY TRUST kar raha hai" dhundna</b> — yahi EK-HI soch hai, HAMESHA. Sirf "bahar se andar aane ka DARWAZA" (entry-point) aur "us-trust ke TOOTNE ka RESULT" (impact) har domain mein ALAG dikhta hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 16 ============ -->
+<details class="card" id="cheat">
+<summary><span><span class="badge b-white">⚪ QUICK-REFERENCE</span>16. Final checklist/cheat-sheet</span></summary>
+<div class="inner">
+
+<div class="codebox"><pre>LAYER-0 (2-5 min):  nm + strings + entry-point (recv/read/argv) -> shortlist banao
+LAYER-1 (10 sec/fn): Graph-view -- loop? dangerous-call? complexity? -> candidate-list banao
+LAYER-2 (1-2 min/fn): Decompiler -- size kahan se? check hai? direction sahi? -> FINAL-candidates
+LAYER-3 (10-30 min): Raw-assembly, line-by-line, SIRF us region pe -> offset/address nikalo
+
+PARALLEL (hamesha chalta rahe):
+  strcpy/memcpy/malloc  -> size-check miss?
+  free                   -> reuse bina null-check?
+  call [reg]             -> reachable/corruptible?
+  jl/jg                  -> signed-trap?
+  printf(user_data)      -> format-string?
+
+SKIP FAST (boilerplate, bug kabhi yahan nahi):
+  endbr64/push rbp/mov rbp,rsp/sub rsp
+  fs:0x28 canary-check
+  func@plt stub ke andar
+  mov al,0 (variadic-setup)</pre></div>
+
+</div>
+</details>
+
+</body>
+</html>
