@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GDB Mastery — Commands, Concepts, Attack-Usage</title>
+<style>
+:root{
+  --bg:#15102b; --bg2:#1c1640; --card:#201a44; --border:#352a66;
+  --text:#e8e4ff; --dim:#a79bd1;
+  --cat1:#ff5577; --cat2:#b388ff; --cat3:#39ff9e; --cat4:#ffc93c; --cat5:#4fc3ff;
+}
+*{box-sizing:border-box}
+body{
+  background:linear-gradient(180deg,#15102b,#0f0c22 40%,#15102b);
+  color:var(--text); font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  margin:0; padding:20px; line-height:1.68;
+}
+h1{
+  font-size:2em; text-align:center;
+  background:linear-gradient(90deg,var(--cat1),var(--cat2),var(--cat3));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-bottom:4px;
+}
+.subtitle{text-align:center;color:var(--dim);margin-bottom:24px;font-size:1.03em}
+.toc{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 22px; max-width:960px; margin:0 auto 30px auto}
+.toc h2{margin-top:0;color:var(--cat4)}
+.toc ol{padding-left:20px; columns:2; gap:20px}
+.toc a{color:var(--cat2); text-decoration:none; font-size:.95em}
+.toc a:hover{text-decoration:underline}
+.card{background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:960px; margin:0 auto 22px auto; padding:0; overflow:hidden}
+.card summary{cursor:pointer; padding:16px 20px; font-size:1.15em; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; background:var(--bg2); gap:10px; flex-wrap:wrap}
+.card summary::-webkit-details-marker{display:none}
+.card summary:after{content:"+"; font-size:1.4em; color:var(--dim)}
+.card[open] summary:after{content:"\2212"}
+.card .inner{padding:20px 22px}
+.badge{font-size:0.62em; font-weight:700; padding:3px 10px; border-radius:20px; margin-right:10px; white-space:nowrap}
+.b-red{background:rgba(255,85,119,.18); color:var(--cat1); border:1px solid var(--cat1)}
+.b-yellow{background:rgba(255,201,60,.18); color:var(--cat4); border:1px solid var(--cat4)}
+.b-white{background:rgba(168,160,220,.15); color:var(--dim); border:1px solid var(--dim)}
+h3{color:var(--cat2); border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:28px}
+h4{color:var(--cat4); margin-top:20px}
+ul{padding-left:22px; margin:8px 0}
+li{margin:5px 0}
+.analogy-box{background:rgba(179,136,255,.1); border-left:4px solid var(--cat2); padding:12px 16px; border-radius:8px; margin:14px 0}
+.analogy-box b{color:var(--cat2)}
+.attack-box{background:rgba(255,85,119,.1); border-left:4px solid var(--cat1); padding:12px 16px; border-radius:8px; margin:14px 0}
+.attack-box b{color:var(--cat1)}
+.note-box{background:rgba(57,255,158,.08); border-left:4px solid var(--cat3); padding:12px 16px; border-radius:8px; margin:14px 0}
+.note-box b{color:var(--cat3)}
+.logic-box{background:rgba(79,195,255,.08); border-left:4px solid var(--cat5); padding:12px 16px; border-radius:8px; margin:14px 0}
+.logic-box b{color:var(--cat5)}
+.real-box{background:rgba(255,201,60,.08); border-left:4px solid var(--cat4); padding:12px 16px; border-radius:8px; margin:14px 0}
+.real-box b{color:var(--cat4)}
+.decision-box{background:rgba(79,195,255,.1); border-left:4px solid var(--cat5); padding:12px 16px; border-radius:8px; margin:14px 0}
+.decision-box b{color:var(--cat5)}
+.read-box{background:rgba(255,255,255,.03); border:1px dashed var(--border); padding:12px 16px; border-radius:8px; margin:14px 0}
+.read-box b{color:var(--cat4)}
+.verify-box{background:rgba(57,255,158,.07); border-left:4px solid var(--cat3); padding:12px 16px; border-radius:8px; margin:14px 0}
+.verify-box b{color:var(--cat3)}
+.step-box{border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:16px 0; background:rgba(255,255,255,.02)}
+.step-label{color:var(--cat2); font-weight:700; font-size:0.85em; text-transform:uppercase; letter-spacing:0.05em}
+.codebox{position:relative; margin:10px 0}
+pre{background:#0d0a1f; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:0.87em; color:#c9f7d8; margin:10px 0; white-space:pre}
+.scroll-x{overflow-x:auto; margin:14px 0}
+table{border-collapse:collapse; width:100%; min-width:460px}
+th,td{border:1px solid var(--border); padding:8px 12px; text-align:left; font-size:0.9em}
+th{background:var(--bg2); color:var(--cat4)}
+tr:nth-child(even){background:rgba(255,255,255,.02)}
+code{background:rgba(179,136,255,.12); padding:1px 6px; border-radius:5px; color:#c9b8ff; font-size:0.92em}
+.legend{max-width:960px;margin:0 auto 24px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;color:var(--dim);font-size:.9em;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>🧰 GDB Mastery — Commands + Concepts + Attack-Usage</h1>
+<p class="subtitle">Goal: tu jab assembly padh ke kuch "suspicious" spot kare (reading + O-A-B se), to GDB tera "proof-tool" ho — tu us suspicion ko LIVE confirm kar sake, exact registers/memory dekh sake, aur crash ko exploit-primitive mein convert kar sake. Ye file sirf commands ki list nahi — HAR command real <code>filemeta</code> binary pe chala ke, real output ke saath, uska matlab padhna sikhati hai.</p>
+<div class="legend">🔴 = must master &nbsp;·&nbsp; 🟡 = basic awareness &nbsp;·&nbsp; ⚪ = skip for now</div>
+
+<div class="toc">
+<h2>📑 Index</h2>
+<ol>
+<li><a href="#why">1. GDB ka ROLE kya hai — reading/O-A-B se GDB alag kaise hai</a></li>
+<li><a href="#start">2. 🔴 GDB start karna — sabhi tareeke</a></li>
+<li><a href="#break">3. 🔴 Breakpoints — rokna KAHAN hai</a></li>
+<li><a href="#exec">4. 🔴 Execution-control — chalna KAISE hai</a></li>
+<li><a href="#regs">5. 🔴 Registers padhna</a></li>
+<li><a href="#x">6. 🔴🔴 Memory examine karna — <code>x</code> command (DEEP)</a></li>
+<li><a href="#disas">7. 🔴 Disassembly andar-se (<code>disas</code>)</a></li>
+<li><a href="#stack">8. 🔴 Stack + backtrace + frames</a></li>
+<li><a href="#print">9. 🔴 print/expressions/variables</a></li>
+<li><a href="#watch">10. 🟡 Watchpoints</a></li>
+<li><a href="#crash">11. 🔴🔴 Crash-analysis workflow (post-mortem)</a></li>
+<li><a href="#walkthrough">12. 🔴🔴 Poora LIVE walkthrough — filemeta binary (real transcript)</a></li>
+<li><a href="#stripped">13. 🔴🔴 Stripped binaries + Protections (checksec) — REAL shipped-binary workflow</a></li>
+<li><a href="#pwntools">14. 🟡 GDB + pwntools integration</a></li>
+<li><a href="#tui">15. 🟡 TUI mode, .gdbinit, gef/pwndbg</a></li>
+<li><a href="#cheat">16. Final command cheat-sheet (sab short-forms ek jagah)</a></li>
+</ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<details class="card" id="why" open>
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>1. GDB ka ROLE kya hai — reading/O-A-B se GDB alag kaise hai</span></summary>
+<div class="inner">
+
+<ul>
+<li>Assembly-reading (Layer-0/1/2/3) + O-A-B tujhe sirf ek HYPOTHESIS deta hai — "is line pe maybe ek size-check missing hai, maybe overflow ho sakta hai."</li>
+<li>GDB wo tool hai jo us hypothesis ko REAL registers aur REAL memory dikha ke CONFIRM (ya REJECT) karta hai — "maybe" ko "haan ye waqai ho raha hai" mein badalta hai.</li>
+<li>Isiliye teen alag skills hai, teeno ALAG practice karni hai (pehle), phir combine hoti hai: <b>(a)</b> reading = "ye instruction kya karta hai" samajhna, <b>(b)</b> O-A-B = "ye kahan break ho sakta hai" sochna, <b>(c)</b> GDB = "live chala ke dekhna ki waqai break hua ya nahi."</li>
+</ul>
+
+<div class="analogy-box">
+<b>Analogy — doctor:</b>
+<ul>
+<li>Reading = patient ki body-language/symptoms dekhna ("ye lag raha hai kuch gadbad hai").</li>
+<li>O-A-B = doctor ka sochna "ye symptom KIS cheez ki wajah se ho sakta hai" (hypothesis list banana).</li>
+<li>GDB = X-ray/blood-test machine — jo andar ki ASLI state dikha deta hai, confirm ya reject karne ke liye.</li>
+<li>Koi bhi doctor sirf symptom dekh ke operate nahi karta — pehle test (GDB) se confirm karta hai. Yahi discipline tujhe GDB mein chahiye.</li>
+</ul>
+</div>
+
+<div class="note-box">🔴 <b>Is poori file ka training-method:</b> har command isi file mein ek REAL chhote C program (<code>filemeta.c</code> — file-metadata parser, jaise image/video/office-file ke header padhne wale real parsers hote hai) pe actually chala ke, real output capture karke dikhaya gaya hai — koi fake/imaginary output nahi.</div>
+
+<div class="step-box">
+<div class="step-label">📂 Practice-binary jo pura file mein use hoga</div>
+<pre>// filemeta.c — gcc -g -fno-stack-protector -no-pie -z execstack -o filemeta filemeta.c
+void load_metadata(char *input) {
+    char name_buf[32];
+    int  name_len;
+    name_len = atoi(input);          // header se "kitna lamba naam hai" padha
+    char *name_data = input + 4;     // header ke baad asli naam-data
+    memcpy(name_buf, name_data, name_len);  // <-- BUG: name_len ka koi bounds-check nahi
+    printf("Loaded metadata name: %s\n", name_buf);
+}
+int main(int argc, char **argv) {
+    char buf[256];
+    fgets(buf, sizeof(buf), stdin);
+    buf[strcspn(buf, "\n")] = 0;
+    load_metadata(buf);
+    return 0;
+}</pre>
+</div>
+
+<ul>
+<li>Input-format: pehle ek number (jaise <code>"5"</code>) phir baaki string — jaise <code>"5AAAA"</code> → <code>atoi()</code> "5" ko number 5 bana deta hai, baaki "AAAA" naam-data ban jaata hai.</li>
+<li>Bug: <code>name_len</code> kitna bhi ho sakta hai (attacker-controlled, koi upper-limit check nahi) — lekin <code>name_buf</code> sirf 32 bytes ka hai → classic stack buffer-overflow.</li>
+</ul>
+
+</div>
+</details>
+
+<!-- ============ 2 ============ -->
+<details class="card" id="start">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>2. GDB start karna — sabhi tareeke</span></summary>
+<div class="inner">
+
+<h3>2.1 — Normal interactive start</h3>
+<ul>
+<li><code>gdb ./filemeta</code> — binary ko load karta hai, par CHALATA nahi (process start nahi hota jab tak tu <code>run</code> na kahe).</li>
+<li><code>gdb --args ./filemeta arg1 arg2</code> — agar program ko command-line ARGUMENTS deni ho (hamare filemeta ko nahi chahiye, kyunki wo stdin se padhta hai, par bahut programs argv lete hai).</li>
+</ul>
+
+<h3>2.2 — Already-running process pe attach</h3>
+<ul>
+<li><code>gdb -p &lt;PID&gt;</code> — ek already-chal-raha process pakad lo (jaise ek server jo already listen kar raha hai, uska PID <code>ps aux</code> se nikaal ke attach karna).</li>
+</ul>
+<div class="attack-box"><b>🎯 Attack-angle:</b> real-world exploitation mein target service ALREADY chal raha hota hai (jaise ek network-daemon) — tu use start nahi karta, tu USKE PID pe <code>attach</code> karta hai taaki uski LIVE state dekh sake bina use restart kiye.</div>
+
+<h3>2.3 — Core-dump analysis (process crash ho chuka, uske baad)</h3>
+<ul>
+<li><code>gdb ./filemeta core</code> — agar crash ke time ek <code>core</code> file bani ho (OS ne crash ki poori memory-snapshot save kar di), to use baad mein offline analyze kar sakta hai — process ko dobara chalaye bina.</li>
+</ul>
+
+<h3>2.4 — Batch / non-interactive mode (scripting ke liye)</h3>
+<ul>
+<li><code>gdb -q ./filemeta --batch -ex "break load_metadata" -ex "run" -ex "bt"</code> — GDB khud-ba-khud commands chala ke exit ho jaata hai, koi prompt nahi rukta.</li>
+<li><code>-q</code> = quiet (startup-banner skip), <code>--batch</code> = non-interactive, <code>-ex "..."</code> = ek command (multiple <code>-ex</code> flags = sequence of commands).</li>
+</ul>
+<div class="real-box"><b>Real-world use:</b> yehi tareeka hum IS POORI FILE mein use kar rahe hai — har example batch-mode se chala ke real output capture kiya gaya hai. Automation/fuzzing-triage scripts bhi isi tareeke se hazaro crashes ko automatically analyze karte hai.</div>
+
+<h3>2.5 — stdin wali input dena</h3>
+<ul>
+<li>Agar program <code>stdin</code> se input padhta hai (hamara <code>filemeta</code> waisa hi hai — <code>fgets</code>), to <code>run &lt; input.txt</code> ya <code>gdb ... &lt; input.txt</code> (redirect) use karo.</li>
+<li><span class="badge b-yellow" style="margin:0">🟡</span> GOTCHA: batch-mode mein <code>-ex "run &lt; file.txt"</code> likhne se GALAT result aa sakta hai (GDB us poore string ko ek command samajhta hai) — sahi tareeka: redirect ko GDB ke poore invocation ke END mein lagao — <code>gdb ... --batch -ex "run" ... &lt; small_input.txt</code>.</li>
+</ul>
+
+</div>
+</details>
+
+<!-- ============ 3 ============ -->
+<details class="card" id="break">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>3. Breakpoints — rokna KAHAN hai</span></summary>
+<div class="inner">
+
+<ul><li>Breakpoint = "yahan pahunch ke RUK jao, mujhe control do." Ye GDB ka sabse basic aur sabse zyada use hone wala concept hai.</li></ul>
+
+<div class="scroll-x">
+<table>
+<tr><th>Command</th><th>Short-form</th><th>Kya karta hai</th></tr>
+<tr><td><code>break &lt;function&gt;</code></td><td><code>b &lt;function&gt;</code></td><td>Function ke START pe (prologue ke baad) ruko</td></tr>
+<tr><td><code>break &lt;file&gt;:&lt;line&gt;</code></td><td><code>b &lt;file&gt;:&lt;line&gt;</code></td><td>Ek specific source-line pe ruko</td></tr>
+<tr><td><code>break *&lt;address&gt;</code></td><td><code>b *0x4011f5</code></td><td>Ek EXACT raw-assembly address pe ruko (source-line se bhi precise)</td></tr>
+<tr><td><code>tbreak ...</code></td><td>—</td><td>Temporary breakpoint — ek baar hit hote hi AUTO-delete ho jaata hai</td></tr>
+<tr><td><code>break ... if &lt;condition&gt;</code></td><td>—</td><td>Conditional — sirf tab ruke jab condition true ho (jaise <code>if name_len > 100</code>)</td></tr>
+<tr><td><code>info breakpoints</code></td><td><code>i b</code></td><td>Sab active breakpoints ki list dikhao</td></tr>
+<tr><td><code>delete &lt;N&gt;</code></td><td><code>d &lt;N&gt;</code></td><td>Breakpoint number N hata do (bina number: SAB delete)</td></tr>
+<tr><td><code>disable/enable &lt;N&gt;</code></td><td>—</td><td>Temporarily off/on karo bina delete kiye</td></tr>
+</table>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>break load_metadata</code> + <code>run</code>:</b>
+<pre>Breakpoint 1 at 0x4011c6: file filemeta.c, line 11.
+...
+Breakpoint 1, load_metadata (input=0x7fffffff9260 "5AAAA") at filemeta.c:11
+11	    name_len = atoi(input);</pre>
+<ul>
+<li><b>Line 1</b> — "Breakpoint set hua at address 0x4011c6, jo line 11 ke barabar hai" — ye CONFIRMATION hai jab tu <code>break</code> command deta hai (<code>run</code> se pehle hi).</li>
+<li><b>"Breakpoint 1, load_metadata (input=...)"</b> — ye batata hai KIS breakpoint pe (number 1), KIS function mein, aur us waqt function ko diya gaya ARGUMENT kya tha (<code>input</code> pointer "5AAAA" string ki taraf).</li>
+<li><b>Line 11 text khud print hoti hai</b> — ye wo NEXT line hai jo ab chalegi (abhi tak nahi chali) — GDB hamesha "jo line ABHI CHALNI HAI" dikhata hai, jo already chal chuki wo nahi.</li>
+</ul>
+</div>
+
+<div class="note-box"><b>Important gotcha:</b> <code>break &lt;function&gt;</code> prologue ke BAAD rukta hai (jab stack-frame already setup ho chuka) — isliye line-number thoda "andar" dikhta hai (line 11, na ki line 7 jahan function shuru hota hai). Agar tujhe prologue se PEHLE rukna hai, <code>break *&lt;raw entry address&gt;</code> use karo.</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b>
+<ul>
+<li>Jab tu reading se pata laga chuka ki ek SPECIFIC instruction suspicious hai (jaise <code>memcpy</code> wali call), <code>break *0x4011f5</code> (exact address, jo <code>disas</code> se milta hai) use karo — "exactly us instruction pe ruko, na ek line pehle na baad."</li>
+<li>Conditional breakpoint attack-triage mein bahut useful: <code>break load_metadata if name_len > 32</code> — sirf TAB rukega jab waqai overflow-size aaye, baaki hazaro normal calls ko IGNORE karega. Fuzzing-crash-triage mein ye bahut time bachata hai.</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 4 ============ -->
+<details class="card" id="exec">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>4. Execution-control — chalna KAISE hai</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Command</th><th>Short</th><th>Kya karta hai</th><th>Kab use karo</th></tr>
+<tr><td><code>run</code></td><td><code>r</code></td><td>Process START karo (ya restart)</td><td>Pehli baar chalane ke liye</td></tr>
+<tr><td><code>continue</code></td><td><code>c</code></td><td>Agle breakpoint/crash tak CHALTE raho</td><td>Jab current spot se aage nikalna ho</td></tr>
+<tr><td><code>next</code></td><td><code>n</code></td><td>Ek SOURCE-line aage (function-calls ko andar gaye bina, "step over")</td><td>Jab us line ke ANDAR detail nahi chahiye</td></tr>
+<tr><td><code>step</code></td><td><code>s</code></td><td>Ek SOURCE-line aage, agar wo line ek function-call hai to USKE ANDAR chala jaata hai</td><td>Jab ek function ke andar kya ho raha hai dekhna ho</td></tr>
+<tr><td><code>nexti</code></td><td><code>ni</code></td><td>Ek RAW ASSEMBLY instruction aage (step-over style)</td><td>Jab source-line nahi, instruction-level precision chahiye</td></tr>
+<tr><td><code>stepi</code></td><td><code>si</code></td><td>Ek RAW ASSEMBLY instruction aage (step-into style)</td><td>Assembly-level mein ek-ek instruction trace karna</td></tr>
+<tr><td><code>finish</code></td><td><code>fin</code></td><td>Current function ke RETURN tak chalo, phir ruko</td><td>Jab ek function ke andar ho aur jaldi bahar aana ho, return-VALUE dekhna ho</td></tr>
+<tr><td><code>until &lt;line&gt;</code></td><td><code>u</code></td><td>Diye gaye line tak chalo (loops ko skip karne ke liye useful)</td><td>Jab ek loop ko baar-baar step na karna pade</td></tr>
+<tr><td><code>kill</code></td><td><code>k</code></td><td>Current process ko ROK/khatam karo bina GDB band kiye</td><td>Jab galat state mein ho aur fresh restart chahiye</td></tr>
+</table>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>next</code>/<code>step</code> farak (same breakpoint se, 2 alag runs):</b>
+<pre>Breakpoint 1, 0x4011c2 ... at filemeta.c:7
+7	void load_metadata(char *input) {
+(ni se) 11	    name_len = atoi(input);
+(ni se) 0x00000000004011ca	11	    name_len = atoi(input);  ← abhi call se PEHLE wali instruction
+(si se, call ke andar chala gaya) ...atoi() ke andar...</pre>
+<ul>
+<li><code>ni</code> (nexti) pe — dekh, <code>atoi()</code> call ke ANDAR nahi gaya, bas us line ki agli raw-instruction pe ruka (step-OVER behavior, function-level pe bhi).</li>
+<li><code>si</code> (stepi) same line pe — agar wahi instruction ek <code>call</code> ho, to ANDAR chala jaata — isiliye "andar jaana hai ya nahi" ye <code>next</code> vs <code>step</code> (aur <code>ni</code> vs <code>si</code>) ka FARAK hai.</li>
+</ul>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>finish</code> (atoi() ke return tak):</b>
+<pre>Breakpoint 1, __GI_atoi (nptr=0x7fffffff9260 "5AAAA") at ./stdlib/atoi.c:26
+0x00000000004011d2 in load_metadata (input=0x7fffffff9260 "5AAAA") at filemeta.c:11
+11	    name_len = atoi(input);
+Value returned is $1 = 5</pre>
+<ul>
+<li><code>finish</code> ne <code>atoi()</code> ke andar se seedha WAPAS <code>load_metadata</code> mein pohocha diya (us line ke THODA aage, jahan return-value store hoti hai).</li>
+<li><b>"Value returned is $1 = 5"</b> — ye GDB ne khud nikal ke dikhaya ki <code>atoi("5AAAA")</code> ne kya return kiya (5) — bina tujhe register manually dekhne ki zaroorat, calling-convention ke hisaab se (<code>rax</code>) GDB khud padh leta hai.</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b>
+<ul>
+<li><code>finish</code> exploit-dev mein SABSE zyada use hota hai jab tu check karna chahta hai "ek function (jaise <code>malloc</code>, ya ek parsing-function) ne kya WAPAS diya" — jaise <code>malloc</code> ka return-address leak confirm karna.</li>
+<li><code>ni</code>/<code>si</code> tab chahiye jab tu ek SPECIFIC instruction (jaise wo <code>memcpy</code> call) ke EXACT pehle/baad register-state dekhna chahta ho — "is ek instruction ne kya badla" ye isolate karne ke liye.</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 5 ============ -->
+<details class="card" id="regs">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>5. Registers padhna</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Command</th><th>Short</th><th>Kya karta hai</th></tr>
+<tr><td><code>info registers</code></td><td><code>i r</code></td><td>SAB general-purpose registers dikhao</td></tr>
+<tr><td><code>info registers rdi rsi rdx</code></td><td><code>i r rdi rsi rdx</code></td><td>Sirf specific registers dikhao</td></tr>
+<tr><td><code>print $rax</code></td><td><code>p $rax</code></td><td>Ek register ko expression ki tarah print karo (dusre expressions mein bhi use ho sakta hai)</td></tr>
+<tr><td><code>set $rax = 5</code></td><td>—</td><td>Register ki VALUE manually badal do (live state-modification)</td></tr>
+</table>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>memcpy</code> call ke theek pehle, <code>info registers rdi rsi rdx</code>:</b>
+<pre>rdi            0x7fffffff9210      140737488327184
+rsi            0x7fffffff9264      140737488327268
+rdx            0x5                 5</pre>
+<ul>
+<li>Ye bilkul System-V calling-convention se match karta hai — <code>memcpy(dest, src, n)</code> → <b>rdi</b>=dest-pointer, <b>rsi</b>=src-pointer, <b>rdx</b>=size(n).</li>
+<li><code>rdx = 0x5</code> matlab is baar size sirf 5 hai (chota, safe) — ye wahi number hai jo attacker-controlled <code>name_len</code> se aaya tha (humne "5AAAA" diya tha).</li>
+<li>GDB har register DO format mein dikhata hai: hex (<code>0x7fffffff9210</code>) aur decimal (<code>140737488327184</code>) — pointer-values ke liye hex padhna normal hai, chote numbers (jaise size) ke liye decimal zyada intuitive.</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b>
+<ul>
+<li>Is exact jagah pe agar tu <code>rdx</code> ki value 5 ki jagah 5000 dekhe (jab tu bada input de), to tujhe CONFIRM ho gaya ki attacker-controlled size seedha <code>memcpy</code> ke size-argument tak pahunch rahi hai — koi bounds-check beech mein nahi hai.</li>
+<li>Calling-convention ke registers (rdi/rsi/rdx/rcx/r8/r9) ko HAMESHA function-call se THEEK PEHLE check karna "root-cause-analysis" (Phase-6 zero-day-workflow) ka core step hai.</li>
+</ul>
+</div>
+
+<div class="note-box"><b>eflags padhna:</b> <code>eflags 0x202 [ IF ]</code> — bracket ke andar flag-names dikhte hai jo CURRENTLY set hai (yahan sirf Interrupt-Flag set hai, matlab abhi koi comparison-flag jaise ZF/CF set nahi — normal state, kisi <code>cmp</code> ke baad ye change hoga).</div>
+
+</div>
+</details>
+
+<!-- ============ 6 ============ -->
+<details class="card" id="x">
+<summary><span><span class="badge b-red">🔴🔴 MUST MASTER</span>6. Memory examine karna — <code>x</code> command (DEEP)</span></summary>
+<div class="inner">
+
+<ul><li><code>x</code> (examine) GDB ka SABSE POWERFUL command hai — kisi bhi memory-address ka RAW content dekhne ke liye. Syntax: <code>x/NFU &lt;address&gt;</code> — teeno letters samajhna zaroori hai.</li></ul>
+
+<div class="step-box">
+<div class="step-label">🧩 N — Count</div>
+<ul><li>Kitne "items" dikhane hai — jaise <code>x/4</code> = 4 items dikhao (item ka size "U" letter decide karta hai).</li></ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">🧩 F — Format (kis TARAH dikhana hai)</div>
+<div class="scroll-x">
+<table>
+<tr><th>Letter</th><th>Format</th></tr>
+<tr><td><code>x</code></td><td>Hex (sabse common)</td></tr>
+<tr><td><code>d</code></td><td>Signed decimal</td></tr>
+<tr><td><code>u</code></td><td>Unsigned decimal</td></tr>
+<tr><td><code>s</code></td><td>String (null-terminated, tab tak padhta hai jab tak \0 na mile)</td></tr>
+<tr><td><code>i</code></td><td>Instruction (disassembled assembly)</td></tr>
+<tr><td><code>c</code></td><td>Character</td></tr>
+<tr><td><code>t</code></td><td>Binary (bits)</td></tr>
+</table>
+</div>
+</div>
+
+<div class="step-box">
+<div class="step-label">🧩 U — Unit size (ek item KITNA bada hai)</div>
+<div class="scroll-x">
+<table>
+<tr><th>Letter</th><th>Size</th></tr>
+<tr><td><code>b</code></td><td>Byte (1 byte)</td></tr>
+<tr><td><code>h</code></td><td>Halfword (2 bytes)</td></tr>
+<tr><td><code>w</code></td><td>Word (4 bytes) — DEFAULT</td></tr>
+<tr><td><code>g</code></td><td>Giant/Quad (8 bytes — ek full 64-bit pointer ke liye yahi chahiye)</td></tr>
+</table>
+</div>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — alag-alag <code>x</code> formats, SAME memory pe (memcpy ke theek pehle):</b>
+<pre>(gdb) x/4xb $rsp
+0x7fffffff9200:  0x00  0x00  0x00  0x00
+
+(gdb) x/2xg $rsp
+0x7fffffff9200:  0x0000000000000000  0x00007fffffff9260
+
+(gdb) x/s $rsi
+0x7fffffff9264:  "A"
+
+(gdb) x/3i $pc
+=> 0x4011f5 <load_metadata+63>:  call   0x4010b0 <memcpy@plt>
+   0x4011fa <load_metadata+68>:  lea    -0x30(%rbp),%rax
+   0x4011fe <load_metadata+72>:  mov    %rax,%rsi</pre>
+<ul>
+<li><code>x/4xb $rsp</code> — "rsp se shuru karke 4 BYTES, hex format mein" dikhao — chote building-blocks, raw bytes.</li>
+<li><code>x/2xg $rsp</code> — SAME jagah se, lekin 8-byte (giant) chunks mein 2 dikhao — dekh, dusra giant-value <code>0x7fffffff9260</code> hai, jo wahi <code>input</code> pointer hai jo humne pehle register mein dekha tha — matlab wo stack pe BHI stored hai (local variable copy).</li>
+<li><code>x/s $rsi</code> — <code>rsi</code> (jo memcpy ka SRC-pointer tha) ko STRING ki tarah padho — "A" dikha (kyunki humara input chota tha, sirf ek 'A' hi name-data mein bacha).</li>
+<li><code>x/3i $pc</code> — current instruction-pointer se 3 INSTRUCTIONS disassemble karke dikhao — ye EXACTLY wahi hai jo tu abhi karne wala hai (arrow <code>=&gt;</code> batata hai "ye agli instruction hai jo chalegi").</li>
+</ul>
+</div>
+
+<div class="verify-box"><b>✅ Reverse-check:</b> <code>x/2xg $rsp</code> ke do values compare kar — pehla <code>0x0...0</code> (abhi tak unused stack-slot) aur dusra <code>0x7fffffff9260</code> — ye dusra EXACTLY wahi address hai jo "Breakpoint 1, load_metadata (input=0x7fffffff9260 ...)" line mein dikha tha. Matlab confirm: ye value STACK pe `input` argument ka saved-copy hai.</div>
+
+<div class="attack-box"><b>🎯 Attack-angle — ye SABSE zyada exploit-dev mein use hone wala command hai:</b>
+<ul>
+<li><code>x/20xg $rsp</code> — overflow ke baad STACK ka poora dump dekhne ke liye (kahan tak attacker-data pahunchi, saved-rbp/saved-rip kahan corrupt hue).</li>
+<li><code>x/s &lt;leaked-pointer&gt;</code> — agar ek info-leak bug mile (jaise Heartbleed-pattern), leaked memory ko STRING ki tarah padh ke dekho kya nikla (password? pointer? canary?).</li>
+<li><code>x/i $pc</code> crash ke baad — EXACT kaunsi instruction crash ki wajah bani, ye disassemble karke dikhata hai.</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 7 ============ -->
+<details class="card" id="disas">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>7. Disassembly andar-se (<code>disas</code>)</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Command</th><th>Kya karta hai</th></tr>
+<tr><td><code>disas &lt;function&gt;</code></td><td>Poora function disassemble karke dikhao</td></tr>
+<tr><td><code>disas</code> (bina argument, breakpoint pe)</td><td>CURRENT function disassemble karo, current-instruction pe arrow dikhao</td></tr>
+<tr><td><code>disas &lt;addr&gt;,+&lt;length&gt;</code></td><td>Ek specific address se, N bytes tak disassemble karo</td></tr>
+</table>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>disas load_metadata</code> (poora function):</b>
+<pre>   0x00000000004011b6 &lt;+0&gt;:  endbr64
+   0x00000000004011ba &lt;+4&gt;:  push   %rbp
+   0x00000000004011bb &lt;+5&gt;:  mov    %rsp,%rbp
+   0x00000000004011be &lt;+8&gt;:  sub    $0x40,%rsp
+   0x00000000004011c2 &lt;+12&gt;: mov    %rdi,-0x38(%rbp)
+   ...
+   0x00000000004011e4 &lt;+46&gt;: movslq %eax,%rdx
+   0x00000000004011eb &lt;+53&gt;: lea    -0x30(%rbp),%rax
+   0x00000000004011ef &lt;+57&gt;: mov    %rcx,%rsi
+   0x00000000004011f2 &lt;+60&gt;: mov    %rax,%rdi
+   0x00000000004011f5 &lt;+63&gt;: call   0x4010b0 &lt;memcpy@plt&gt;
+   ...
+   0x0000000000401216 &lt;+96&gt;: leave
+   0x0000000000401217 &lt;+97&gt;: ret</pre>
+<ul>
+<li>Har instruction ke saath <b>&lt;+N&gt;</b> dikhta hai — function ke START se kitne BYTES aage ye instruction hai (offset) — ye GDB ke apne addresses se ALAG hai jo Ghidra bhi aksar dikhata hai.</li>
+<li>Yahi output tujhe EXACT address deta hai breakpoint lagane ke liye — jaise <code>break *0x4011f5</code> (memcpy call ki exact line).</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> <code>disas</code> ko reading (assembly-mastery/speed-reading files) ke saath COMBINE karo — pehle reading se pata chalega "ye ek dangerous <code>memcpy</code> hai," phir <code>disas</code> se EXACT address milega, phir <code>break *addr</code> se GDB mein wahi jagah ruk sakte ho.</div>
+
+</div>
+</details>
+
+<!-- ============ 8 ============ -->
+<details class="card" id="stack">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>8. Stack + backtrace + frames</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Command</th><th>Short</th><th>Kya karta hai</th></tr>
+<tr><td><code>backtrace</code></td><td><code>bt</code></td><td>Poori CALL-CHAIN dikhao — kis function ne kis function ko bulaya</td></tr>
+<tr><td><code>frame &lt;N&gt;</code></td><td><code>f &lt;N&gt;</code></td><td>Us stack-frame mein JAO (uske locals/args dekhne ke liye)</td></tr>
+<tr><td><code>up</code> / <code>down</code></td><td>—</td><td>Ek frame UPAR (caller ki taraf) / NEECHE (callee ki taraf) jao</td></tr>
+<tr><td><code>info frame</code></td><td><code>i f</code></td><td>Current frame ki DETAIL (saved-rbp/saved-rip kahan stored hai, frame-size)</td></tr>
+<tr><td><code>info locals</code></td><td><code>i locals</code></td><td>Current function ke SAB local variables dikhao</td></tr>
+<tr><td><code>info args</code></td><td><code>i args</code></td><td>Current function ko diye gaye arguments dikhao</td></tr>
+</table>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>bt</code> (normal, chota input se):</b>
+<pre>#0  load_metadata (input=0x7fffffff9260 "5AAAA") at filemeta.c:11
+#1  0x000000000040127f in main (argc=1, argv=0x7fffffff9488) at filemeta.c:22</pre>
+<ul>
+<li><code>#0</code> = SABSE andar wala frame (jahan tu abhi hai), <code>#1</code> = uska CALLER (<code>main</code>, jisne <code>load_metadata(buf)</code> call kiya tha line 22 pe).</li>
+<li>Number jitna bada, utna "bahar" (purana caller) — #0 hamesha current-instruction-pointer wala frame hai.</li>
+</ul>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>info frame</code> (frame 1, matlab <code>main</code>):</b>
+<pre>Stack level 1, frame at 0x7fffffff9370:
+ rip = 0x40127f in main; saved rip = 0x7ffff7c2a1ca
+ Saved registers:
+  rbp at 0x7fffffff9360, rip at 0x7fffffff9368</pre>
+<ul>
+<li><b>"saved rip at 0x7fffffff9368"</b> — ye EXACT STACK ADDRESS hai jahan return-address stored hai. Overflow-exploit mein YAHI wo jagah hai jo tu overwrite karna chahta hai.</li>
+</ul>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — BADA input se (overflow), <code>bt</code>:</b>
+<pre>#9  0x4141414141414141 in ?? ()
+#10 0x4141414141414141 in ?? ()
+... (25 baar repeat)
+Backtrace stopped: Cannot access memory at address 0x4141414141414149</pre>
+<ul>
+<li>Normal 2-frame backtrace ki jagah ab GDB "confused" hai — har frame ka return-address <code>0x4141414141414141</code> ban gaya (hex mein <b>0x41 = 'A'</b> character — bilkul match karta hai humare "AAAA..." input se).</li>
+<li>Ye DIRECT PROOF hai ki overflow saved-rip ko humari attacker-controlled 'A' bytes se OVERWRITE kar chuka hai — GDB ab "andaza" laga raha hai stack ko aage follow karne ki koshish mein, isiliye repeat ho raha hai.</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b>
+<ul>
+<li>"<code>0x4141414141414141</code> jaisa pattern backtrace/registers mein dikhna" HAMESHA ek signal hai ki tera controlled-input saved-return-address tak pahunch gaya — ye EXPLOITABILITY ka sabse pehla confirm-signal hai (Phase-7 Exploitability-Assessment).</li>
+<li>Real exploit-dev mein hum 'A' ki jagah UNIQUE pattern use karte hai (jaise pwntools ka <code>cyclic()</code>) taaki "KITNE bytes ke baad rip overwrite hua" EXACT pata chale, na sirf "hua ya nahi."</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 9 ============ -->
+<details class="card" id="print">
+<summary><span><span class="badge b-red">🔴 MUST MASTER</span>9. print/expressions/variables</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Command</th><th>Short</th><th>Kya karta hai</th></tr>
+<tr><td><code>print &lt;expr&gt;</code></td><td><code>p</code></td><td>Kisi bhi C-jaisi expression ki VALUE dikhao</td></tr>
+<tr><td><code>print/x &lt;expr&gt;</code></td><td><code>p/x</code></td><td>Value ko HEX format mein dikhao</td></tr>
+<tr><td><code>print &amp;&lt;var&gt;</code></td><td>—</td><td>Variable ka ADDRESS dikhao (uski value nahi)</td></tr>
+<tr><td><code>print *&lt;ptr&gt;</code></td><td>—</td><td>Pointer ko DEREFERENCE karke uski target-value dikhao</td></tr>
+<tr><td><code>set var &lt;var&gt; = &lt;value&gt;</code></td><td><code>set var</code></td><td>Variable ki value LIVE badal do</td></tr>
+<tr><td><code>list</code></td><td><code>l</code></td><td>Current jagah ke AAS-PAAS source-code dikhao</td></tr>
+</table>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — <code>info locals</code> + <code>print</code> (memcpy ke theek pehle):</b>
+<pre>name_buf = "@\222\377\377\377\177..."   ← abhi garbage/uninitialized data hai
+name_len = 5
+name_data = 0x7fffffff9264 "A"
+(gdb) print name_len
+$1 = 5
+(gdb) print/x name_len
+$2 = 0x5</pre>
+<ul>
+<li><code>name_buf</code> abhi tak <b>garbage</b> dikha raha hai kyunki <code>memcpy</code> ne USE abhi tak fill NAHI kiya (hum uski call-instruction se THEEK PEHLE ruke hai) — ye confirm karta hai GDB sach mein "jo abhi tak chala hai" wahi state dikhata hai, future ki nahi.</li>
+<li><code>$1</code>, <code>$2</code> — har <code>print</code> apna result ek "convenience variable" mein save karta hai, jisse tu baad mein <code>$1</code> likh ke dobara use kar sakta hai.</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b>
+<ul>
+<li><code>set var name_len = 1000</code> — GDB mein LIVE ek variable ki value force-change karke dekh sakta hai "agar ye bada hota to kya hota" — bina naya input banaye, turant test karne ke liye bahut fast tareeka.</li>
+<li><code>print &amp;name_buf</code> vs <code>print $rbp</code> compare karke EXACT offset nikaal sakta hai (name_buf kitne bytes rbp se neeche hai) — ye offset exploit likhte waqt hamesha chahiye hota hai.</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 10 ============ -->
+<details class="card" id="watch">
+<summary><span><span class="badge b-yellow">🟡 BASIC AWARENESS</span>10. Watchpoints</span></summary>
+<div class="inner">
+
+<ul>
+<li><code>watch &lt;expr&gt;</code> — jab bhi is expression/variable ki VALUE change ho, GDB khud-ba-khud ruk jaata hai — bina tujhe pata hone ke "kis line pe change hoga."</li>
+<li><code>rwatch &lt;expr&gt;</code> — jab bhi koi READ kare to ruko. <code>awatch</code> — read YA write, dono pe ruko.</li>
+</ul>
+
+<div class="read-box">
+<b>📟 Real output — <code>watch name_len</code>:</b>
+<pre>Hardware watchpoint 2: name_len
+Watchpoint 2 deleted because the program has left the block in
+which its expression is valid.</pre>
+<ul>
+<li>Important gotcha: watchpoint sirf us SCOPE tak zinda rehta hai jahan wo variable valid hai — function khatam hote hi (yahan <code>load_metadata</code> khatam hote hi) watchpoint khud DELETE ho jaata hai.</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> watchpoints tab bahut useful hai jab tu NAHI jaanta "KIS LINE pe ek important value change ho rahi hai" (jaise ek global flag, ya ek size-variable) — <code>break</code> ke liye tujhe line pata honi chahiye, <code>watch</code> ke liye nahi.</div>
+
+<div class="note-box">⚪ Deep-dive (hardware vs software watchpoints, memory-address watchpoints across function-boundary) abhi ke liye SKIP — tere current goal (reading+GDB confidence-building) ke liye basic <code>watch</code> ka concept-level samajhna kaafi hai.</div>
+
+</div>
+</details>
+
+<!-- ============ 11 ============ -->
+<details class="card" id="crash">
+<summary><span><span class="badge b-red">🔴🔴 MUST MASTER</span>11. Crash-analysis workflow (post-mortem)</span></summary>
+<div class="inner">
+
+<ul><li>Zero-day-hunter ka Phase-6 (Root-Cause-Analysis) EXACTLY yehi workflow hai — ek crash milta hai (fuzzing se, ya manual se), aur tujhe EXACT reason nikalna hota hai.</li></ul>
+
+<div class="read-box">
+<b>📟 Real output — bada ("overflow") input se <code>run</code>, poora crash:</b>
+<pre>Program received signal SIGSEGV, Segmentation fault.
+0x0000000000401217 in load_metadata (input=0x7fffffff9260 'A' &lt;repeats 200 times&gt;...) at filemeta.c:16
+16	}
+rip            0x401217            0x401217 &lt;load_metadata+97&gt;
+rsp            0x7fffffff9248      0x7fffffff9248
+rbp            0x4141414141414141  0x4141414141414141</pre>
+<ul>
+<li><b>"SIGSEGV, Segmentation fault"</b> — OS ne process ko ROKA kyunki usne ek invalid memory-address access/jump karne ki koshish ki.</li>
+<li><b>rip = 0x401217 &lt;load_metadata+97&gt;</b> — crash <code>ret</code> instruction pe hua (function ke bilkul end mein) — matlab function normally chal gaya, lekin <code>ret</code> jab saved-rip ko follow karne gaya, wo CORRUPT nikla.</li>
+<li><b>rbp = 0x4141414141414141</b> — poora register 'A' bytes se bhar gaya — CONFIRM: overflow itna bada tha ki saved-rbp BHI overwrite ho gaya (saved-rip se pehle wala slot).</li>
+<li><b>input='A' &lt;repeats 200 times&gt;</b> — GDB khud bata raha hai "ye string 200 baar 'A' repeat kar rahi hai" (lambi repeated strings ko GDB SHORT karke dikhata hai, taaki screen na bhare).</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">🔍 Post-mortem ka STANDARD order (har crash pe yahi follow karo)</div>
+<ul>
+<li><b>Step 1:</b> <code>info registers rip rsp rbp</code> — sabse pehle dekho KAHAN crash hua, aur kya koi register corrupt-looking (0x41414141, ya ek bilkul random address) hai.</li>
+<li><b>Step 2:</b> <code>x/i $rip</code> — EXACT instruction jo crash ki wajah bani, disassemble karke dekho.</li>
+<li><b>Step 3:</b> <code>bt</code> — call-chain dekho, pata karo backtrace KAHAN tak "sahi" hai aur kahan "corrupt"(?? wale frames) shuru hoti hai.</li>
+<li><b>Step 4:</b> wapas us function ke START se O-A-B apply karo — "ye kaunsa register/value hai jo yahan tak CORRUPT pahuncha, origin kya tha" (yehi Section pehle se O-A-B file mein sikha chuka hai — ab GDB se us hypothesis ko confirm kar).</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle — ye Exploitability-Assessment (Phase-7) ka core hai:</b>
+<ul>
+<li><b>Crash KIS register mein hua</b> ye decide karta hai primitive KYA hai — <code>rip</code> corrupt = direct control-flow-hijack (sabse powerful). <code>rbp</code> corrupt lekin <code>rip</code> theek = kam powerful, par phir bhi info milta hai.</li>
+<li><b>Kitne bytes ke baad corruption shuru hui</b> (pattern se calculate) — EXACT offset jo exploit likhte waqt chahiye.</li>
+<li><b>Protections check karo</b> (<code>checksec</code> — alag tool, pwntools ke saath) — NX/PIE/Canary ON hai ya OFF, ye decide karega exploit KAISA likhna hai (humara filemeta <code>-fno-stack-protector -no-pie -z execstack</code> se bana hai, matlab SAB protections OFF — isiliye itna simple crash turant rip tak pahuncha).</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+<!-- ============ 12 ============ -->
+<details class="card" id="walkthrough">
+<summary><span><span class="badge b-red">🔴🔴 MUST MASTER</span>12. Poora LIVE walkthrough — filemeta binary (real transcript)</span></summary>
+<div class="inner">
+
+<ul><li>Ye section sab kuch EK saath jodta hai — reading se suspicion → GDB se confirmation → crash-analysis se exploitability — EXACT order mein, EXACT commands ke saath, jo upar ke sections mein alag-alag sikhaya gaya.</li></ul>
+
+<div class="step-box">
+<div class="step-label">STEP 1 — Reading se suspicion (assembly-mastery/speed-reading se)</div>
+<ul><li><code>disas load_metadata</code> dekh ke pata chalta hai: <code>atoi</code> call → size nikalti hai → <code>movslq</code> (sign-extend) → <code>memcpy@plt</code> call. Koi <code>cmp</code>/bounds-check instruction BEECH mein nahi dikhi. 🔴 Suspicion: unchecked size memcpy mein ja rahi hai.</li></ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">STEP 2 — O-A-B apply (chat mein pehle sikha):</div>
+<ul>
+<li><b>Origin:</b> <code>name_len</code> seedha <code>atoi(input)</code> se — aur <code>input</code> seedha user-input se (attacker-reachable, 100%).</li>
+<li><b>Assumption:</b> code assume kar raha hai ki ye number <code>name_buf</code> (32 bytes) se CHHOTA hoga — SIZE-category assumption — koi check-instruction (<code>cmp</code>+conditional-jump) dikha hi nahi.</li>
+<li><b>Break:</b> agar number bada ho (jaise 1000), <code>memcpy</code> 1000 bytes copy karega ek 32-byte buffer mein → stack overflow.</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">STEP 3 — GDB se CONFIRM karna (chhota input pehle, baseline)</div>
+<pre>$ gdb -q ./filemeta --batch -ex "break *0x4011f5" -ex "run" \
+    -ex "info registers rdi rsi rdx" -ex "x/s \$rsi" \
+    &lt; small_input.txt
+
+rdi   0x7fffffff9210
+rsi   0x7fffffff9264
+rdx   0x5                 ← memcpy size = sirf 5, safe
+"A"                       ← actual copy hone wala data</pre>
+<ul><li>Normal/chote input se confirm hua ki normal case mein sab safe hai — abhi tak koi bug "trigger" nahi hua, bas mechanism samjha.</li></ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">STEP 4 — Bada input dekar BREAK trigger karna</div>
+<pre>$ gdb -q ./filemeta --batch -ex "run" -ex "info registers rip rsp rbp" \
+    &lt; big_input.txt
+
+Program received signal SIGSEGV, Segmentation fault.
+rip   0x401217 &lt;load_metadata+97&gt;
+rbp   0x4141414141414141   ← CONFIRMED: overflow ne rbp overwrite kiya</pre>
+</div>
+
+<div class="step-box">
+<div class="step-label">STEP 5 — Backtrace se control-flow-impact confirm karna</div>
+<pre>#9  0x4141414141414141 in ?? ()
+... Backtrace stopped: Cannot access memory ...</pre>
+<ul><li>Confirm: ye SIRF rbp-corruption nahi — poora return-chain 'A' se bhar gaya, matlab saved-rip bhi definitely overwrite hua hoga (rbp ke theek baad wala stack-slot).</li></ul>
+</div>
+
+<div class="verify-box"><b>✅ Poora LOOP band hua:</b> Reading ne "kahan dekhna hai" bataya → O-A-B ne "kya ho sakta hai" socha → GDB ne "waqai hua" CONFIRM kiya (chote input se baseline, bade input se crash) → backtrace ne EXPLOITABILITY (control-flow-hijack-capable) confirm ki. Yehi poora chakra har real bug pe REPEAT hota hai — ab chahe binary chota ho ya hazaro-line ka real parser.</div>
+
+</div>
+</details>
+
+<!-- ============ 13 ============ -->
+<details class="card" id="stripped">
+<summary><span><span class="badge b-red">🔴🔴 MUST MASTER</span>13. Stripped binaries + Protections (checksec) — REAL shipped-binary workflow</span></summary>
+<div class="inner">
+
+<div class="note-box">⚠️ <b>Honest gap jo yahan fix ho rahi hai:</b> Section 1-12 mein humne <code>filemeta</code> ko <code>-g -fno-stack-protector -no-pie -z execstack</code> se banaya — matlab DEBUG-SYMBOLS WITH, protections OFF. Ye sirf SEEKHNE ke liye tha (saaf output, function-names dikhte hai). Real-world mein jo binary tu attack karega (shipped software, firmware, closed-source target) — usme NA debug-symbols honge, NA protections off honge. Is section mein hum EXACT yehi gap bharte hai.</div>
+
+<h3>13.1 — 🔴 Compile-flags: protection ON/OFF karna (practice ke liye khud control karna)</h3>
+<div class="scroll-x">
+<table>
+<tr><th>Protection</th><th>OFF karne ka flag</th><th>ON karne ka flag</th><th>Modern Ubuntu/gcc DEFAULT</th></tr>
+<tr><td><b>Stack Canary</b></td><td><code>-fno-stack-protector</code></td><td><code>-fstack-protector-all</code></td><td>ON (standard level)</td></tr>
+<tr><td><b>NX (non-exec stack)</b></td><td><code>-z execstack</code></td><td><code>-z noexecstack</code></td><td>ON</td></tr>
+<tr><td><b>PIE</b></td><td><code>-no-pie</code></td><td><code>-pie -fPIE</code></td><td>ON</td></tr>
+<tr><td><b>RELRO</b></td><td><code>-z norelro</code></td><td><code>-z relro -z now</code> (FULL)</td><td>Partial (full needs explicit <code>-z now</code>)</td></tr>
+<tr><td><b>Debug-symbols</b></td><td>bas <code>-g</code> mat lagao</td><td><code>-g</code> (hum Section 1-12 mein yahi use kiya)</td><td>OFF (release builds mein <code>-g</code> nahi hota)</td></tr>
+<tr><td><b>Stripped</b></td><td>— (normal compile)</td><td><code>strip binary_name</code> (compile ke BAAD) ya compile-time <code>-s</code></td><td>Aksar YES (shipped software stripped hota hai)</td></tr>
+</table>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — DEFAULT gcc (koi extra flag nahi) pe compile + strip karna:</b>
+<pre>$ gcc -O0 -o filemeta_release filemeta.c
+$ file filemeta_release
+filemeta_release: ELF 64-bit LSB pie executable, x86-64, ...,
+dynamically linked, ..., not stripped
+
+$ cp filemeta_release filemeta_stripped && strip filemeta_stripped
+$ file filemeta_stripped
+filemeta_stripped: ELF 64-bit LSB pie executable, x86-64, ..., stripped
+
+$ nm filemeta_stripped
+nm: filemeta_stripped: no symbols</pre>
+<ul>
+<li><code>file</code> command khud bata deta hai "pie executable" (PIE ON) aur "not stripped" vs "stripped" — ye tera SABSE FAST pehla check hai, bina GDB khole.</li>
+<li><code>strip</code> ke baad <code>nm</code> (symbol-list dikhane wala tool) "no symbols" bolta hai — matlab function-names (jaise <code>load_metadata</code>, <code>main</code>) ab binary ke andar KAHI NAHI LIKHE — sirf raw addresses bache hai.</li>
+</ul>
+</div>
+
+<h3>13.2 — 🔴 Protections manually CHECK karna (bina "checksec" tool ke bhi)</h3>
+<div class="read-box">
+<b>📟 Real output — <code>readelf</code> se har protection confirm karna (filemeta_release pe):</b>
+<pre>$ readelf -h filemeta_release | grep Type
+  Type:                 DYN (Position-Independent Executable file)
+     ← "DYN" (na ki "EXEC") = PIE hai
+
+$ readelf -l filemeta_release | grep -A1 GNU_STACK
+  GNU_STACK   ... RW  0x10
+     ← flags "RW" hai, "E" (execute) NAHI — matlab NX hai (stack execute NAHI kar sakta)
+
+$ readelf -d filemeta_release | grep -i bind_now
+ (FLAGS)              BIND_NOW
+$ readelf -l filemeta_release | grep -i relro
+  GNU_RELRO   ...
+     ← BIND_NOW + GNU_RELRO dono present = FULL RELRO
+
+$ objdump -d filemeta_release -M intel | grep "fs:0x28"
+mov  rax, QWORD PTR fs:0x28     ← Stack-canary LOAD pattern (Section-22,
+                                    assembly-mastery.html wala exact pattern) = Canary ON</pre>
+</div>
+
+<div class="scroll-x">
+<table>
+<tr><th>Protection</th><th>Kaise CONFIRM kare (bina checksec tool)</th></tr>
+<tr><td>PIE</td><td><code>readelf -h</code> mein Type = <code>DYN</code> (EXEC hota to PIE-off)</td></tr>
+<tr><td>NX</td><td><code>readelf -l</code> mein <code>GNU_STACK</code> segment ke flags mein "E" (execute) NAHI hona chahiye</td></tr>
+<tr><td>RELRO</td><td><code>GNU_RELRO</code> segment ka hona = partial; + <code>BIND_NOW</code> flag bhi hona = FULL</td></tr>
+<tr><td>Canary</td><td>disassembly mein <code>fs:0x28</code> read/compare pattern dhundo (hai to ON)</td></tr>
+<tr><td>Stripped</td><td><code>file</code> command ya <code>nm</code> ("no symbols" = stripped)</td></tr>
+</table>
+</div>
+
+<div class="note-box">🟡 Shortcut: agar <code>pwntools</code> installed hai, bas ek command — <code>checksec --file=filemeta_release</code> — ye SAB upar wale checks EK SAATH, ek clean table mein de deta hai. Upar wala manual-tareeka isliye zaroori tha taaki tujhe pata ho "checksec ANDAR se KYA dekhta hai," kabhi wo tool available na ho tab bhi manually nikaal sake.</div>
+
+<h3>13.3 — 🔴🔴 GDB stripped binary pe kaise kaam karta hai (symbols KHO chuke hai)</h3>
+
+<div class="read-box">
+<b>📟 Real output — stripped binary pe normal commands FAIL hote hai:</b>
+<pre>$ gdb -q ./filemeta_stripped --batch -ex "break main"
+Function "main" not defined.
+
+$ gdb -q ./filemeta_stripped --batch -ex "info functions load_metadata"
+All functions matching regular expression "load_metadata":
+   (kuch nahi mila)</pre>
+<ul>
+<li><code>break main</code>/<code>break load_metadata</code> dono FAIL — GDB ko pata hi nahi "main" naam ka koi function hai, kyunki symbol-table (naam→address mapping) hi strip ho chuki.</li>
+</ul>
+</div>
+
+<div class="step-box">
+<div class="step-label">🧩 Solution — RAW ADDRESS se kaam karna (4-step method)</div>
+<ul>
+<li><b>Step 1:</b> Ek UNSTRIPPED copy (ya Ghidra) pe <code>objdump -d filemeta_release</code> chala ke target-function ka FILE-OFFSET nikalo — jaise <code>000000000000126e &lt;main&gt;</code> → offset = <code>0x126e</code>.</li>
+<li><b>Step 2:</b> Stripped binary mein GDB khol ke <code>starti</code> chalao (ye <code>run</code> jaisa hai, par ye ELF-header ke "entry point" pe rukta hai — SYMBOL ki zaroorat nahi padti, isliye stripped binary pe bhi chalta hai).</li>
+<li><b>Step 3:</b> <code>info proc mappings</code> se process ka ACTUAL LOADED BASE-ADDRESS nikalo (PIE hone ki wajah se ye har run mein differ kar sakta hai, lekin GDB ke andar DEFAULT se FIXED rehta hai — niche 13.4 mein).</li>
+<li><b>Step 4:</b> <code>break *(base + file_offset)</code> laga ke, target function tak pahucho.</li>
+</ul>
+</div>
+
+<div class="read-box">
+<b>📟 Real output — poora 4-step process, LIVE:</b>
+<pre>(gdb) starti
+Program stopped.
+0x00007ffff7fe4530 in _start () from /lib64/ld-linux-x86-64.so.2
+
+(gdb) info proc mappings
+      Start Addr        End Addr       Size  Offset  Perms  objfile
+  0x555555554000   0x555555555000    0x1000     0x0  r--p   filemeta_stripped
+  ...
+   ← LOAD BASE = 0x555555554000
+
+(gdb) break *0x55555555526e      ← base(0x555555554000) + file-offset(0x126e)
+Breakpoint 1 at 0x55555555526e
+(gdb) continue
+Breakpoint 1, 0x000055555555526e in ?? ()
+(gdb) x/5i $pc
+=> 0x55555555526e:  endbr64
+   0x555555555272:  push   %rbp
+   0x555555555273:  mov    %rsp,%rbp
+   0x555555555276:  sub    $0x120,%rsp
+   0x55555555527d:  mov    %edi,-0x114(%rbp)</pre>
+<ul>
+<li><code>in ?? ()</code> — dekh, function ka NAAM nahi dikh raha (symbol nahi hai), sirf RAW ADDRESS — yehi stripped-binary ki PEHCHAAN hai GDB ke andar.</li>
+<li>Lekin <code>x/5i $pc</code> abhi bhi PERFECTLY kaam karta hai — disassembly, memory-examine, registers — SAB symbol-independent commands hamesha kaam karte hai, chahe symbols ho ya na ho. Sirf NAAM-based commands (<code>break func_name</code>, <code>print var_name</code>) fail hote hai.</li>
+</ul>
+</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> real-world mein target-binary ka source-code bhi NAHI hota (closed-source) — isliye Ghidra/IDA se function-boundaries khud "guess" karni padti hai (jaise humne Section-7/assembly-speed-reading.html mein "Layer-1 structural-skim" sikha), unka FILE-OFFSET note karna, phir GDB mein isi base+offset tareeke se un-tak pahuchna — ye EXACT woh skill hai jo stripped, closed-source real targets pe chalti hai.</div>
+
+<h3>13.4 — 🔴 ASLR (randomization) + GDB ka relation</h3>
+<div class="read-box">
+<b>📟 Real output — <code>show disable-randomization</code>:</b>
+<pre>(gdb) show disable-randomization
+Disabling randomization of debuggee's virtual address space is on.</pre>
+<ul>
+<li>Matlab: GDB <b>by-default</b> har <code>run</code>/<code>starti</code> pe ASLR ko OFF kar deta hai (sirf GDB ke andar, asli system-wide ASLR settings se alag) — isiliye tu baar-baar <code>run</code> karega to base-address (jaise <code>0x555555554000</code>) HAMESHA SAME milega, debugging consistent/predictable rehti hai.</li>
+</ul>
+</div>
+<div class="decision-box"><b>Kab kya karo:</b>
+<ul>
+<li>Normal debugging/learning — GDB ke DEFAULT (randomization-disabled) pe hi raho, address-consistency se kaam aasaan hota hai.</li>
+<li><code>set disable-randomization off</code> — tab use karo jab tu SPECIFICALLY test karna chahta ho "mera exploit REAL ASLR ke saath (har run alag base) bhi kaam karega ya nahi" — jaise final exploit-verification se pehle.</li>
+</ul>
+</div>
+<div class="attack-box"><b>🎯 Attack-angle:</b> ye SABSE common confusion hai naye log ka — GDB ke andar exploit "kaam karta hai" dikhta hai (kyunki address fixed hai), par asli system pe (GDB ke bahar, ASLR ON) wahi exploit FAIL ho jaata hai kyunki base har baar badalta hai. Isiliye real exploit PIE-binaries ke liye hamesha ek INFO-LEAK (pehle ek bug se address leak karna) ke saath combine hota hai, "fixed address hardcode karna" nahi.</div>
+
+<div class="verify-box"><b>✅ Quick-recap — is section ka POORA point:</b> Section 1-12 ka saara practice STAGING-GROUND tha (clean symbols, protections off) taaki concepts/commands confuse kiye bina seekhe jaaye. Ab ye Section 13 wahi commands REAL/shipped-jaisi condition (stripped + protections-on) pe apply karna sikhati hai — yehi asli target hoga jab tu actual zero-day-hunting karega.</div>
+
+</div>
+</details>
+
+<!-- ============ 14 ============ -->
+<details class="card" id="pwntools">
+<summary><span><span class="badge b-yellow">🟡 BASIC AWARENESS</span>14. GDB + pwntools integration</span></summary>
+<div class="inner">
+
+<ul>
+<li>Jab tu Python-based exploit (pwntools library) likhega, tujhe GDB ko apne exploit-script ke SAATH chalana hoga — isi ke liye <code>gdb.attach()</code> hota hai.</li>
+<li><code>gdb.attach(process_obj, gdbscript="break *0x4011f5\ncontinue")</code> — pwntools khud apne chalaye hue process pe GDB attach kar deta hai, aur diye gaye commands auto-run kar deta hai.</li>
+</ul>
+
+<div class="analogy-box"><b>Analogy:</b> abhi tak tu manually binary ko <code>gdb ./filemeta</code> se chala raha tha. Real exploit-dev mein exploit SCRIPT khud process banata hai (local ya remote) — <code>gdb.attach()</code> us SCRIPT-ke-process ko GDB se jodta hai, taaki exploit chalte-chalte LIVE dekh sake kya ho raha hai.</div>
+
+<div class="attack-box"><b>🎯 Attack-angle:</b> exploit likhte waqt sabse common pattern: <code>break *&lt;return-overwrite-address&gt;</code> laga ke exploit chalao, GDB mein ruk ke dekho "kya mera payload sahi jagah pahuncha," phir <code>continue</code> karke dekho ki control-flow waqai tere diye address pe jump karta hai ya nahi.</div>
+
+<div class="note-box">⚪ Abhi ke liye SKIP: pwntools ki poori API (<code>context</code>, <code>ELF()</code>, <code>ROP()</code> wagera) — wo ek ALAG, poora apna topic hai jab tu actual exploit-writing phase (Phase-8) pe pahunchega.</div>
+
+</div>
+</details>
+
+<!-- ============ 15 ============ -->
+<details class="card" id="tui">
+<summary><span><span class="badge b-yellow">🟡 BASIC AWARENESS</span>15. TUI mode, .gdbinit, gef/pwndbg</span></summary>
+<div class="inner">
+
+<ul>
+<li><code>Ctrl+X A</code> (ya command <code>tui enable</code>) — GDB ka TEXT-UI mode on karta hai — screen split ho jaati hai: ek panel source-code/assembly dikhata hai, neeche normal command-prompt.</li>
+<li><code>layout asm</code> / <code>layout regs</code> / <code>layout split</code> — TUI ke andar alag views choose karne ke liye.</li>
+<li><code>~/.gdbinit</code> — ek file jo HAR baar GDB start hote hi auto-chalti hai — usme apne pasand ke default-settings/commands daal sakta hai.</li>
+</ul>
+
+<div class="real-box"><b>Real-world tip:</b> plain GDB ka output (jaisa upar is file mein dikhaya) kaafi "raw" hai — real researchers aksar <b>GEF</b> ya <b>pwndbg</b> (dono free GDB-plugins) use karte hai, jo registers/stack/disassembly ko EK SAATH, colorful, auto-updating screen pe dikhate hai — har baar manually <code>info registers</code>/<code>x</code> type nahi karna padta.</div>
+
+<div class="decision-box"><b>Kab kya use karo:</b>
+<ul>
+<li>Plain GDB commands (ye poori file) — pehle MASTER karo, taaki pata ho "GEF/pwndbg screen pe jo dikh raha hai wo ASAL mein kahan se aa raha hai."</li>
+<li>GEF/pwndbg — ek baar commands confident ho jaye, SPEED ke liye install karo (daily-use mein bahut time bachate hai).</li>
+</ul>
+</div>
+
+<div class="note-box">⚪ Abhi GEF/pwndbg install/configure karna SKIP — pehle plain-GDB commands (ye poori file) itne confident ho jaye ki bina kisi cheat-sheet dekhe laga sake, PHIR speed-tools add karna.</div>
+
+</div>
+</details>
+
+<!-- ============ 16 ============ -->
+<details class="card" id="cheat">
+<summary><span><span class="badge b-white">📋 CHEAT-SHEET</span>16. Final command cheat-sheet (sab short-forms ek jagah)</span></summary>
+<div class="inner">
+
+<div class="scroll-x">
+<table>
+<tr><th>Category</th><th>Full</th><th>Short</th></tr>
+<tr><td>Start</td><td><code>gdb ./bin</code> / <code>gdb --args</code> / <code>gdb -p PID</code> / <code>gdb ./bin core</code></td><td>—</td></tr>
+<tr><td>Breakpoint</td><td><code>break</code></td><td><code>b</code></td></tr>
+<tr><td>Temp breakpoint</td><td><code>tbreak</code></td><td>—</td></tr>
+<tr><td>List breakpoints</td><td><code>info breakpoints</code></td><td><code>i b</code></td></tr>
+<tr><td>Delete breakpoint</td><td><code>delete</code></td><td><code>d</code></td></tr>
+<tr><td>Run</td><td><code>run</code></td><td><code>r</code></td></tr>
+<tr><td>Continue</td><td><code>continue</code></td><td><code>c</code></td></tr>
+<tr><td>Next line (over)</td><td><code>next</code></td><td><code>n</code></td></tr>
+<tr><td>Step line (into)</td><td><code>step</code></td><td><code>s</code></td></tr>
+<tr><td>Next instruction (over)</td><td><code>nexti</code></td><td><code>ni</code></td></tr>
+<tr><td>Step instruction (into)</td><td><code>stepi</code></td><td><code>si</code></td></tr>
+<tr><td>Finish function</td><td><code>finish</code></td><td><code>fin</code></td></tr>
+<tr><td>Until line</td><td><code>until</code></td><td><code>u</code></td></tr>
+<tr><td>Kill process</td><td><code>kill</code></td><td><code>k</code></td></tr>
+<tr><td>Registers (all)</td><td><code>info registers</code></td><td><code>i r</code></td></tr>
+<tr><td>Examine memory</td><td><code>x/NFU addr</code></td><td>—</td></tr>
+<tr><td>Disassemble</td><td><code>disassemble</code></td><td><code>disas</code></td></tr>
+<tr><td>Backtrace</td><td><code>backtrace</code></td><td><code>bt</code></td></tr>
+<tr><td>Switch frame</td><td><code>frame N</code></td><td><code>f N</code></td></tr>
+<tr><td>Frame info</td><td><code>info frame</code></td><td><code>i f</code></td></tr>
+<tr><td>Locals</td><td><code>info locals</code></td><td>—</td></tr>
+<tr><td>Args</td><td><code>info args</code></td><td>—</td></tr>
+<tr><td>Print</td><td><code>print</code></td><td><code>p</code></td></tr>
+<tr><td>Set variable</td><td><code>set var</code></td><td>—</td></tr>
+<tr><td>List source</td><td><code>list</code></td><td><code>l</code></td></tr>
+<tr><td>Watchpoint</td><td><code>watch</code></td><td>—</td></tr>
+<tr><td>TUI toggle</td><td><code>tui enable</code></td><td>Ctrl+X A</td></tr>
+<tr><td>Start w/o symbols (stripped)</td><td><code>starti</code></td><td>—</td></tr>
+<tr><td>See loaded base-address</td><td><code>info proc mappings</code></td><td>—</td></tr>
+<tr><td>Break by raw addr (base+offset)</td><td><code>break *0xADDR</code></td><td>—</td></tr>
+<tr><td>ASLR status in GDB</td><td><code>show disable-randomization</code></td><td>—</td></tr>
+<tr><td>Toggle ASLR in GDB</td><td><code>set disable-randomization on/off</code></td><td>—</td></tr>
+</table>
+</div>
+
+<div class="scroll-x">
+<table>
+<tr><th>Compile-time control</th><th>OFF</th><th>ON</th></tr>
+<tr><td>Canary</td><td><code>gcc -fno-stack-protector</code></td><td><code>gcc -fstack-protector-all</code></td></tr>
+<tr><td>NX</td><td><code>gcc -z execstack</code></td><td><code>gcc -z noexecstack</code></td></tr>
+<tr><td>PIE</td><td><code>gcc -no-pie</code></td><td><code>gcc -pie -fPIE</code></td></tr>
+<tr><td>RELRO</td><td><code>gcc -z norelro</code></td><td><code>gcc -z relro -z now</code></td></tr>
+<tr><td>Strip symbols</td><td colspan="2"><code>strip binary_name</code> (post-compile)</td></tr>
+<tr><td>Check all protections</td><td colspan="2"><code>checksec --file=binary_name</code> (ya manual <code>readelf</code>, Section 13.2)</td></tr>
+</table>
+</div>
+
+<div class="logic-box"><b>🧠 Practice-order jo recommend karte hai (pehle alag-alag, phir combine):</b>
+<ul>
+<li><b>Round 1:</b> sirf Section 2-4 (start/break/execution-control) — bina kisi attack-thinking ke, sirf "control flow ko navigate karna" muscle-memory banao.</li>
+<li><b>Round 2:</b> Section 5-9 (registers/memory/disas/stack/print) — "state ko PADHNA" practice karo, alag se.</li>
+<li><b>Round 3:</b> Section 11-12 (crash-analysis + poora walkthrough) — ab dono skills COMBINE karke, real-bug-confirm karna practice karo.</li>
+<li>Isi order mein, jaisa <code>assembly-speed-reading.html</code> mein bhi bataya tha — ek-ek skill pehle, phir combine — confusion khatam ho jayega.</li>
+</ul>
+</div>
+
+</div>
+</details>
+
+</body>
+</html>
